@@ -4,6 +4,7 @@ import {
   LINKED_CANDIDATE_BUDGET,
   LINKED_QUALITY_BUDGET,
   LINKED_COURSE_VERSION,
+  isTunedVarietyCourseVersion,
   type LinkedCourseVersion,
 } from './course-rhythm';
 import { assessTrackQuality, type QualityAssessment } from './circuit-quality';
@@ -43,7 +44,7 @@ export function generateBrakingCircuit(
   if (!seed || seed.length > 96)
     throw new Error('Braking course seeds must contain1–96 characters.');
   if (
-    version !== LINKED_COURSE_VERSION &&
+    !isTunedVarietyCourseVersion(version) &&
     version !== 'linked-circuits-v6' &&
     version !== 'linked-circuits-v5' &&
     version !== 'linked-circuits-v4'
@@ -52,8 +53,9 @@ export function generateBrakingCircuit(
   const rejections: { attempt: number; codes: string[] }[] = [];
   const qualityRejections: { attempt: number; codes: string[] }[] = [];
   // Extending V7's search must not change retained recipes or replay hashes.
-  const qualityBudget =
-    version === 'linked-circuits-v7' ? MAX_BRAKING_QUALITY_ATTEMPTS : 12;
+  const qualityBudget = isTunedVarietyCourseVersion(version)
+    ? MAX_BRAKING_QUALITY_ATTEMPTS
+    : 12;
   let last: { track: Track; quality: QualityAssessment } | undefined;
   let simulatedTicks = 0,
     controllerRuns = 0,

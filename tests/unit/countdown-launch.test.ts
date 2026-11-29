@@ -182,13 +182,13 @@ test('v9 drift adds drag and releasing drift never creates another launch impuls
   assert.equal(released.launchArmed, false);
 });
 
-test('schema 2 binds countdown history to v9 and rejects forged launch claims', () => {
+test('schema 2 binds countdown history to the current runtime and rejects forged launch claims', () => {
   assert.equal(COUNTDOWN_LAUNCH_WINDOW_TICKS, 144);
-  assert.equal(runtimeForTrack(track).simulationVersion, 'fixed-step-v9');
+  assert.equal(runtimeForTrack(track).simulationVersion, 'fixed-step-v10');
   const tape = {
     schemaVersion: 2,
-    simulationVersion: 'fixed-step-v9',
-    handlingVersion: 'countdown-start-v1',
+    simulationVersion: 'fixed-step-v10',
+    handlingVersion: 'quick-recovery-v1',
     transitions: [{ tick: -120, held: true }],
     endTick: 100,
   };

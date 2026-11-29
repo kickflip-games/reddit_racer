@@ -5,6 +5,7 @@ import {
 } from './circuit-validation';
 import {
   LINKED_COURSE_VERSION,
+  isTunedVarietyCourseVersion,
   type LinkedCourseVersion,
 } from './course-rhythm';
 import type { CircuitCandidate, MotifKind } from './circuit-generator';
@@ -220,10 +221,10 @@ export function generateVarietyCandidate(
   const controls = controlsFor(
     family,
     random,
-    version === LINKED_COURSE_VERSION
+    isTunedVarietyCourseVersion(version)
   );
   let dense = spline(controls);
-  const tuned = version === LINKED_COURSE_VERSION;
+  const tuned = isTunedVarietyCourseVersion(version);
   const target =
     (family === 'technical'
       ? 560

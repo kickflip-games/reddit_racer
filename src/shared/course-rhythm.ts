@@ -1,11 +1,16 @@
 import type { Replay } from './replay';
 
-export const LINKED_COURSE_VERSION = 'linked-circuits-v7';
+export const QUICK_RECOVERY_COURSE_VERSION = 'linked-circuits-v8';
+export const LINKED_COURSE_VERSION = QUICK_RECOVERY_COURSE_VERSION;
+/** V8 keeps the tuned V7 geometry; the only new gameplay is recovery. */
+export const isTunedVarietyCourseVersion = (version: string): boolean =>
+  version === LINKED_COURSE_VERSION || version === 'linked-circuits-v7';
 /** Both recipes use the same driving rules; V6 geometry remains frozen. */
 export const isVarietyCourseVersion = (version: string): boolean =>
-  version === LINKED_COURSE_VERSION || version === 'linked-circuits-v6';
+  isTunedVarietyCourseVersion(version) || version === 'linked-circuits-v6';
 export type LinkedCourseVersion =
   | typeof LINKED_COURSE_VERSION
+  | 'linked-circuits-v7'
   | 'linked-circuits-v6'
   | 'linked-circuits-v5'
   | 'linked-circuits-v4';

@@ -14,6 +14,7 @@ import {
 import * as THREE from 'three';
 import { SIMULATION_HZ } from '../shared/simulation';
 import { formatLiveLapTime } from './live-lap-time';
+import { smoothCarPitch } from './car-pitch';
 import {
   createSimulationDriver,
   type InterruptionReason,
@@ -559,10 +560,11 @@ export function initializeGame(
     const elapsedTicks = practiceDriver
       ? practiceDriver.lapTicks
       : (state.finishedTick ?? state.tick);
-    timer.textContent =
+    const timerText =
       race.phase === 'finished'
         ? formatTime(elapsedTicks / SIMULATION_HZ)
         : formatLiveLapTime(elapsedTicks);
+    if (timer.textContent !== timerText) timer.textContent = timerText;
     if (practiceDriver) {
       const completed = practiceDriver.completedLaps;
       if (
@@ -888,11 +890,16 @@ export function initializeGame(
       elevation,
       surfaceHeight,
       bank: 0,
-      jumpPitch: current.vertical
-        ? -(airborne
-            ? Math.atan2(verticalVelocity, Math.max(speed, 1))
-            : Math.atan(frame.grade ?? 0))
-        : 0,
+      jumpPitch: smoothCarPitch(
+        carVisual.object.rotation.x,
+        current.vertical && !current.recovering
+          ? -(airborne
+              ? Math.atan2(verticalVelocity, Math.max(speed, 1))
+              : Math.atan(frame.grade ?? 0))
+          : 0,
+        deltaSeconds,
+        needsCameraReset
+      ),
       x: frame.x + frame.nx * lateral,
       z: frame.z + frame.nz * lateral,
       heading,

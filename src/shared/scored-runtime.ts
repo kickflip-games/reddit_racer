@@ -1,4 +1,7 @@
-import { isVarietyCourseVersion } from './course-rhythm';
+import {
+  QUICK_RECOVERY_COURSE_VERSION,
+  isVarietyCourseVersion,
+} from './course-rhythm';
 import type { Track } from './track.ts';
 
 export type Handling = Readonly<{
@@ -91,6 +94,16 @@ const countdownLaunchRuntime = Object.freeze({
   simulationVersion: 'fixed-step-v9',
   handlingVersion: 'countdown-start-v1',
 });
+export const QUICK_RECOVERY_TICKS = 42;
+const quickRecoveryRuntime = Object.freeze({
+  ...countdownLaunchRuntime,
+  simulationVersion: 'fixed-step-v10',
+  handlingVersion: 'quick-recovery-v1',
+  handling: Object.freeze({
+    ...ROAD_FINISH_HANDLING,
+    recoveryTicks: QUICK_RECOVERY_TICKS,
+  }),
+});
 export type ScoredRuntime =
   | typeof flatRuntime
   | typeof elevatedRuntime
@@ -98,7 +111,8 @@ export type ScoredRuntime =
   | typeof priorElevatedRuntime
   | typeof roadFinishRuntime
   | typeof startBoostRuntime
-  | typeof countdownLaunchRuntime;
+  | typeof countdownLaunchRuntime
+  | typeof quickRecoveryRuntime;
 
 export function scoredRuntime(
   simulationVersion: unknown,
@@ -141,9 +155,19 @@ export function scoredRuntime(
     handlingVersion === countdownLaunchRuntime.handlingVersion
   )
     return countdownLaunchRuntime;
+  if (
+    simulationVersion === quickRecoveryRuntime.simulationVersion &&
+    handlingVersion === quickRecoveryRuntime.handlingVersion
+  )
+    return quickRecoveryRuntime;
   throw new Error('Unsupported scored runtime');
 }
 export function runtimeForTrack(track: Track): ScoredRuntime {
+  if (
+    track.schemaVersion === 2 &&
+    track.generatorVersion === QUICK_RECOVERY_COURSE_VERSION
+  )
+    return quickRecoveryRuntime;
   if (
     track.schemaVersion === 2 &&
     (track.generatorVersion === 'linked-circuits-v4' ||

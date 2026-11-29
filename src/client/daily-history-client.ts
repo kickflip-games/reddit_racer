@@ -1,3 +1,4 @@
+import { formatStandingTime } from './standing-time';
 import { api } from './api';
 import { withRequestDeadline } from './request-deadline';
 import {
@@ -17,7 +18,7 @@ function button(id: string): HTMLButtonElement {
   return found;
 }
 function seconds(ticks: number): string {
-  return `${(ticks / 120).toFixed(3)}s`;
+  return `${formatStandingTime(ticks)}s`;
 }
 function shiftDay(day: string, amount: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + amount * 86_400_000)

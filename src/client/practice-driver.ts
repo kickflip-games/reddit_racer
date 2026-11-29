@@ -1,5 +1,8 @@
 import { stepStartBoostSimulation } from '../shared/start-boost.ts';
-import { stepCountdownLaunchSimulation } from '../shared/countdown-launch.ts';
+import {
+  stepCountdownLaunchSimulation,
+  supportsCountdownLaunch,
+} from '../shared/countdown-launch.ts';
 import { stepElevatedSimulationV7 } from '../shared/elevated-simulation-v7.ts';
 import { stepElevatedSimulation } from '../shared/elevated-simulation.ts';
 import {
@@ -370,7 +373,7 @@ export function stepPracticeDrift(
   held: boolean,
   driftSeconds: number
 ): SimulationState {
-  if (runtimeForTrack(track).simulationVersion === 'fixed-step-v9')
+  if (supportsCountdownLaunch(track))
     return stepCountdownLaunchSimulation(track, state, held, driftSeconds);
   if (runtimeForTrack(track).simulationVersion === 'fixed-step-v8')
     return stepStartBoostSimulation(track, state, held, driftSeconds);

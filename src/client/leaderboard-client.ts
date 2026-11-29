@@ -1,3 +1,4 @@
+import { formatStandingTime } from './standing-time';
 import { api } from './api';
 import { verifiedLeaderLabel } from './verified-leader';
 import type { DailyChallenge } from '../shared/daily-challenge';
@@ -28,7 +29,7 @@ function element(id: string): HTMLElement {
 }
 
 function seconds(ticks: number): string {
-  return `${(ticks / 120).toFixed(3)}s`;
+  return `${formatStandingTime(ticks)}s`;
 }
 
 function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {

@@ -117,7 +117,7 @@ void test('steeper C2 hills keep the horizontal course and flat grid with a safe
   }
 });
 
-void test('new course generation is deterministic and its admitted replay uses the unchanged V9 rules', async () => {
+void test('new course generation is deterministic and its admitted replay remains deterministic', async () => {
   const a = generateBrakingCircuit('word-v2:tui');
   generateBrakingCircuit('word-v2:banana');
   const b = generateBrakingCircuit('word-v2:tui');

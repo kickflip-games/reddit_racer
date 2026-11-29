@@ -1,4 +1,7 @@
-import { isVarietyCourseVersion } from './course-rhythm';
+import {
+  isVarietyCourseVersion,
+  QUICK_RECOVERY_COURSE_VERSION,
+} from './course-rhythm';
 import { stepElevatedSimulationV7 } from './elevated-simulation-v7.ts';
 import type { SimulationState } from './simulation.ts';
 import type { Track } from './track.ts';
@@ -50,7 +53,8 @@ export function stepCountdownLaunchSimulation(
     track,
     award ? { ...state, speed: state.speed + COUNTDOWN_LAUNCH_SPEED } : state,
     held,
-    practiceDriftSeconds
+    practiceDriftSeconds,
+    track.generatorVersion === QUICK_RECOVERY_COURSE_VERSION
   );
   return {
     ...next,

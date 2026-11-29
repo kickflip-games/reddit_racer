@@ -370,11 +370,11 @@ for (const modern of [false, true]) {
     const session = await api.client.startRankedRace.mutate();
     assert.equal(
       session.simulationVersion,
-      modern ? 'fixed-step-v9' : 'fixed-step-v5'
+      modern ? 'fixed-step-v10' : 'fixed-step-v5'
     );
     assert.equal(
       session.handlingVersion,
-      modern ? 'countdown-start-v1' : 'progressive-slip-v1'
+      modern ? 'quick-recovery-v1' : 'progressive-slip-v1'
     );
     await assert.rejects(
       api.client.submitRun.mutate({

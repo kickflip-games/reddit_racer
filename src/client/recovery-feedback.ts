@@ -1,3 +1,4 @@
+import { QUICK_RECOVERY_TICKS } from '../shared/scored-runtime';
 import type { RacePhase } from '../shared/race-rules';
 import type { SimulationState } from '../shared/simulation';
 
@@ -17,6 +18,7 @@ export function createRecoveryFeedback() {
   let attemptId = -1;
   let recoveryCount = -1;
   let startedTick: number | undefined;
+  let quick = false;
   const reset = () => {
     startedTick = undefined;
     attemptId = -1;
@@ -45,6 +47,7 @@ export function createRecoveryFeedback() {
         frame.state.tick < startedTick
       ) {
         startedTick = frame.state.tick;
+        quick = frame.state.recoveryTicksRemaining <= QUICK_RECOVERY_TICKS - 1;
         attemptId = frame.attemptId;
         recoveryCount = frame.state.recoveryCount;
       }
@@ -53,7 +56,9 @@ export function createRecoveryFeedback() {
         active: true,
         visible:
           reducedMotion ||
-          Math.floor(elapsed / RECOVERY_BLINK_HALF_TICKS) % 2 === 0,
+          (quick
+            ? elapsed < 13 || elapsed >= 27
+            : Math.floor(elapsed / RECOVERY_BLINK_HALF_TICKS) % 2 === 0),
       };
     },
   };

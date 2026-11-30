@@ -1,4 +1,5 @@
 import type { Track } from './track.ts';
+import { EXPERIMENTAL_COURSE_VERSION } from './experimental-course-version.ts';
 
 export type Handling = Readonly<{
   acceleration: number;
@@ -147,7 +148,8 @@ export function runtimeForTrack(track: Track): ScoredRuntime {
     track.schemaVersion === 2 &&
     (track.generatorVersion === 'linked-circuits-v4' ||
       track.generatorVersion === 'linked-circuits-v5' ||
-      track.generatorVersion === 'linked-circuits-v6')
+      track.generatorVersion === 'linked-circuits-v6' ||
+      track.generatorVersion === EXPERIMENTAL_COURSE_VERSION)
   )
     return countdownLaunchRuntime;
   if (

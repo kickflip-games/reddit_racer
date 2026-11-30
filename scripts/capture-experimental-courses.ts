@@ -10,6 +10,7 @@ import {
   dailyChallengeView,
   DAY_MILLISECONDS,
 } from '../src/shared/daily-challenge';
+import { HYBRID_COURSE_VERSION } from '../src/shared/experimental-course-version';
 import {
   RESULTS_RETENTION_MS,
   type LeaderboardView,
@@ -53,8 +54,29 @@ const playtestDays = new Set(
 const frameMs = Number(process.env.CAPTURE_FRAME_MS ?? 50);
 assert(Number.isInteger(frameMs) && frameMs >= 16 && frameMs <= 100);
 const useTouch = process.env.CAPTURE_INPUT === 'touch';
+const captureCurve = process.env.CAPTURE_CURVE_VIEW === '1';
+const hybridVersion =
+  process.env.CAPTURE_HYBRID_V1 === '1' ? HYBRID_COURSE_VERSION : undefined;
 const viewport = { width: 393, height: 568 };
 const tickMilliseconds = 1000 / SIMULATION_HZ;
+
+/** Rank the upcoming bends inside the chase camera's lookahead. */
+function visibleTurn(track: Track, distance: number): number {
+  let left = 0;
+  let right = 0;
+  let previous = sampleTrack(track, distance - 2);
+  for (let offset = 2; offset <= 30; offset += 4) {
+    const next = sampleTrack(track, distance + offset);
+    const turn = Math.atan2(
+      previous.tx * next.tz - previous.tz * next.tx,
+      previous.tx * next.tx + previous.tz * next.tz
+    );
+    left += Math.max(0, turn);
+    right += Math.max(0, -turn);
+    previous = next;
+  }
+  return left + right + Math.min(left, right) * 3;
+}
 
 function captureTicks(track: Track, replay: Replay, captureGap: boolean) {
   const crossings = findTrackCrossings(track);
@@ -66,6 +88,7 @@ function captureTicks(track: Track, replay: Replay, captureGap: boolean) {
   let held = false;
   let transitionIndex = 0;
   let highlight = { tick: 0, score: -Infinity };
+  let curve = { tick: 0, score: 0 };
   let flight = { tick: 0, clearance: 0 };
   let crossing = { tick: 0, distance: Infinity };
   let gapApproach = { tick: 0, error: Infinity };
@@ -83,6 +106,15 @@ function captureTicks(track: Track, replay: Replay, captureGap: boolean) {
     if (speed < 5 || recovering || offRoad) continue;
     const frame = sampleTrack(track, distance);
     const rise = (vertical?.height ?? 0) - (frame.y ?? 0);
+    if (
+      captureCurve &&
+      !vertical?.airborne &&
+      distance >= 30 &&
+      distance <= track.totalLength - 30
+    ) {
+      const score = visibleTurn(track, distance);
+      if (score > curve.score) curve = { tick, score };
+    }
     if (gap && vertical) {
       const approach = Math.abs(distance - (gap.takeoff - 4));
       const gapCenterError = Math.abs(
@@ -135,6 +167,7 @@ function captureTicks(track: Track, replay: Replay, captureGap: boolean) {
     );
   return {
     highlight: highlight.tick,
+    curve: curve.tick,
     flight: flight.tick,
     crossing: crossing.tick,
     gap: gap && {
@@ -171,12 +204,15 @@ const browser = await chromium.launch();
 try {
   for (const variant of ['baseline', 'experimental', 'hybrid']) {
     if (mode !== variant && (mode !== 'both' || variant === 'hybrid')) continue;
+    const hybrid =
+      variant === 'hybrid'
+        ? await import('../src/shared/hybrid-course-generator')
+        : null;
     const generate =
       variant === 'baseline'
         ? generateCurrentDailyCircuit
-        : variant === 'hybrid'
-          ? (await import('../src/shared/hybrid-course-generator'))
-              .generateHybridCircuit
+        : hybrid
+          ? (seed: string) => hybrid.generateHybridCircuit(seed, hybridVersion)
           : (await import('../src/shared/experimental-daily-course'))
               .generateExperimentalDailyCircuit;
     const manifest = join(destination, `gameplay-${variant}.json`);
@@ -317,6 +353,11 @@ try {
           { tick: ticks.highlight, filename: `${variant}-${day}.png` },
         ];
         if (completeLap) {
+          if (ticks.curve)
+            screenshots.push({
+              tick: ticks.curve,
+              filename: `${variant}-${day}-curve.png`,
+            });
           if (ticks.flight)
             screenshots.push({
               tick: ticks.flight,

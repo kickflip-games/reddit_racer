@@ -15,7 +15,7 @@ import {
 import { createRaceCamera } from '../src/client/race-camera';
 import { generateSceneryLayout } from '../src/client/scenery-layout';
 import {
-  EXPERIMENTAL_COURSE_VERSION,
+  isPlaygroundCourseVersion,
   EXPERIMENTAL_CROSSING_HEADROOM,
 } from '../src/shared/experimental-course-version';
 const input = process.argv[2];
@@ -52,7 +52,7 @@ for (const row of courses) {
   const track = parseTrack(row.track),
     crossings = findTrackCrossings(track);
   if (!crossings.length) continue;
-  const playground = track.generatorVersion === EXPERIMENTAL_COURSE_VERSION;
+  const playground = isPlaygroundCourseVersion(track.generatorVersion);
   const fullWidthHeadroom = crossingHeadroom(track);
   assert(
     fullWidthHeadroom >= (playground ? EXPERIMENTAL_CROSSING_HEADROOM : 10)

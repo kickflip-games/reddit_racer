@@ -44,6 +44,48 @@ All three strategies landed all 16 canonical gaps. Gap widths ranged from
 
 [Sweep metrics and failed seeds](evidence/hybrid-courses/sweep-summary.json)
 
+## How often braking matters
+
+The ranked-physics test withheld one braking zone at a time on all 57
+accepted courses. A zone contains at least 0.10 s of grounded deceleration
+with the button released. Braking ticks within 0.50 s of one another belong
+to the same zone. Each trial held throttle through that zone's original
+distance range. The responsive driver then resumed choosing its own inputs.
+
+Across 720 responsive trials, 56 skips added a recovery or missed gap and
+another 336 added at least 0.25 s of runoff. Every trial finished.
+The median lap had **seven consequential braking zones**, with a range of
+three to eleven. Dividing lap time by that count gave a median of **one
+every 5.7 seconds of lap time**. The median longest interval between
+individually consequential zones was 9.13 s. The counts apply to the drivers
+and omission windows tested.
+
+| Sample            | Observed zones | Consequential zones |
+| ----------------- | -------------: | ------------------: |
+| Lobe and Hook     |             12 |                   7 |
+| Folded Eight      |             12 |                   6 |
+| Ridge Switchbacks |             14 |                   6 |
+
+The searched input tape was also tested, with subsequent inputs triggered
+at their original route distances. An unmodified distance-triggered tape
+reproduced its exact reference trajectory. The 694 omission trials included
+269 unfinished runs when that fixed plan could no longer get the car through
+the lap. The responsive results provide the cadence estimate above.
+
+Several small releases can substitute for each other. A second test held
+throttle through the entire longest interval between individually
+consequential zones on each course. Nine of 57 courses supported at least
+10 s of continuous throttle in that interval under the same road and pace
+thresholds. The December 9 course supported 20.73 s of full throttle
+through the final 613 m. It added zero runoff and made the lap 1.94 s faster
+than the responsive reference.
+
+[Braking tests and per-course results](evidence/hybrid-courses/braking-ablation.json)
+
+```sh
+npx tsx scripts/hybrid-braking-check.ts /tmp/hybrid-braking-ablation.json 60
+```
+
 ## Reproduce
 
 ```sh

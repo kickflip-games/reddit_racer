@@ -33,6 +33,13 @@ type Flight = {
   offRoad: boolean;
   recovered: boolean;
 };
+type BrakeZone = {
+  startTick: number;
+  endTick: number;
+  startS: number;
+  endS: number;
+  brakingTicks: number;
+};
 
 export function quantile(values: number[], fraction: number): number | null {
   if (!values.length) return null;
@@ -58,9 +65,8 @@ export function driveCourse(track: Track, policy: Policy) {
   let offRoadTicks = 0;
   let recoveryTicks = 0;
   let movingBrakeTicks = 0;
-  let brakingStreak = 0;
-  let lastBrakingTick = -BETWEEN_BRAKING_TICKS;
-  let meaningfulBrakes = 0;
+  let activeBrake: BrakeZone | undefined;
+  const brakeZones: BrakeZone[] = [];
   let activeFlight: Flight | undefined;
   const flights: Flight[] = [];
   const gapFlights = createJumpFlights(track);
@@ -103,12 +109,23 @@ export function driveCourse(track: Track, policy: Policy) {
         next.speed < previous.speed
       ) {
         // Merge short control pulses through the same approach into one event.
-        if (next.tick - lastBrakingTick > BETWEEN_BRAKING_TICKS) {
-          if (brakingStreak >= MOVING_BRAKE_TICKS) meaningfulBrakes++;
-          brakingStreak = 0;
+        if (
+          !activeBrake ||
+          next.tick - activeBrake.endTick > BETWEEN_BRAKING_TICKS
+        ) {
+          if (activeBrake && activeBrake.brakingTicks >= MOVING_BRAKE_TICKS)
+            brakeZones.push(activeBrake);
+          activeBrake = {
+            startTick: previous.tick,
+            endTick: next.tick,
+            startS: previous.distance,
+            endS: next.distance,
+            brakingTicks: 0,
+          };
         }
-        lastBrakingTick = next.tick;
-        brakingStreak++;
+        activeBrake.endTick = next.tick;
+        activeBrake.endS = next.distance;
+        activeBrake.brakingTicks++;
         movingBrakeTicks++;
       }
     }
@@ -167,7 +184,8 @@ export function driveCourse(track: Track, policy: Policy) {
   }
 
   const elapsedTicks = race.simulation.tick;
-  if (brakingStreak >= MOVING_BRAKE_TICKS) meaningfulBrakes++;
+  if (activeBrake && activeBrake.brakingTicks >= MOVING_BRAKE_TICKS)
+    brakeZones.push(activeBrake);
   const airtimeSeconds = flights.reduce(
     (sum, flight) => sum + flightDuration(flight),
     0
@@ -181,7 +199,8 @@ export function driveCourse(track: Track, policy: Policy) {
     heldFraction: heldTicks / elapsedTicks,
     releasedFraction: 1 - heldTicks / elapsedTicks,
     movingBrakeFraction: movingBrakeTicks / elapsedTicks,
-    meaningfulBrakes,
+    meaningfulBrakes: brakeZones.length,
+    brakeZones,
     longestThrottleSeconds: longestThrottleTicks / SIMULATION_HZ,
     airtimeSeconds,
     flights,
@@ -191,6 +210,7 @@ export function driveCourse(track: Track, policy: Policy) {
     recoveryCount: crashes.length,
     recoverySeconds: recoveryTicks / SIMULATION_HZ,
     offRoadFraction: offRoadTicks / elapsedTicks,
+    offRoadTicks,
     crashes,
     sectorSplits,
     inputs,

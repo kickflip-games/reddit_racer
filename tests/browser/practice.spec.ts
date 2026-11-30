@@ -65,7 +65,7 @@ async function elapsed(page: Page, epoch: number, milliseconds: number) {
 test('timed practice ends at the first valid lap and only Retry rearms', async ({
   page,
 }) => {
-  // Two actual rendered laps use a compact supported viewport to bound software rendering.
+  // Render the genuine first finish, then hold beyond the old second-lap boundary.
   await page.setViewportSize({ width: 320, height: 320 });
   const errors = errorsOn(page);
   const apiCalls: string[] = [];

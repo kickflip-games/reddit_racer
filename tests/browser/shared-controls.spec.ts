@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 for (const control of ['ShiftLeft', 'ShiftRight', 'mouse']) {
   test(`${control} drives exactly one complete lap`, async ({ page }) => {
     let writes = 0;
-    await page.route('https://api.lootlocker.io/**', (route) => {
-      if (route.request().url().endsWith('/submit')) writes++;
+    await page.route('**/api/trpc/submitRun*', (route) => {
+      if (route.request().url().includes('/submitRun')) writes++;
       return route.abort();
     });
     await page.clock.install({ time: new Date('2026-11-30T10:00:00Z') });
@@ -41,7 +41,7 @@ for (const control of ['ShiftLeft', 'ShiftRight', 'mouse']) {
 test('overlapping keyboard and pointer controls release independently; cancel, menus and blur clear input', async ({
   page,
 }) => {
-  await page.route('https://api.lootlocker.io/**', (route) => route.abort());
+  await page.route('**/api/trpc/submitRun*', (route) => route.abort());
   await page.clock.install({ time: new Date('2026-11-30T10:00:00Z') });
   await page.goto('/game.html?seed=country-1');
   await expect(page.locator('#start-button')).toBeEnabled();

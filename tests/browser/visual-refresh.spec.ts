@@ -80,8 +80,8 @@ test('one-lap practice displays its result and retains the best per course', asy
     85000
   );
   await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
-  const best = await page.locator('#practice-best-lap').textContent();
+  await expect(page.locator('#practice-result')).toContainText('Best');
+  const best = await page.locator('#practice-result').textContent();
   expect(best).toContain('Best');
   await page.screenshot({
     path: `test-results/visual-refresh/practice-best-${info.project.name}.png`,

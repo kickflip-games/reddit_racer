@@ -35,15 +35,15 @@ export const EXPERIMENTAL_COURSE_CONFIG: Readonly<GeneratorConfig> =
     shoulder: 0.8,
     maxAttempts: 32,
   });
-export const EXPERIMENTAL_COURSE_FAMILIES = [
-  'cloverleaf',
-  'accordion',
-  'spiral-escape',
-  'figure-eight',
-  'trefoil',
-] as const;
-export type ExperimentalCourseFamily =
-  (typeof EXPERIMENTAL_COURSE_FAMILIES)[number];
+export type ExperimentalCourseFamily = keyof typeof ROUTES;
+export const EXPERIMENTAL_COURSE_FAMILIES: readonly ExperimentalCourseFamily[] =
+  Object.freeze([
+    'cloverleaf',
+    'accordion',
+    'spiral-escape',
+    'figure-eight',
+    'trefoil',
+  ]);
 
 export function experimentalCourseFamilyForSeed(
   seed: string,
@@ -282,7 +282,7 @@ function trefoil(random: Random): Route {
   };
 }
 
-const ROUTES: Record<ExperimentalCourseFamily, (random: Random) => Route> = {
+const ROUTES = {
   'cloverleaf': cloverleaf,
   'accordion': accordion,
   'spiral-escape': spiralEscape,

@@ -1,4 +1,8 @@
 import { createHash } from 'node:crypto';
+import {
+  createJumpFlights,
+  observeJumpFlights,
+} from '../../src/shared/jump-flight';
 import { createRacingState, stepRace } from '../../src/shared/race-rules';
 import { handlingForTrack } from '../../src/shared/scored-runtime';
 import {
@@ -59,6 +63,7 @@ export function driveCourse(track: Track, policy: Policy) {
   let meaningfulBrakes = 0;
   let activeFlight: Flight | undefined;
   const flights: Flight[] = [];
+  const gapFlights = createJumpFlights(track);
   const crashes: { tick: number; s: number; kind: 'gap' | 'off-road' }[] = [];
   const inputs: { tick: number; s: number; held: boolean }[] = [];
   const profile: [s: number, tick: number, speed: number][] = [[0, 0, 0]];
@@ -82,6 +87,8 @@ export function driveCourse(track: Track, policy: Policy) {
     race = stepRace(track, race, held);
     const next = race.simulation;
     if (next.tick === previous.tick) break;
+    if (gapFlights.length)
+      observeJumpFlights(track, gapFlights, previous, next);
 
     if (held) {
       heldTicks++;
@@ -178,6 +185,7 @@ export function driveCourse(track: Track, policy: Policy) {
     longestThrottleSeconds: longestThrottleTicks / SIMULATION_HZ,
     airtimeSeconds,
     flights,
+    gapFlights,
     cleanAirEvents: flights.filter(isCleanFlight).length,
     airborneEvents: flights.length,
     recoveryCount: crashes.length,

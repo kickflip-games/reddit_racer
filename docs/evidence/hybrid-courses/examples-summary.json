@@ -1,0 +1,288 @@
+{
+  "comparison": [
+    {
+      "day": "2026-12-06",
+      "linked": {
+        "day": "2026-12-06",
+        "seed": "daily:t5_kyc33w:2026-12-06",
+        "hash": "48ae9b2518eeff95414c7e087f01fae463afcf26caf6a1ec9042e176a54081f9",
+        "family": null,
+        "length": 754.7912,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 143.96169999999995,
+        "holdSeconds": 37.15,
+        "controlledSeconds": 29.233333333333334,
+        "adaptiveSeconds": 30.408333333333335,
+        "movingBrakes": 6,
+        "longestThrottleSeconds": 10.158333333333333,
+        "heldFraction": 0.8777080957810718,
+        "cleanFlights": 0,
+        "airtimeSeconds": 0,
+        "holdRecoveries": 2,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 7.916666666666664,
+          "recoveryFree": {
+            "seconds": 1.675,
+            "compared": 27,
+            "faster": 7,
+            "total": 31
+          }
+        }
+      },
+      "playground": {
+        "day": "2026-12-06",
+        "seed": "daily:t5_kyc33w:2026-12-06",
+        "hash": "e9b189c47f96b71d3065dfb532848fc20cb3c41218655dbf7ec6cc928038cd5c",
+        "family": null,
+        "length": 752.2705,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 5.994399999999985,
+        "holdSeconds": 43.61666666666667,
+        "controlledSeconds": 35.791666666666664,
+        "adaptiveSeconds": 34.708333333333336,
+        "movingBrakes": 13,
+        "longestThrottleSeconds": 2.841666666666667,
+        "heldFraction": 0.7431897555296857,
+        "cleanFlights": 4,
+        "airtimeSeconds": 2.6750000000000003,
+        "holdRecoveries": 0,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 7.825000000000003,
+          "recoveryFree": {
+            "seconds": 7.825,
+            "compared": 31,
+            "faster": 14,
+            "total": 31
+          }
+        }
+      },
+      "hybrid": {
+        "day": "2026-12-06",
+        "seed": "daily:t5_kyc33w:2026-12-06",
+        "hash": "736d729ac4039d13836d722203c9f5e612f095c390c287a2b08440c0a836e52e",
+        "family": "ridge-switchbacks",
+        "length": 946.1814,
+        "gaps": 1,
+        "crossings": 0,
+        "longestSweeperMetres": 34.97019999999999,
+        "holdSeconds": 45.06666666666667,
+        "controlledSeconds": 40.958333333333336,
+        "adaptiveSeconds": 39.625,
+        "movingBrakes": 15,
+        "longestThrottleSeconds": 7.25,
+        "heldFraction": 0.7977619532044761,
+        "cleanFlights": 4,
+        "airtimeSeconds": 3.466666666666667,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 4.108333333333334,
+          "recoveryFree": {
+            "seconds": 1.9333333333333333,
+            "compared": 36,
+            "faster": 10,
+            "total": 38
+          }
+        }
+      }
+    },
+    {
+      "day": "2026-12-05",
+      "linked": {
+        "day": "2026-12-05",
+        "seed": "daily:t5_kyc33w:2026-12-05",
+        "hash": "57b50462ee83fe66e09ed29a2ca950b278b87bf5e0a668c35d73b6bba6bee6a6",
+        "family": null,
+        "length": 799.6661,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 161.9335000000001,
+        "holdSeconds": 35.141666666666666,
+        "controlledSeconds": 30.4,
+        "adaptiveSeconds": 31.841666666666665,
+        "movingBrakes": 4,
+        "longestThrottleSeconds": 11.608333333333333,
+        "heldFraction": 0.9111842105263158,
+        "cleanFlights": 0,
+        "airtimeSeconds": 0,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 4.741666666666667,
+          "recoveryFree": {
+            "seconds": 1.3416666666666666,
+            "compared": 30,
+            "faster": 5,
+            "total": 32
+          }
+        }
+      },
+      "playground": {
+        "day": "2026-12-05",
+        "seed": "daily:t5_kyc33w:2026-12-05",
+        "hash": "093c5e171c9ef7a6de2e505f3b6aec8da2ee8e80ab2e9be8f668c9604bd43009",
+        "family": null,
+        "length": 865.0758,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 2.997099999999989,
+        "holdSeconds": 53.25,
+        "controlledSeconds": 43.733333333333334,
+        "adaptiveSeconds": 44.516666666666666,
+        "movingBrakes": 15,
+        "longestThrottleSeconds": 4.675,
+        "heldFraction": 0.7395198170731707,
+        "cleanFlights": 4,
+        "airtimeSeconds": 3.1333333333333337,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 9.516666666666666,
+          "recoveryFree": {
+            "seconds": 6.491666666666666,
+            "compared": 33,
+            "faster": 13,
+            "total": 35
+          }
+        }
+      },
+      "hybrid": {
+        "day": "2026-12-05",
+        "seed": "daily:t5_kyc33w:2026-12-05",
+        "hash": "5d97e9b43ba772eda4f4997bd9d9718e44a91dfabc93b1404f1dff1430884efd",
+        "family": "folded-eight",
+        "length": 934.4793,
+        "gaps": 0,
+        "crossings": 1,
+        "longestSweeperMetres": 66.963,
+        "holdSeconds": 42.78333333333333,
+        "controlledSeconds": 37.71666666666667,
+        "adaptiveSeconds": 38.983333333333334,
+        "movingBrakes": 10,
+        "longestThrottleSeconds": 8.016666666666667,
+        "heldFraction": 0.8420238621299161,
+        "cleanFlights": 3,
+        "airtimeSeconds": 2.166666666666667,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 5.066666666666663,
+          "recoveryFree": {
+            "seconds": 2.675,
+            "compared": 36,
+            "faster": 9,
+            "total": 38
+          }
+        }
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "linked": {
+        "day": "2026-12-02",
+        "seed": "daily:t5_kyc33w:2026-12-02",
+        "hash": "f46434821e88953197d97848baf84bc8e6f362cde3b56024e0308b21e72cfc03",
+        "family": null,
+        "length": 802.4318,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 150.89430000000004,
+        "holdSeconds": 34.166666666666664,
+        "controlledSeconds": 30.4,
+        "adaptiveSeconds": 32.016666666666666,
+        "movingBrakes": 4,
+        "longestThrottleSeconds": 11.266666666666667,
+        "heldFraction": 0.9139254385964912,
+        "cleanFlights": 0,
+        "airtimeSeconds": 0,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 3.7666666666666657,
+          "recoveryFree": {
+            "seconds": 1.2666666666666666,
+            "compared": 31,
+            "faster": 7,
+            "total": 33
+          }
+        }
+      },
+      "playground": {
+        "day": "2026-12-02",
+        "seed": "daily:t5_kyc33w:2026-12-02",
+        "hash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e",
+        "family": null,
+        "length": 870.0841,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 2.997099999999989,
+        "holdSeconds": 57.483333333333334,
+        "controlledSeconds": 43.833333333333336,
+        "adaptiveSeconds": 44.59166666666667,
+        "movingBrakes": 14,
+        "longestThrottleSeconds": 5.408333333333333,
+        "heldFraction": 0.7522813688212928,
+        "cleanFlights": 3,
+        "airtimeSeconds": 2.9166666666666665,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 13.649999999999999,
+          "recoveryFree": {
+            "seconds": 9.85,
+            "compared": 33,
+            "faster": 12,
+            "total": 35
+          }
+        }
+      },
+      "hybrid": {
+        "day": "2026-12-02",
+        "seed": "daily:t5_kyc33w:2026-12-02",
+        "hash": "d34c708908ec3976b995d8e252df82c27dd0267b8bfee8c7a18dc2f0b3233983",
+        "family": "lobe-and-hook",
+        "length": 882.9134,
+        "gaps": 0,
+        "crossings": 0,
+        "longestSweeperMetres": 79.9938,
+        "holdSeconds": 45.108333333333334,
+        "controlledSeconds": 42.18333333333333,
+        "adaptiveSeconds": 38.9,
+        "movingBrakes": 15,
+        "longestThrottleSeconds": 4.791666666666667,
+        "heldFraction": 0.74101145792177,
+        "cleanFlights": 3,
+        "airtimeSeconds": 2.041666666666667,
+        "holdRecoveries": 1,
+        "controlledRecoveries": 0,
+        "adaptiveRecoveries": 0,
+        "gains": {
+          "fullLap": 2.9250000000000043,
+          "recoveryFree": {
+            "seconds": 1.75,
+            "compared": 34,
+            "faster": 11,
+            "total": 36
+          }
+        }
+      }
+    }
+  ],
+  "shapeDistances": [
+    [0, 0.523010119701813, 0.35900477843237233],
+    [0.5230101197018128, 0, 0.7367736916986566],
+    [0.3590047784323711, 0.7367736916986566, 0]
+  ]
+}

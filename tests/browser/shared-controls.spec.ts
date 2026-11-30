@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitForSceneAssets } from './scene-ready';
 
 for (const control of ['ShiftLeft', 'ShiftRight', 'mouse']) {
   test(`${control} drives exactly one complete lap`, async ({ page }) => {
@@ -10,6 +11,7 @@ for (const control of ['ShiftLeft', 'ShiftRight', 'mouse']) {
     await page.clock.install({ time: new Date('2026-11-30T10:00:00Z') });
     await page.goto('/game.html?seed=country-1');
     await expect(page.locator('#start-button')).toBeEnabled();
+    await waitForSceneAssets(page);
     await page.clock.pauseAt(new Date('2026-11-30T10:01:00Z'));
     await page.locator('#start-button').click();
     if (control === 'mouse') {
@@ -45,6 +47,7 @@ test('overlapping keyboard and pointer controls release independently; cancel, m
   await page.clock.install({ time: new Date('2026-11-30T10:00:00Z') });
   await page.goto('/game.html?seed=country-1');
   await expect(page.locator('#start-button')).toBeEnabled();
+  await waitForSceneAssets(page);
   await page.clock.pauseAt(new Date('2026-11-30T10:01:00Z'));
   await page.locator('#start-button').click();
   await page.clock.runFor(3200);

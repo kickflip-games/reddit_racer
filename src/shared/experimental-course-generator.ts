@@ -72,8 +72,9 @@ export function experimentalCourseFamilyForSeed(
 
 type Random = () => number;
 type Point = { x: number; z: number };
+export type CourseControlPoint = Point & { radius?: number };
 type Route = {
-  vertices: Point[];
+  vertices: CourseControlPoint[];
   motifs: MotifKind[];
   crossings: number;
   length: number;
@@ -293,8 +294,12 @@ const ROUTES = {
 type Turn = { before: number; after: number; points: Point[] };
 
 /** Integrate a turn with linear curvature ramps either side of a constant-radius arc. */
-function unitTurn(angle: number, transition: number): Turn {
-  const samples = Math.max(12, Math.ceil(Math.abs(angle) * 35));
+function unitTurn(
+  angle: number,
+  transition: number,
+  samplesPerRadian = 35
+): Turn {
+  const samples = Math.max(12, Math.ceil(Math.abs(angle) * samplesPerRadian));
   const arc = Math.abs(angle) / (1 - transition);
   const points = [{ x: 0, z: 0 }];
   for (let i = 0; i < samples; i++) {
@@ -318,8 +323,8 @@ function unitTurn(angle: number, transition: number): Turn {
 }
 
 type Straight = { index: number; from: Point; to: Point; length: number };
-function roundedRoute(
-  route: Route,
+export function roundedRoute(
+  route: Pick<Route, 'vertices' | 'length'>,
   random: Random
 ): { dense: Point[]; straights: Straight[]; controlPoints: Point[] } {
   const polygon = route.vertices.reduce(
@@ -334,7 +339,8 @@ function roundedRoute(
   const cosine = geometryCos(rotation);
   const sine = geometrySin(rotation);
   const nominalScale = (route.length + 125) / polygon;
-  const vertices = route.vertices.map(({ x, z }) => ({
+  const vertices = route.vertices.map(({ x, z, radius }) => ({
+    radius,
     x: (x * stretch * cosine - (z / stretch) * sine) * nominalScale,
     z: (x * stretch * sine + (z / stretch) * cosine) * nominalScale * mirror,
   }));
@@ -352,14 +358,18 @@ function roundedRoute(
     const turn =
       Math.abs(angle) < 0.005
         ? { before: 0, after: 0, points: [{ x: 0, z: 0 }] }
-        : unitTurn(angle, between(random, 0.16, 0.25));
+        : unitTurn(
+            angle,
+            between(random, 0.16, 0.25),
+            corner.radius === undefined ? 35 : Math.max(35, corner.radius * 4)
+          );
     return {
       ...turn,
       corner,
       tx,
       tz,
       leaving,
-      radius: between(random, 12.5, 33),
+      radius: corner.radius ?? between(random, 12.5, 33),
     };
   });
   const radiusFloor = 12.5;
@@ -422,8 +432,13 @@ function roundedRoute(
 }
 
 type Elevation = { y: number; grade: number; verticalCurvature: number };
-type Hill = { center: number; span: number; height: number; skew: number };
-type Bridge = {
+export type CourseHill = {
+  center: number;
+  span: number;
+  height: number;
+  skew: number;
+};
+export type CourseBridge = {
   center: number;
   plateauHalfWidth: number;
   rise: number;
@@ -431,7 +446,7 @@ type Bridge = {
 };
 const FLAT = { y: 0, grade: 0, verticalCurvature: 0 };
 
-function bridgeElevation(s: number, bridge: Bridge): Elevation {
+function bridgeElevation(s: number, bridge: CourseBridge): Elevation {
   const delta = s - bridge.center;
   const t = 1 - (Math.abs(delta) - bridge.plateauHalfWidth) / bridge.rise;
   if (t <= 0) return FLAT;
@@ -452,7 +467,7 @@ function bridgeElevation(s: number, bridge: Bridge): Elevation {
   };
 }
 
-function hillElevation(s: number, hill: Hill): Elevation {
+function hillElevation(s: number, hill: CourseHill): Elevation {
   const t = 0.5 + (s - hill.center) / hill.span;
   if (t <= 0 || t >= 1) return FLAT;
   const blend = t * (1 - t);
@@ -470,11 +485,11 @@ function hillElevation(s: number, hill: Hill): Elevation {
   };
 }
 
-function placeBridges(
+export function placeBridges(
   track: Track,
   crossings: TrackCrossing[],
   random: Random
-): Bridge[] | null {
+): CourseBridge[] | null {
   if (!crossings.length) return [];
   const rise = between(random, 62, 67);
   const plateauHalfWidth = between(random, 10, 12);
@@ -519,8 +534,12 @@ function placeBridges(
   );
 }
 
-function placeHills(track: Track, bridges: Bridge[], random: Random): Hill[] {
-  const hills: Hill[] = [];
+function placeHills(
+  track: Track,
+  bridges: CourseBridge[],
+  random: Random
+): CourseHill[] {
+  const hills: CourseHill[] = [];
   const compact = bridges.length > 1;
   const span = compact ? between(random, 35, 40) : between(random, 42, 49);
   const target = Math.floor(between(random, compact ? 5 : 3, 6));
@@ -593,7 +612,11 @@ function placeHills(track: Track, bridges: Bridge[], random: Random): Hill[] {
 
 const q = (value: number) => Math.round(value * 1_000_000) / 1_000_000 || 0;
 
-function raiseRoad(flat: Track, bridges: Bridge[], hills: Hill[]): Track {
+export function raiseRoad(
+  flat: Track,
+  bridges: CourseBridge[],
+  hills: CourseHill[]
+): Track {
   return {
     ...flat,
     schemaVersion: 2,

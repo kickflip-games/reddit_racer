@@ -15,6 +15,7 @@ import {
   EXPERIMENTAL_COURSE_VERSION,
   EXPERIMENTAL_CROSSING_HEADROOM,
   EXPERIMENTAL_CROSSING_ANGLE,
+  EXPERIMENTAL_PRIMARY_CANDIDATES,
 } from './experimental-course-version';
 import { createTrackFromPoints } from './track-authoring';
 import {
@@ -55,7 +56,7 @@ export function experimentalCourseFamilyForSeed(
     EXPERIMENTAL_COURSE_FAMILIES[
       Math.floor(random() * EXPERIMENTAL_COURSE_FAMILIES.length)
     ]!;
-  if (attempt <= 24) return primary;
+  if (attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES) return primary;
 
   // Keep most of the budget in the seed's family, then try other spatial
   // constructions before resorting to the common safety course.
@@ -63,7 +64,10 @@ export function experimentalCourseFamilyForSeed(
     (family) => family !== primary
   );
   const offset = Math.floor(random() * alternatives.length);
-  return alternatives[(attempt - 25 + offset) % alternatives.length]!;
+  return alternatives[
+    (attempt - EXPERIMENTAL_PRIMARY_CANDIDATES - 1 + offset) %
+      alternatives.length
+  ]!;
 }
 
 type Random = () => number;

@@ -19,9 +19,13 @@ import type {
   StructuralAssessment,
   StructuralOptions,
 } from './circuit-validation.ts';
-import { MAX_CONTROLLER_RUNS, searchDrivingInputs } from './driving-bots.ts';
-import type { BotRunSummary, BrakingPeak } from './driving-bots.ts';
-import { runCourseQualityReplay } from './replay.ts';
+import {
+  MAX_CONTROLLER_RUNS,
+  searchDrivingInputs,
+  searchExperimentalDrivingInputs,
+} from './driving-bots.ts';
+import type { BotRun, BotRunSummary, BrakingPeak } from './driving-bots.ts';
+import { runCourseQualityReplay, runReplay } from './replay.ts';
 import type { Replay } from './replay.ts';
 import { MAX_SIMULATION_TICKS } from './simulation.ts';
 import type { Track } from './track.ts';
@@ -31,10 +35,16 @@ import {
   rhythmLimitsFor,
   longestThrottleTicks,
 } from './course-rhythm';
+import {
+  EXPERIMENTAL_CROSSING_ANGLE,
+  EXPERIMENTAL_CROSSING_HEADROOM,
+  EXPERIMENTAL_COURSE_VERSION,
+  EXPERIMENTAL_QUALITY_VERSION,
+} from './experimental-course-version.ts';
 
 export const QUALITY_VERSION = 'quality-v1';
 export const ELEVATED_QUALITY_VERSION = 'quality-v3';
-export const qualityVersionForTrack = (track: Track): string =>
+const linkedQualityVersionForTrack = (track: Track): string =>
   track.generatorVersion === LINKED_COURSE_VERSION
     ? LINKED_QUALITY_VERSION
     : track.generatorVersion === 'linked-circuits-v5' ||
@@ -47,6 +57,10 @@ export const qualityVersionForTrack = (track: Track): string =>
         : track.schemaVersion === 2
           ? ELEVATED_QUALITY_VERSION
           : QUALITY_VERSION;
+export const qualityVersionForTrack = (track: Track): string =>
+  track.generatorVersion === EXPERIMENTAL_COURSE_VERSION
+    ? EXPERIMENTAL_QUALITY_VERSION
+    : linkedQualityVersionForTrack(track);
 export const MAX_QUALITY_ASSESSMENTS = 4;
 export const MAX_REPLAY_CHECKS = 3;
 export const MAX_QUALITY_TICKS =
@@ -78,6 +92,20 @@ export const DEFAULT_QUALITY_THRESHOLDS: Readonly<QualityThresholds> =
     maxSeamTangentAngle: 0.02,
     maxSeamCurvatureSlope: 0.005,
   });
+export const EXPERIMENTAL_QUALITY_THRESHOLDS = Object.freeze({
+  ...DEFAULT_QUALITY_THRESHOLDS,
+  minFastSeconds: 19,
+  maxFastSeconds: 47,
+  minGainTicks: 180,
+  minMeaningfulLifts: 4,
+  maxMeaningfulLifts: 16,
+  maxFastOffRoadFraction: 0.08,
+});
+const EXPERIMENTAL_RHYTHM_LIMITS = Object.freeze({
+  longestStraight: 150,
+  longestThrottleTicks: 8.5 * 120,
+  minElevation: 1,
+});
 export type QualityWork = {
   controllerRuns: number;
   simulatedTicks: number;
@@ -134,9 +162,15 @@ export type ValidatedCircuit = {
 };
 
 function thresholdsFor(
-  overrides: Partial<QualityThresholds> = {}
+  overrides: Partial<QualityThresholds> = {},
+  experimental = false
 ): QualityThresholds {
-  const thresholds = { ...DEFAULT_QUALITY_THRESHOLDS, ...overrides };
+  const thresholds = {
+    ...(experimental
+      ? EXPERIMENTAL_QUALITY_THRESHOLDS
+      : DEFAULT_QUALITY_THRESHOLDS),
+    ...overrides,
+  };
   if (
     Object.keys(overrides).some(
       (key) => !Object.hasOwn(DEFAULT_QUALITY_THRESHOLDS, key)
@@ -151,7 +185,7 @@ function thresholdsFor(
     !Number.isInteger(thresholds.minMeaningfulLifts) ||
     thresholds.minMeaningfulLifts < 1 ||
     !Number.isInteger(thresholds.maxMeaningfulLifts) ||
-    thresholds.maxMeaningfulLifts > 8 ||
+    thresholds.maxMeaningfulLifts > (experimental ? 16 : 8) ||
     thresholds.maxMeaningfulLifts < thresholds.minMeaningfulLifts ||
     !Number.isInteger(thresholds.minLiftTicks) ||
     thresholds.minLiftTicks < 12 ||
@@ -170,6 +204,45 @@ function thresholdsFor(
   )
     throw new Error('Quality thresholds exceed supported bounds');
   return thresholds;
+}
+function unsafeCrestRun(run: BotRunSummary): boolean {
+  return (
+    (run.airborneCornerTicks ?? 0) > 0 ||
+    run.airborneEvents?.some(
+      (flight) =>
+        !flight.onRoad || flight.ticks > 156 || flight.peakHeight > 2.5
+    ) === true
+  );
+}
+
+function experimentalFastCodes(
+  run: BotRun,
+  thresholds: QualityThresholds,
+  hold: BotRunSummary
+): string[] {
+  const summary = run.summary;
+  const codes: string[] = [];
+  if (unsafeCrestRun(summary)) codes.push('unsafe-crest-flight');
+  if (
+    (summary.airborneEvents?.filter(
+      (flight) =>
+        flight.onRoad && flight.ticks >= 18 && flight.peakHeight >= 0.03
+    ).length ?? 0) < 2
+  )
+    codes.push('too-few-crest-flights');
+  if (
+    longestThrottleTicks(run.replay, thresholds.minLiftTicks) >
+    EXPERIMENTAL_RHYTHM_LIMITS.longestThrottleTicks
+  )
+    codes.push('passive-driving');
+  let cleanGain = 0;
+  for (const [index, fastTicks] of (summary.cleanSectorTicks ?? []).entries()) {
+    const holdTicks = hold.cleanSectorTicks?.[index];
+    if (typeof holdTicks === 'number' && fastTicks !== null)
+      cleanGain += holdTicks - fastTicks;
+  }
+  if (cleanGain < 60) codes.push('no-recovery-free-braking-gain');
+  return codes;
 }
 function smoothness(track: Track): {
   maxCurvatureSlope: number;
@@ -214,11 +287,19 @@ export function assessTrackQuality(
     )
   )
     throw new Error('Unknown track quality option');
-  const limits = rhythmLimitsFor(track.generatorVersion);
-  const thresholds = thresholdsFor({
-    ...(track.schemaVersion === 2 ? { minMeaningfulLifts: 2 } : {}),
-    ...options.thresholds,
-  });
+  const experimental = track.generatorVersion === EXPERIMENTAL_COURSE_VERSION;
+  const limits = experimental
+    ? EXPERIMENTAL_RHYTHM_LIMITS
+    : rhythmLimitsFor(track.generatorVersion);
+  const thresholds = thresholdsFor(
+    {
+      ...(track.schemaVersion === 2 && !experimental
+        ? { minMeaningfulLifts: 2 }
+        : {}),
+      ...options.thresholds,
+    },
+    experimental
+  );
   const structure = assessTrackStructure(track, options.structure);
   const codes = [...structure.codes];
   const result: QualityAssessment = {
@@ -233,15 +314,17 @@ export function assessTrackQuality(
     search: { peaks: [], widths: [] },
   };
   if (!structure.valid) return result;
-  if (track.generatorVersion === LINKED_COURSE_VERSION) {
+  if (experimental || track.generatorVersion === LINKED_COURSE_VERSION) {
     const crossings = findTrackCrossings(track);
     if (
       crossings.length &&
-      (crossings.length !== 1 ||
-        crossingHeadroom(track) < 10 ||
+      (crossings.length > (experimental ? 3 : 1) ||
+        crossingHeadroom(track) <
+          (experimental ? EXPERIMENTAL_CROSSING_HEADROOM : 10) ||
         crossings.some(
           (c) =>
-            c.angle < Math.PI * 0.22 ||
+            c.angle <
+              (experimental ? EXPERIMENTAL_CROSSING_ANGLE : Math.PI * 0.22) ||
             [c.lowerS, c.upperS].some((s) =>
               track.jumps?.some(
                 (j) => j.rampStart < s + 60 && j.rampEnd > s - 60
@@ -256,6 +339,7 @@ export function assessTrackQuality(
   if (structure.metrics.directionChanges < thresholds.minDirectionChanges)
     codes.push('corner-diversity');
   if (
+    experimental ||
     track.generatorVersion === LINKED_COURSE_VERSION ||
     track.generatorVersion === 'linked-circuits-v5' ||
     track.generatorVersion === 'linked-circuits-v4' ||
@@ -276,7 +360,26 @@ export function assessTrackQuality(
   )
     codes.push('seam-smoothness');
   if (codes.length) return result;
-  const search = searchDrivingInputs(track, thresholds.minLiftTicks);
+  const search = experimental
+    ? searchExperimentalDrivingInputs(
+        track,
+        thresholds.minLiftTicks,
+        (run, hold) => {
+          const summary = run.summary;
+          return (
+            summary.seconds !== null &&
+            summary.seconds >= thresholds.minFastSeconds &&
+            summary.seconds <= thresholds.maxFastSeconds &&
+            summary.recoveryCount === 0 &&
+            summary.offRoadTicks <=
+              summary.elapsedTicks * thresholds.maxFastOffRoadFraction &&
+            summary.meaningfulLifts >= thresholds.minMeaningfulLifts &&
+            summary.meaningfulLifts <= thresholds.maxMeaningfulLifts &&
+            experimentalFastCodes(run, thresholds, hold).length === 0
+          );
+        }
+      )
+    : searchDrivingInputs(track, thresholds.minLiftTicks);
   result.search = { peaks: search.peaks, widths: search.widths };
   result.work.controllerRuns = search.work.controllerRuns;
   result.work.simulatedTicks = search.work.simulatedTicks;
@@ -295,6 +398,11 @@ export function assessTrackQuality(
     meaningfulLifts: fast.meaningfulLifts,
     ...smooth,
   };
+  if (experimental) {
+    codes.push(...experimentalFastCodes(search.fast, thresholds, hold));
+    if (cautious.recoveryCount || unsafeCrestRun(cautious))
+      codes.push('unsafe-cautious-line');
+  }
   if (track.generatorVersion === LINKED_COURSE_VERSION && track.jumps?.length) {
     if (
       [fast, cautious].some(
@@ -347,13 +455,14 @@ export function assessTrackQuality(
     fast.offRoadTicks / fast.finishTicks > thresholds.maxFastOffRoadFraction
   )
     codes.push('fast-off-road');
+  const verify = experimental ? runReplay : runCourseQualityReplay;
   for (const run of [search.hold, search.cautious, search.fast]) {
     if (!run.summary.finished) continue;
     result.work.replayChecks++;
     // Count the replay's bounded tick budget even if verification rejects it.
     result.work.simulatedTicks += run.replay.endTick;
     try {
-      const verified = runCourseQualityReplay(track, run.replay);
+      const verified = verify(track, run.replay);
       if (verified.finishTicks !== run.summary.finishTicks)
         codes.push('replay-mismatch');
     } catch {

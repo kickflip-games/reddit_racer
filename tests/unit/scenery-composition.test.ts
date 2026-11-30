@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { courseComposition } from '../../src/client/scenery-profile.ts';
-import { generateSceneryLayout } from '../../src/client/scenery-layout.ts';
+import {
+  createRoadField,
+  generateSceneryLayout,
+  groundHeightAt,
+  PLAYGROUND_SCENERY_VERSION,
+} from '../../src/client/scenery-layout.ts';
 import { circuitTerrainHeight } from '../../src/client/circuit-terrain.ts';
 import { generateElevatedCircuit } from '../../src/shared/elevated-generator.ts';
+import { EXPERIMENTAL_COURSE_VERSION } from '../../src/shared/experimental-course-version.ts';
 import { sampleTrack } from '../../src/shared/track.ts';
 
 void test('canonical seeds choose all three green compositions reproducibly', () => {
@@ -18,6 +24,42 @@ void test('canonical seeds choose all three green compositions reproducibly', ()
   }
   assert.equal(names.size, 3);
   assert.equal(palettes.size, 3);
+});
+
+void test('playground scenery groups green trees, leaves clearings and keeps detail changes off the route', () => {
+  const baseline = generateElevatedCircuit('green-2').track;
+  const track = { ...baseline, generatorVersion: EXPERIMENTAL_COURSE_VERSION };
+  const green = generateSceneryLayout(track);
+  const light = generateSceneryLayout(track, { quality: 'light' });
+  const trees = green.allPlants.filter(
+    (p) => p.kind === 'tree' || p.kind === 'blossom'
+  );
+  const oldTrees = generateSceneryLayout(baseline).allPlants.filter(
+    (p) => p.kind === 'tree' || p.kind === 'blossom'
+  );
+  assert.equal(green.version, PLAYGROUND_SCENERY_VERSION);
+  assert.ok(trees.length > oldTrees.length * 1.5);
+  assert.ok(green.regions.some((r) => r.kind === 'clearing'));
+  assert.ok(
+    green.regions.some(
+      (r) => trees.filter((tree) => tree.region === r.id).length >= 10
+    )
+  );
+  assert.equal(
+    green.allPlants.some((p) => p.kind === 'rock' || p.kind === 'fence'),
+    false
+  );
+  assert.deepEqual(light.allPlants, green.allPlants);
+  assert.deepEqual(light.surface, green.surface);
+  assert.deepEqual(
+    generateSceneryLayout(track, { seed: 'other' }).surface,
+    green.surface
+  );
+  const road = createRoadField(track);
+  for (const tree of trees) {
+    assert.ok(road.sample(tree.x, tree.z).clearance > tree.radius + 10);
+    assert.equal(tree.y, groundHeightAt(green.surface, tree.x, tree.z));
+  }
 });
 void test('quality changes only thin detail, preserving clustered landmarks and seeded terrain', () => {
   const track = generateElevatedCircuit('green-2').track;

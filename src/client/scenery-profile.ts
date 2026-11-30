@@ -1,6 +1,9 @@
 /** Composition changes, not biomes: every course remains green countryside.
  * Derived solely from canonical seed, never device quality or wall-clock time.
  */
+import { EXPERIMENTAL_COURSE_VERSION } from '../shared/experimental-course-version';
+import type { Track } from '../shared/track';
+
 export function sceneryHash(value: string): number {
   let result = 2166136261;
   for (let i = 0; i < value.length; i++)
@@ -68,4 +71,24 @@ export function courseComposition(seed: string) {
     profiles[sceneryHash(`${seed}|green-composition`) % profiles.length] ??
     profiles[0]
   );
+}
+
+export function isPlaygroundCourse(track: Pick<Track, 'generatorVersion'>) {
+  return track.generatorVersion === EXPERIMENTAL_COURSE_VERSION;
+}
+
+export function trackSceneryComposition(track: Track) {
+  const profile = courseComposition(track.seed);
+  if (!isPlaygroundCourse(track)) return profile;
+  return {
+    ...profile,
+    treeDensity: profile.name === 'open-meadow' ? 0.82 : 1.2,
+    outcrops: 0,
+    palette: {
+      base: profile.name === 'open-meadow' ? '#83a763' : '#6b9a65',
+      light: '#b7c981',
+      shade: '#3d7358',
+      soil: '#b7ab82',
+    },
+  };
 }

@@ -29,6 +29,7 @@ export type SceneryOptions = {
   seed?: string;
   regions?: number;
   trees?: number;
+  extraGroves?: boolean;
   groundCover?: number;
   quality?: 'standard' | 'light';
   wind?: boolean;
@@ -662,6 +663,62 @@ export function generateSceneryLayout(
       radius: p.radius,
       scale: Math.min(1, p.scale),
     });
+  }
+  // Standalone-only, static Kenney groves. A separate random stream leaves the
+  // shared vegetation and terrain unchanged. Keep crowns well beyond recovery
+  // space and avoid tight bends, crossings, and existing scenery footprints.
+  if (options.extraGroves) {
+    const groveRandom = randomSource(`${seed}|outer-groves`);
+    const extra: SceneryProp[] = [];
+    for (let sector = 0; sector < 8; sector++) {
+      const frame = sampleTrack(
+        track,
+        track.totalLength * ((sector + 0.45) / 8)
+      );
+      const side = sector % 2 === 0 ? -1 : 1;
+      const offset = frame.halfWidth + 23;
+      for (let member = 0; member < 5; member++) {
+        const along = (groveRandom() - 0.5) * 16;
+        const across = (groveRandom() - 0.5) * 10;
+        const x =
+          frame.x + frame.nx * side * (offset + across) + frame.tx * along;
+        const z =
+          frame.z + frame.nz * side * (offset + across) + frame.tz * along;
+        const scale = 0.72 + groveRandom() * 0.28;
+        const radius = 1.8 * scale;
+        const road = field.sample(x, z);
+        if (
+          road.clearance < 16 ||
+          Math.abs(sampleTrack(track, road.s).curvature) > 0.025 ||
+          !sceneryClearance(track, x, z, radius, field) ||
+          x - radius < surface.minX ||
+          x + radius > surface.minX + surface.width ||
+          z - radius < surface.minZ ||
+          z + radius > surface.minZ + surface.depth ||
+          plants.some(
+            (p) =>
+              (p.kind === 'tree' ||
+                p.kind === 'blossom' ||
+                p.kind === 'bush' ||
+                p.kind === 'rock') &&
+              Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.5
+          ) ||
+          [...props, ...extra].some(
+            (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.5
+          )
+        )
+          continue;
+        extra.push({
+          kind: 'treeSmall',
+          x,
+          z,
+          radius,
+          scale,
+          heading: groveRandom() * Math.PI * 2,
+        });
+      }
+    }
+    props.push(...extra);
   }
   // Start/finish is marked on the road; no decorative racing props in grass.
 

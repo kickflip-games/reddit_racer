@@ -113,7 +113,8 @@ export class PracticeDriver {
     private readonly handling: {
       dynamicGrip?: boolean;
       zones?: readonly GripZone[];
-    } = {}
+    } = {},
+    private readonly oneLap = false
   ) {
     if (track.schemaVersion === 2 && (handling.dynamicGrip || jumps.length))
       throw new Error(
@@ -244,6 +245,19 @@ export class PracticeDriver {
     if (next.status === 'finished') {
       if (nextCheckpointIndex !== this.track.checkpoints.length)
         throw new Error('Practice lap missed a checkpoint');
+      // Freeze timed practice at its existing validated first finish. Preserve
+      // every physics field and tick; only skip rearming the flying-lap loop.
+      if (this.oneLap) {
+        this.physics = next;
+        this.race = {
+          ...this.race,
+          phase: 'finished',
+          nextCheckpointIndex,
+          checkpointTicks,
+          simulation: next,
+        };
+        return;
+      }
       // The scored one-lap step clamps at the line. Retain its sub-tick travel
       // beyond the line for seamless practice using the selected path metric.
       const unclippedDistance = quantizeSimulation(
@@ -361,9 +375,10 @@ export class PracticeDriver {
 export function createPracticeDriver(
   track: Track,
   jumps: readonly GapJump[] = [],
-  handling: { dynamicGrip?: boolean; zones?: readonly GripZone[] } = {}
+  handling: { dynamicGrip?: boolean; zones?: readonly GripZone[] } = {},
+  oneLap = false
 ): PracticeDriver {
-  return new PracticeDriver(track, jumps, handling);
+  return new PracticeDriver(track, jumps, handling, oneLap);
 }
 
 /** Select drift physics by the same frozen runtime identity as ordinary laps. */

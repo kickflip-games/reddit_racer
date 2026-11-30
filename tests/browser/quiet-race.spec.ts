@@ -34,7 +34,7 @@ for (const [width, height] of [
       /Hold Space or touch.*release to brake/
     );
     await expect(canvas).toHaveAccessibleDescription(
-      /Automatic steering.*Hold Shift or use two fingers to drift/
+      /Hold Shift, Space, mouse button, or touch.*release to brake/
     );
     await page.locator('#start-button').click();
     const countdown = page.locator('#race-countdown');

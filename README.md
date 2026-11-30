@@ -7,10 +7,11 @@ and grade-separated overpasses.
 
 ## How to play
 
-Open the race post and start the game. Hold the on-screen control or Space to
+Open the race post and start the game. Hold either Shift key, Space, the primary mouse button, or touch to
 accelerate; release to brake. The car follows the course, so speed and braking
 timing are your controls. The countdown gives each attempt a timed start.
 
+Each timed attempt ends after one valid full lap. Only Retry starts another attempt.
 Finish a lap to request a verified result. Ranked results require a Reddit
 account and server acceptance of the recorded driving inputs. Retry to improve
 your personal best and compare today's standings. Practice mode offers other

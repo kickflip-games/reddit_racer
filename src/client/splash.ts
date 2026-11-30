@@ -34,3 +34,34 @@ start?.addEventListener('click', (event) => {
         error instanceof Error ? error.message : 'Shared track unavailable.';
   }
 });
+
+// Loading a schematic must never delay or disable the real launch action.
+void (async () => {
+  const container = document.getElementById('post-circuit-preview');
+  if (!container) return;
+  container.dataset.state = 'loading';
+  try {
+    const [{ fetchDailyChallenge }, { renderDailyPostPreview }] =
+      await Promise.all([
+        import('./daily-client'),
+        import('./daily-post-preview'),
+      ]);
+    const { challenge } = await fetchDailyChallenge();
+    if (postData?.challengeDay && postData.challengeDay !== challenge.day)
+      throw new Error('Post day mismatch');
+    if (
+      postData?.challengeHash &&
+      postData.challengeHash !== challenge.challengeHash
+    )
+      throw new Error('Post challenge mismatch');
+    renderDailyPostPreview(container, challenge);
+    if (date) {
+      date.textContent = `${challenge.day} · UTC CIRCUIT`;
+      date.hidden = false;
+    }
+  } catch {
+    // No fabricated course, current-day substitute, or automatic post creation.
+    container.hidden = true;
+    container.dataset.state = 'unavailable';
+  }
+})();

@@ -59,6 +59,7 @@ export type VerificationOutcome = {
   finishTicks?: number;
 };
 export type GameSceneHooks = {
+  onLapComplete?: (attempt: { attemptId: number }) => void;
   onAttemptStart?: (attempt: { attemptId: number }) => void;
   onResults?: (attempt: {
     attemptId: number;
@@ -1029,6 +1030,7 @@ export function initializeGame(
     } else {
       audio.finish(attemptId);
       const finishTicks = state.finishedTick ?? state.tick;
+      options.onLapComplete?.({ attemptId });
       // Save only completed, uninterrupted laps, separately from ranked receipts.
       const finishFrame = sampleTrack(track, track.startS + state.distance);
       saveGhost(
@@ -1050,7 +1052,7 @@ export function initializeGame(
         verificationStatus('pending', 'Saving your time…');
         card.dataset.outcome = 'pending';
         cardCopy.textContent = 'Saving your time…';
-        element('card-kicker').textContent = 'Verifying lap';
+        element('card-kicker').textContent = 'Saving time';
         const result = {
           attemptId: id,
           replay: rankedDriver.replay,

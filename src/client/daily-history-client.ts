@@ -79,12 +79,12 @@ export function createDailyHistoryController(): { dispose(): void } {
     provisional.hidden = !view.provisional;
     provisional.textContent =
       view.day === view.maxDay
-        ? 'Live standings: verified finishes update throughout today.'
-        : 'Provisional: in-flight verified finishes can still arrive after midnight UTC.';
+        ? 'Live standings: finishes update throughout today.'
+        : 'Provisional: in-flight finishes can still arrive after midnight UTC.';
     dialog.dataset.state = view.status;
     const messages = {
-      available: `${view.day === view.maxDay ? 'Today · ' : ''}${view.day} UTC · verified community standings`,
-      empty: `${view.day} UTC · no verified finishes were recorded.`,
+      available: `${view.day === view.maxDay ? 'Today · ' : ''}${view.day} UTC · community standings`,
+      empty: `${view.day} UTC · no finishes were recorded.`,
       missing: `${view.day} UTC · no saved daily race is available.`,
       expired: `${view.day} UTC · these standings are no longer retained.`,
       unavailable: `${view.day} UTC · standings are temporarily unavailable.`,
@@ -137,7 +137,7 @@ export function createDailyHistoryController(): { dispose(): void } {
       back.hidden = true;
       retry.hidden = true;
       provisional.hidden = true;
-      status.textContent = 'Loading verified standings…';
+      status.textContent = 'Loading standings…';
       dialog.dataset.state = 'loading';
     }
     try {

@@ -292,3 +292,28 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.track-share-controls {
+  display: contents;
+}
+.track-share-controls[hidden] {
+  display: none;
+}
+#race .race-card .home-secondary #share-track-button,
+#race .race-card .home-secondary #copy-seed-button {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+#share-track-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#share-track-status:empty {
+  display: none;
+}
+#race .race-card[data-result='true'] .home-secondary #practice-button {
+  margin-top: 0;
+}

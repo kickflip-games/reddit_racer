@@ -110,6 +110,51 @@
             <span id="retry-label">Try again</span>
           </button>
         </div>
+        <div class="home-secondary">
+          <div id="track-share-controls" class="track-share-controls" hidden>
+            <button
+              id="share-track-button"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Share track
+            </button>
+            <button
+              id="copy-seed-button"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Copy seed
+            </button>
+            <p id="share-track-status" role="status"></p>
+          </div>
+          <button
+            id="word-course-open"
+            class="secondary-button"
+            type="button"
+            hidden
+          >
+            Choose a seed
+          </button>
+          <button id="practice-button" class="secondary-button" type="button">
+            Practice tracks
+          </button>
+          <section
+            id="daily-history-preview"
+            class="daily-history-preview"
+            aria-label="Leaderboard"
+          >
+            <button
+              id="daily-history-open"
+              type="button"
+              class="secondary-button"
+            >
+              Leaderboard
+            </button>
+          </section>
+        </div>
         <p id="track-note" class="card-note"></p>
         <section id="today-race" class="today-race" data-state="idle" hidden>
           <p id="today-race-status" role="status"></p>
@@ -175,32 +220,6 @@
             </div>
           </details>
         </section>
-        <div class="home-secondary">
-          <button
-            id="word-course-open"
-            class="secondary-button"
-            type="button"
-            hidden
-          >
-            Choose a seed
-          </button>
-          <button id="practice-button" class="secondary-button" type="button">
-            Practice tracks
-          </button>
-          <section
-            id="daily-history-preview"
-            class="daily-history-preview"
-            aria-label="Leaderboard"
-          >
-            <button
-              id="daily-history-open"
-              type="button"
-              class="secondary-button"
-            >
-              Leaderboard
-            </button>
-          </section>
-        </div>
       </div>
       <dialog
         id="daily-history-dialog"
@@ -249,12 +268,12 @@
           </table>
         </div>
         <p id="daily-history-provisional" class="daily-history-note" hidden>
-          Provisional: yesterday’s in-flight verified finishes can still arrive
-          after midnight UTC.
+          Provisional: yesterday’s in-flight finishes can still arrive after
+          midnight UTC.
         </p>
         <p class="daily-history-note">
-          Verified standings can update if a previously accepted finish is
-          reconciled later.
+          Standings can update if a previously accepted finish is reconciled
+          later.
         </p>
         <div class="daily-history-actions">
           <button id="daily-history-back" type="button" hidden>
@@ -320,7 +339,7 @@
               id="ghost-toggle"
               type="button"
               aria-pressed="true"
-              title="Your personal best lap on this device, not a verified ranking."
+              title="Your personal best lap on this device."
             >
               Best lap ghost on
             </button>
@@ -355,14 +374,7 @@
                   <button id="daily-mode-button" type="button">
                     Daily race
                   </button>
-                  <button id="share-track-button" type="button" hidden>
-                    Share track
-                  </button>
-                  <button id="copy-seed-button" type="button" hidden>
-                    Copy seed
-                  </button>
                 </div>
-                <p id="share-track-status" role="status"></p>
               </div>
               <p id="track-source" data-state="loading" hidden></p>
               <div id="daily-details" class="daily-details" hidden>

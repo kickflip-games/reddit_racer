@@ -298,6 +298,8 @@ async function boot(
         generated: true,
         continuousPractice: true,
         oneLapPractice: true,
+        onAttemptStart: trackSharing.onAttemptStart,
+        onLapComplete: trackSharing.onLapComplete,
         shiftAccelerates: true,
         fullerScenery: true,
       });
@@ -357,14 +359,19 @@ async function boot(
           () => dailyArchived
         )
       : {};
+    if (course.daily) trackSharing.setDaily(course.daily.challenge.day);
     scene = initializeGame(course.track, {
       generated: course.generated,
       shiftAccelerates: true,
       fullerScenery: true,
       ...hooks,
+      onAttemptStart: (attempt) => {
+        leaderboard?.onAttemptStart(attempt);
+        trackSharing.onAttemptStart(attempt);
+      },
+      onLapComplete: trackSharing.onLapComplete,
       ...(leaderboard
         ? {
-            onAttemptStart: leaderboard.onAttemptStart,
             onResults: leaderboard.onResults,
           }
         : {}),

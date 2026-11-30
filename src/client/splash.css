@@ -6,67 +6,96 @@ body {
   margin: 0;
   width: 100%;
   height: 100%;
+  background: var(--paper);
 }
 .splash {
-  position: relative;
   min-height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 44px;
-  padding: 28px;
-  overflow: hidden;
+  padding: 20px;
 }
 .content {
-  position: relative;
-  max-width: 300px;
+  width: min(100%, 330px);
 }
-.eyebrow {
+h1 {
+  margin: 0 0 12px;
+  font-family: var(--display-font);
+  font-size: clamp(32px, 6vw, 44px);
+  font-weight: 950;
+  line-height: 0.92;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+h1 .title-line {
+  display: block;
+}
+h1 i {
   color: var(--accent);
-  font-size: 9px;
-  letter-spacing: 2px;
-  font-weight: 800;
-  margin: 0 0 10px;
+  font-style: normal;
 }
 .splash-date {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
+  font-size: 11px;
   color: var(--muted);
-  font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
+.description {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.post-circuit-preview {
+  width: 144px;
+  height: 144px;
+  max-width: 100%;
+  margin: 12px auto;
+  border-radius: 12px;
+  background: #b5c496;
+}
+.post-circuit-preview[hidden],
 .splash-date[hidden] {
   display: none;
 }
-h1 {
-  font-size: clamp(30px, 6vw, 44px);
-  line-height: 1;
-  letter-spacing: -2px;
-  margin: 0 0 14px;
+.post-circuit-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-h1 span {
-  color: var(--accent);
+.preview-road-edge,
+.preview-road,
+.preview-finish {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.description {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0 0 20px;
+.preview-road-edge {
+  stroke: var(--paper);
+  stroke-width: 5.6;
+}
+.preview-road {
+  stroke: var(--asphalt);
+  stroke-width: 3.6;
+}
+.preview-finish {
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 button {
   width: 100%;
   min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   border: 0;
-  border-radius: 9px;
+  border-radius: 0;
   padding: 12px 16px;
   background: var(--accent);
   color: var(--paper);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 800;
   cursor: pointer;
+  font: 800 14px var(--display-font);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 button:hover {
   background: var(--accent-hover);
@@ -75,176 +104,48 @@ button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
-.note {
-  color: var(--muted);
-  font-size: 10px;
-  margin: 12px 0 0;
-}
-.track-art {
-  width: 150px;
-  height: 235px;
-  border: 24px solid #3e504b;
-  outline: 3px solid #d7d5b4;
-  border-radius: 90px;
-  transform: rotate(-18deg);
-  box-shadow: 0 12px 0 #102e2933;
-  flex-shrink: 0;
-}
-.track-art:after {
-  content: '';
-  position: absolute;
-  inset: -13px;
-  border: 1px dashed #a7b5a3;
-  border-radius: 85px;
-}
 #splash-status {
-  position: absolute;
-  bottom: 8px;
-  font-size: 11px;
+  width: min(100%, 330px);
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--muted);
 }
-@media (max-width: 480px) {
+#splash-status:empty {
+  display: none;
+}
+@media (max-height: 440px) {
   .splash {
-    gap: 22px;
-    padding: 24px;
-  }
-  .track-art {
-    position: absolute;
-    right: -40px;
-    opacity: 0.25;
-    width: 160px;
-    height: 260px;
-  }
-  .content {
-    width: 100%;
-    max-width: 280px;
-  }
-}
-
-.splash {
-  background: var(--paper);
-}
-.track-art {
-  border-color: var(--asphalt);
-  outline-color: #d2bd94;
-}
-
-/* Lightweight feed poster: CSS circuit art, no substitute vehicle or WebGL. */
-.splash {
-  background: #e9edcf;
-  gap: 60px;
-}
-.splash::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 0 65%,
-    #8cbd793d 65% 78%,
-    transparent 78%
-  );
-  pointer-events: none;
-}
-.content {
-  max-width: 330px;
-}
-.eyebrow {
-  color: #22604c;
-  letter-spacing: 1.7px;
-}
-h1 {
-  color: #174d3f;
-  font-size: clamp(42px, 8vw, 66px);
-  font-style: italic;
-  font-weight: 950;
-  line-height: 0.88;
-  letter-spacing: -3px;
-}
-h1 .title-line {
-  display: block;
-  color: #174d3f;
-  padding-left: 30px;
-}
-h1 i {
-  color: #c8492d;
-}
-.description {
-  margin-top: 24px;
-  color: #39594a;
-}
-button {
-  border-radius: 5px;
-  box-shadow: 0 3px 0 #853522;
-}
-.track-art {
-  width: 165px;
-  height: 250px;
-  background: #8bba73;
-  border-color: #40534d;
-  outline: 5px solid #fff7e8;
-  box-shadow: 0 14px 0 #28583c2e;
-}
-.finish-line {
-  position: absolute;
-  left: -24px;
-  top: 110px;
-  width: 24px;
-  height: 12px;
-  background: repeating-conic-gradient(#fff7e8 0% 25%, #253b34 0% 50%) 0 / 12px
-    12px;
-}
-@media (max-width: 480px) {
-  .track-art {
-    right: -70px;
-    opacity: 0.3;
-  }
-  .content {
-    max-width: 280px;
-  }
-}
-@media (max-height: 280px) {
-  .splash {
-    padding: 16px;
+    padding: 12px;
   }
   h1 {
-    font-size: 38px;
+    font-size: 30px;
+    margin-bottom: 8px;
+  }
+  h1 .title-line {
+    display: inline;
+  }
+  .post-circuit-preview {
+    width: 112px;
+    height: 112px;
+    margin: 8px auto;
   }
   .description {
-    margin: 12px 0;
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  button {
+    min-height: 44px;
+    padding: 10px 12px;
   }
 }
-
-/* Match the expanded racing typography; the feed entry remains CSS-only. */
-.splash {
-  background: var(--paper);
-}
-h1 {
-  font-family: var(--display-font);
-  font-style: normal;
-  text-transform: uppercase;
-  letter-spacing: -2px;
-  color: var(--ink);
-}
-h1 .title-line {
-  color: inherit;
-  padding-left: 0;
-}
-h1 i {
-  color: var(--accent);
-  font-style: normal;
-}
-.description {
-  color: var(--muted);
-}
-button {
-  font-family: var(--display-font);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-radius: 0;
-  box-shadow: none;
-}
-.track-art {
-  border-color: var(--asphalt);
-  background: #b5c496;
+@media (max-height: 320px) {
+  .post-circuit-preview {
+    width: 90px;
+    height: 90px;
+  }
+  .splash-date {
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
 }

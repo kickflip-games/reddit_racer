@@ -160,7 +160,7 @@ test('archive distinguishes missing and empty and recovers from unavailable', as
   await expect(page.locator('#daily-history-retry')).toBeVisible();
   await page.locator('#daily-history-date').fill('2026-11-14');
   await expect(page.locator('#daily-history-status')).toContainText(
-    'no verified finishes'
+    'no finishes'
   );
   await page.locator('#daily-history-date').fill('2026-11-13');
   await expect(page.locator('#daily-history-status')).toContainText(

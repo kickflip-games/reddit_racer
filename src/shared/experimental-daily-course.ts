@@ -1,4 +1,4 @@
-import type { GeneratorConfig } from './circuit-generator.ts';
+import type { CircuitCandidate, GeneratorConfig } from './circuit-generator.ts';
 import {
   assessTrackQuality,
   type ValidatedCircuit,
@@ -19,12 +19,17 @@ const MAX_PRIMARY_QUALITY_ATTEMPTS = 8;
 export function normalizeExperimentalCourseConfig(
   input: Partial<GeneratorConfig> = {}
 ): GeneratorConfig {
-  const config = { ...EXPERIMENTAL_COURSE_CONFIG, ...input };
+  return normalizePlaygroundCourseConfig(EXPERIMENTAL_COURSE_CONFIG, input);
+}
+
+export function normalizePlaygroundCourseConfig(
+  defaults: Readonly<GeneratorConfig>,
+  input: Partial<GeneratorConfig>
+): GeneratorConfig {
+  const config = { ...defaults, ...input };
   if (
-    Object.keys(input).some(
-      (key) => !Object.hasOwn(EXPERIMENTAL_COURSE_CONFIG, key)
-    ) ||
-    Object.entries(EXPERIMENTAL_COURSE_CONFIG).some(
+    Object.keys(input).some((key) => !Object.hasOwn(defaults, key)) ||
+    Object.entries(defaults).some(
       ([key, value]) =>
         Object.entries(config).find(([actual]) => actual === key)?.[1] !== value
     )
@@ -38,7 +43,23 @@ export function normalizeExperimentalCourseConfig(
 export function generateExperimentalDailyCircuit(
   seed: string
 ): ValidatedCircuit {
-  const config = normalizeExperimentalCourseConfig();
+  return validatePlaygroundCandidates(seed, {
+    config: normalizeExperimentalCourseConfig(),
+    version: EXPERIMENTAL_COURSE_VERSION,
+    generateCandidate: generateExperimentalCourseCandidate,
+  });
+}
+
+type PlaygroundRecipe = {
+  config: GeneratorConfig;
+  version: string;
+  generateCandidate: (seed: string, attempt: number) => CircuitCandidate;
+};
+
+export function validatePlaygroundCandidates(
+  seed: string,
+  { config, version, generateCandidate }: PlaygroundRecipe
+): ValidatedCircuit {
   const rejections: ValidatedCircuit['diagnostics']['rejections'] = [];
   const qualityRejections: ValidatedCircuit['diagnostics']['qualityRejections'] =
     [];
@@ -57,10 +78,7 @@ export function generateExperimentalDailyCircuit(
     attempt++
   ) {
     validationWork.candidates++;
-    const { track, diagnostics } = generateExperimentalCourseCandidate(
-      seed,
-      attempt
-    );
+    const { track, diagnostics } = generateCandidate(seed, attempt);
     const { codes, ...accepted } = diagnostics;
     if (!track || codes.length) {
       rejections.push({ attempt, codes });
@@ -95,7 +113,7 @@ export function generateExperimentalDailyCircuit(
       quality,
       diagnostics: {
         requestedSeed: seed,
-        version: EXPERIMENTAL_COURSE_VERSION,
+        version,
         config,
         attempts: attempt,
         fallbackUsed: false,

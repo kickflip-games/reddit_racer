@@ -1,5 +1,8 @@
 import { runtimeForTrack, scoredRuntime } from './scored-runtime.ts';
-import { EXPERIMENTAL_COURSE_VERSION } from './experimental-course-version.ts';
+import {
+  isPlaygroundCourseVersion,
+  HYBRID_COURSE_VERSION,
+} from './experimental-course-version.ts';
 import { LINKED_COURSE_VERSION } from './course-rhythm.ts';
 import { hashTrack, parseTrack, serializeTrack } from './track.ts';
 import type { Track } from './track.ts';
@@ -569,20 +572,24 @@ export async function createDailyChallengeRecord(
     assessTrackQuality,
     qualityVersionForTrack,
     EXPERIMENTAL_QUALITY_THRESHOLDS,
+    HYBRID_QUALITY_THRESHOLDS,
   } = await import('./circuit-quality.ts');
-  const experimental = track.generatorVersion === EXPERIMENTAL_COURSE_VERSION;
-  const normalize = experimental
-    ? (await import('./experimental-daily-course.ts'))
-        .normalizeExperimentalCourseConfig
-    : track.generatorVersion === 'linked-circuits-v5' ||
-        track.generatorVersion === 'linked-circuits-v4' ||
-        track.generatorVersion === LINKED_COURSE_VERSION
-      ? (await import('./braking-course-generator.ts'))
-          .normalizeCurrentCourseConfig
-      : track.schemaVersion === 2
-        ? (await import('./elevated-generator.ts'))
-            .normalizeElevatedGeneratorConfig
-        : (await import('./circuit-generator.ts')).normalizeGeneratorConfig;
+  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
+  const playground = isPlaygroundCourseVersion(track.generatorVersion);
+  const normalize = hybrid
+    ? (await import('./hybrid-course-generator.ts')).normalizeHybridCourseConfig
+    : playground
+      ? (await import('./experimental-daily-course.ts'))
+          .normalizeExperimentalCourseConfig
+      : track.generatorVersion === 'linked-circuits-v5' ||
+          track.generatorVersion === 'linked-circuits-v4' ||
+          track.generatorVersion === LINKED_COURSE_VERSION
+        ? (await import('./braking-course-generator.ts'))
+            .normalizeCurrentCourseConfig
+        : track.schemaVersion === 2
+          ? (await import('./elevated-generator.ts'))
+              .normalizeElevatedGeneratorConfig
+          : (await import('./circuit-generator.ts')).normalizeGeneratorConfig;
   const generatorConfig = normalize(generated.diagnostics.config);
   if (
     JSON.stringify(numericMap(generatorConfig, 'generatorConfig')) !==
@@ -590,7 +597,7 @@ export async function createDailyChallengeRecord(
         numericMap(generated.diagnostics.config, 'generatorConfig')
       ) ||
     track.samples.some((sample) => sample.width !== generatorConfig.width) ||
-    (experimental &&
+    (playground &&
       (track.schemaVersion !== 2 ||
         track.totalLength < generatorConfig.lengthMin ||
         track.totalLength > generatorConfig.lengthMax))
@@ -600,9 +607,11 @@ export async function createDailyChallengeRecord(
       'Generator configuration does not match approved geometry'
     );
   const quality = assessTrackQuality(track, {
-    thresholds: experimental
-      ? EXPERIMENTAL_QUALITY_THRESHOLDS
-      : generated.quality.thresholds,
+    thresholds: hybrid
+      ? HYBRID_QUALITY_THRESHOLDS
+      : playground
+        ? EXPERIMENTAL_QUALITY_THRESHOLDS
+        : generated.quality.thresholds,
     structure: {
       minRadius: generated.diagnostics.config.minRadius,
       clearance: generated.diagnostics.config.clearance,

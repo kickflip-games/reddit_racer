@@ -1,5 +1,5 @@
 import {
-  EXPERIMENTAL_COURSE_VERSION,
+  isPlaygroundCourseVersion,
   EXPERIMENTAL_MAX_ELEVATION,
 } from './experimental-course-version.ts';
 
@@ -200,7 +200,7 @@ export function validateTrack(track: Track): void {
       const maxElevation =
         track.generatorVersion === 'linked-circuits-v6'
           ? 18
-          : track.generatorVersion === EXPERIMENTAL_COURSE_VERSION
+          : isPlaygroundCourseVersion(track.generatorVersion)
             ? EXPERIMENTAL_MAX_ELEVATION
             : 8;
       if (

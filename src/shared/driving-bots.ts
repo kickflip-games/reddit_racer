@@ -1,5 +1,8 @@
 import { courseFamilyForSeed } from './course-families';
-import { EXPERIMENTAL_COURSE_VERSION } from './experimental-course-version.ts';
+import {
+  isPlaygroundCourseVersion,
+  HYBRID_COURSE_VERSION,
+} from './experimental-course-version.ts';
 import {
   createJumpFlights,
   observeJumpFlights,
@@ -33,6 +36,7 @@ export type AirborneEvent = {
   ticks: number;
   peakHeight: number;
   onRoad: boolean;
+  crossesGap?: boolean;
 };
 export type BotRunSummary = {
   finished: boolean;
@@ -96,8 +100,12 @@ function drive(
   let airborneTicks = 0,
     maxAirHeight = 0,
     airborneCornerTicks = 0;
-  const airborneEvents: AirborneEvent[] | undefined =
-    track.generatorVersion === EXPERIMENTAL_COURSE_VERSION ? [] : undefined;
+  const airborneEvents: AirborneEvent[] | undefined = isPlaygroundCourseVersion(
+    track.generatorVersion
+  )
+    ? []
+    : undefined;
+  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
   const step = airborneEvents ? stepRace : stepCourseQualityRace;
   const cleanSectorTicks: (number | null)[] | undefined = airborneEvents
     ? []
@@ -108,7 +116,7 @@ function drive(
   let flight: AirborneEvent | undefined;
   const transitions: ReplayTransition[] = [];
   const jumpFlights =
-    track.generatorVersion === 'linked-circuits-v6'
+    track.generatorVersion === 'linked-circuits-v6' || hybrid
       ? createJumpFlights(track)
       : undefined;
   while (
@@ -155,6 +163,16 @@ function drive(
       if (Math.abs(frame.curvature) > 0.015) airborneCornerTicks++;
       if (airborneEvents) {
         flight ??= { ticks: 0, peakHeight: 0, onRoad: !previous.offRoad };
+        if (
+          hybrid &&
+          !flight.crossesGap &&
+          track.jumps?.some(
+            (gap) =>
+              previous.distance < gap.landing &&
+              race.simulation.distance >= gap.takeoff
+          )
+        )
+          flight.crossesGap = true;
         flight.ticks++;
         flight.peakHeight = Math.max(flight.peakHeight, height);
         flight.onRoad &&=

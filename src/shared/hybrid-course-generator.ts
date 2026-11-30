@@ -1,0 +1,25 @@
+import type { GeneratorConfig } from './circuit-generator.ts';
+import type { ValidatedCircuit } from './circuit-quality.ts';
+import {
+  normalizePlaygroundCourseConfig,
+  validatePlaygroundCandidates,
+} from './experimental-daily-course.ts';
+import { HYBRID_COURSE_VERSION } from './experimental-course-version.ts';
+import {
+  generateHybridCourseCandidate,
+  HYBRID_COURSE_CONFIG,
+} from './hybrid-course-candidate.ts';
+
+export function normalizeHybridCourseConfig(
+  input: Partial<GeneratorConfig> = {}
+): GeneratorConfig {
+  return normalizePlaygroundCourseConfig(HYBRID_COURSE_CONFIG, input);
+}
+
+export function generateHybridCircuit(seed: string): ValidatedCircuit {
+  return validatePlaygroundCandidates(seed, {
+    config: normalizeHybridCourseConfig(),
+    version: HYBRID_COURSE_VERSION,
+    generateCandidate: generateHybridCourseCandidate,
+  });
+}

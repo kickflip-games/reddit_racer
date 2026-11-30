@@ -40,6 +40,9 @@ import {
   EXPERIMENTAL_CROSSING_HEADROOM,
   EXPERIMENTAL_COURSE_VERSION,
   EXPERIMENTAL_QUALITY_VERSION,
+  HYBRID_COURSE_VERSION,
+  HYBRID_QUALITY_VERSION,
+  isPlaygroundCourseVersion,
 } from './experimental-course-version.ts';
 
 export const QUALITY_VERSION = 'quality-v1';
@@ -57,10 +60,13 @@ const linkedQualityVersionForTrack = (track: Track): string =>
         : track.schemaVersion === 2
           ? ELEVATED_QUALITY_VERSION
           : QUALITY_VERSION;
-export const qualityVersionForTrack = (track: Track): string =>
-  track.generatorVersion === EXPERIMENTAL_COURSE_VERSION
-    ? EXPERIMENTAL_QUALITY_VERSION
-    : linkedQualityVersionForTrack(track);
+export function qualityVersionForTrack(track: Track): string {
+  if (track.generatorVersion === HYBRID_COURSE_VERSION)
+    return HYBRID_QUALITY_VERSION;
+  if (track.generatorVersion === EXPERIMENTAL_COURSE_VERSION)
+    return EXPERIMENTAL_QUALITY_VERSION;
+  return linkedQualityVersionForTrack(track);
+}
 export const MAX_QUALITY_ASSESSMENTS = 4;
 export const MAX_REPLAY_CHECKS = 3;
 export const MAX_QUALITY_TICKS =
@@ -100,6 +106,10 @@ export const EXPERIMENTAL_QUALITY_THRESHOLDS = Object.freeze({
   minMeaningfulLifts: 4,
   maxMeaningfulLifts: 16,
   maxFastOffRoadFraction: 0.08,
+});
+export const HYBRID_QUALITY_THRESHOLDS = Object.freeze({
+  ...EXPERIMENTAL_QUALITY_THRESHOLDS,
+  maxFastSeconds: 52,
 });
 const EXPERIMENTAL_RHYTHM_LIMITS = Object.freeze({
   longestStraight: 150,
@@ -210,15 +220,30 @@ function unsafeCrestRun(run: BotRunSummary): boolean {
     (run.airborneCornerTicks ?? 0) > 0 ||
     run.airborneEvents?.some(
       (flight) =>
-        !flight.onRoad || flight.ticks > 156 || flight.peakHeight > 2.5
+        !flight.onRoad ||
+        flight.ticks > (flight.crossesGap ? 180 : 156) ||
+        flight.peakHeight > (flight.crossesGap ? 3.5 : 2.5)
     ) === true
+  );
+}
+
+function clearsHybridGaps(run: BotRunSummary, count: number): boolean {
+  return (
+    count === 0 ||
+    (run.jumpFlights?.length === count &&
+      run.jumpFlights.every(
+        (flight) =>
+          playableJumpFlight(flight) &&
+          (flight.landingEdgeClearance ?? 0) >= 0.15
+      ))
   );
 }
 
 function experimentalFastCodes(
   run: BotRun,
   thresholds: QualityThresholds,
-  hold: BotRunSummary
+  hold: BotRunSummary,
+  hybridGapCount: number
 ): string[] {
   const summary = run.summary;
   const codes: string[] = [];
@@ -226,10 +251,14 @@ function experimentalFastCodes(
   if (
     (summary.airborneEvents?.filter(
       (flight) =>
-        flight.onRoad && flight.ticks >= 18 && flight.peakHeight >= 0.03
+        !flight.crossesGap &&
+        flight.onRoad &&
+        flight.ticks >= 18 &&
+        flight.peakHeight >= 0.03
     ).length ?? 0) < 2
   )
     codes.push('too-few-crest-flights');
+  if (!clearsHybridGaps(summary, hybridGapCount)) codes.push('uncleared-gap');
   if (
     longestThrottleTicks(run.replay, thresholds.minLiftTicks) >
     EXPERIMENTAL_RHYTHM_LIMITS.longestThrottleTicks
@@ -287,15 +316,20 @@ export function assessTrackQuality(
     )
   )
     throw new Error('Unknown track quality option');
-  const experimental = track.generatorVersion === EXPERIMENTAL_COURSE_VERSION;
-  const limits = experimental
-    ? EXPERIMENTAL_RHYTHM_LIMITS
-    : rhythmLimitsFor(track.generatorVersion);
+  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
+  const experimental = isPlaygroundCourseVersion(track.generatorVersion);
+  const hybridGapCount = hybrid ? (track.jumps?.length ?? 0) : 0;
+  const limits = hybrid
+    ? { ...EXPERIMENTAL_RHYTHM_LIMITS, longestStraight: 170, minElevation: 6 }
+    : experimental
+      ? EXPERIMENTAL_RHYTHM_LIMITS
+      : rhythmLimitsFor(track.generatorVersion);
   const thresholds = thresholdsFor(
     {
       ...(track.schemaVersion === 2 && !experimental
         ? { minMeaningfulLifts: 2 }
         : {}),
+      ...(hybrid ? HYBRID_QUALITY_THRESHOLDS : {}),
       ...options.thresholds,
     },
     experimental
@@ -314,8 +348,10 @@ export function assessTrackQuality(
     search: { peaks: [], widths: [] },
   };
   if (!structure.valid) return result;
+  if (hybridGapCount > 1) codes.push('too-many-gaps');
   if (experimental || track.generatorVersion === LINKED_COURSE_VERSION) {
     const crossings = findTrackCrossings(track);
+    const gapApproachBuffer = hybrid ? 45 : 60;
     if (
       crossings.length &&
       (crossings.length > (experimental ? 3 : 1) ||
@@ -327,13 +363,29 @@ export function assessTrackQuality(
               (experimental ? EXPERIMENTAL_CROSSING_ANGLE : Math.PI * 0.22) ||
             [c.lowerS, c.upperS].some((s) =>
               track.jumps?.some(
-                (j) => j.rampStart < s + 60 && j.rampEnd > s - 60
+                (j) =>
+                  j.rampStart < s + gapApproachBuffer &&
+                  j.rampEnd > s - gapApproachBuffer
               )
             )
         ))
     )
       codes.push('unsafe-overpass');
   }
+  if (
+    hybrid &&
+    track.jumps?.some(
+      (gap) =>
+        gap.landing - gap.takeoff > 10.01 ||
+        track.samples.some(
+          (point) =>
+            point.s >= gap.rampStart &&
+            point.s <= gap.rampEnd + 12 &&
+            Math.abs(point.curvature) > 0.0015
+        )
+    )
+  )
+    codes.push('jump-runout');
   if (structure.metrics.startStraight < MIN_START_STRAIGHT)
     codes.push('start-straight');
   if (structure.metrics.directionChanges < thresholds.minDirectionChanges)
@@ -375,7 +427,8 @@ export function assessTrackQuality(
               summary.elapsedTicks * thresholds.maxFastOffRoadFraction &&
             summary.meaningfulLifts >= thresholds.minMeaningfulLifts &&
             summary.meaningfulLifts <= thresholds.maxMeaningfulLifts &&
-            experimentalFastCodes(run, thresholds, hold).length === 0
+            experimentalFastCodes(run, thresholds, hold, hybridGapCount)
+              .length === 0
           );
         }
       )
@@ -399,9 +452,13 @@ export function assessTrackQuality(
     ...smooth,
   };
   if (experimental) {
-    codes.push(...experimentalFastCodes(search.fast, thresholds, hold));
+    codes.push(
+      ...experimentalFastCodes(search.fast, thresholds, hold, hybridGapCount)
+    );
     if (cautious.recoveryCount || unsafeCrestRun(cautious))
       codes.push('unsafe-cautious-line');
+    if (!clearsHybridGaps(cautious, hybridGapCount))
+      codes.push('unsafe-cautious-gap');
   }
   if (track.generatorVersion === LINKED_COURSE_VERSION && track.jumps?.length) {
     if (

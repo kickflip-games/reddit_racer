@@ -1,4 +1,7 @@
-# Hybrid course preview
+# Original hybrid course preview
+
+The follow-up trial measures shorter connectors and S-bends on the same sample
+seeds. [Curved hybrid evaluation](hybrid-curve-evaluation.md)
 
 Three local samples combine longer, fast arcs and taller ridges with technical
 corners, short playable crests, and grassy woodland clearings. The ridge route
@@ -83,13 +86,13 @@ than the responsive reference.
 [Braking tests and per-course results](evidence/hybrid-courses/braking-ablation.json)
 
 ```sh
-npx tsx scripts/hybrid-braking-check.ts /tmp/hybrid-braking-ablation.json 60
+npx tsx scripts/hybrid-braking-check.ts /tmp/hybrid-braking-ablation.json 60 v1
 ```
 
 ## Reproduce
 
 ```sh
-npx tsx scripts/hybrid-course-report.ts /tmp/course-hybrid 60
+npx tsx scripts/hybrid-course-report.ts /tmp/course-hybrid 60 2026-12-06 v1
 ```
 
 The command writes the sweep summary and the three canonical sample tracks

@@ -37,6 +37,11 @@ from 100 m to 42 m. The median 30 m heading span across the full month rose from
 from 11.5 to 14, and airtime from 2.46 s to 2.00 s. The median braking gain
 in sectors clear of recoveries moved from 2.66 s to 1.99 s.
 
+The revised recipe caps runs with curvature of at most 0.005 per metre at
+60 m outside the marked jump runway. The complete run containing a gap
+approach may reach 105 m. The ranked checks verify the clear landing as
+well as the approach.
+
 ## Full-throttle checks
 
 The simulator held the accelerator for 10 seconds starting every 20 m, then
@@ -59,8 +64,24 @@ gap approach and landing. It admitted zero 15-second holds. Its 8.86 m gap
 was crossed in the ranked replay with 1.23 s airborne and 1.24 m of clearance
 at the landing lip. The Dec 5 overpass retained 7.50 m of full-width headroom.
 
+## Braking cadence
+
+Skipping one zone at a time on the 28 clean adaptive reference laps found
+a median of seven consequential braking zones per lap, with a range of five
+to eleven. That is one zone per 5.32 s of lap time at the median. When the
+test held through the entire longest interval between those zones, two
+revised courses supported at least 10 s of full throttle under the road
+and pace thresholds. Four earlier courses did so on the same dates.
+
+[Per-course braking tests](evidence/hybrid-v2-courses/braking-ablation.json)
+
 ## Reproduce
 
 ```sh
 npx tsx scripts/hybrid-flow-report.ts /tmp/hybrid-flow-report month both
+npx tsx scripts/hybrid-braking-check.ts /tmp/hybrid-v2-braking.json 30 v2
+npx tsx scripts/experimental-determinism-check.ts /tmp/hybrid-v2-determinism.json hybrid-v2
 ```
+
+Node, Chromium, and WebKit produced identical track hashes and ranked
+finish ticks on all 30 revised dates. [Cross-engine results](evidence/hybrid-v2-courses/determinism.json)

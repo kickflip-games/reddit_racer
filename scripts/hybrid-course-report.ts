@@ -4,7 +4,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateCurrentDailyCircuit } from '../src/shared/braking-course-generator';
 import type { ValidatedCircuit } from '../src/shared/circuit-quality';
-import { HYBRID_COURSE_VERSION } from '../src/shared/experimental-course-version';
+import {
+  CURVED_HYBRID_COURSE_VERSION,
+  HYBRID_COURSE_VERSION,
+  isHybridCourseVersion,
+} from '../src/shared/experimental-course-version';
 import { generateExperimentalDailyCircuit } from '../src/shared/experimental-daily-course';
 import {
   hybridCourseFamilyForSeed,
@@ -35,9 +39,13 @@ const [
   output = '/tmp/daily-lap-hybrid-evaluation',
   countText = '60',
   gapExampleDay = '2026-12-06',
+  variant = 'v2',
 ] = process.argv.slice(2);
 const count = Number(countText);
 assert(Number.isInteger(count) && count >= 7 && count <= 1000);
+assert(variant === 'v1' || variant === 'v2');
+const version =
+  variant === 'v1' ? HYBRID_COURSE_VERSION : CURVED_HYBRID_COURSE_VERSION;
 mkdirSync(output, { recursive: true });
 
 function write(name: string, value: unknown, compact = false) {
@@ -103,10 +111,9 @@ function evaluate(
     track: canonical,
     crossings,
     headroom,
-    family:
-      canonical.generatorVersion === HYBRID_COURSE_VERSION
-        ? hybridCourseFamilyForSeed(canonical.seed, diagnostics.attempts)
-        : null,
+    family: isHybridCourseVersion(canonical.generatorVersion)
+      ? hybridCourseFamilyForSeed(canonical.seed, diagnostics.attempts)
+      : null,
     longestSweeperMetres: longestHybridSweeper(canonical),
     motifs: diagnostics.accepted.motifs,
     attempts: diagnostics.attempts,
@@ -182,7 +189,7 @@ for (let index = 0; index < count; index++) {
   let generated: ValidatedCircuit;
   const generationStart = performance.now();
   try {
-    generated = generateHybridCircuit(seed);
+    generated = generateHybridCircuit(seed, version);
   } catch (error) {
     failures.push({ seed, stage: 'generation', error: String(error) });
     continue;
@@ -193,7 +200,7 @@ for (let index = 0; index < count; index++) {
       assert.equal(generated.track.seed, seed);
     const row = evaluate(day, seed, generated);
     if (index % 10 === 0) {
-      const repeated = generateHybridCircuit(seed);
+      const repeated = generateHybridCircuit(seed, version);
       assert.equal(serializeTrack(repeated.track), serializeTrack(row.track));
       assert.deepEqual(
         repeated.quality.fastReplay,

@@ -3,32 +3,40 @@ import { writeFile } from 'node:fs/promises';
 import { chromium, webkit } from '@playwright/test';
 import { format } from 'prettier';
 import { createServer } from 'vite';
+import {
+  CURVED_HYBRID_COURSE_VERSION,
+  HYBRID_COURSE_VERSION,
+} from '../src/shared/experimental-course-version';
 import { runReplay } from '../src/shared/replay';
 import { hashTrack } from '../src/shared/track';
 
 const variant = process.argv[3] ?? 'playground';
-assert(variant === 'playground' || variant === 'hybrid');
-const source =
-  variant === 'hybrid'
-    ? 'hybrid-course-generator.ts'
-    : 'experimental-daily-course.ts';
-const exportName =
-  variant === 'hybrid'
-    ? 'generateHybridCircuit'
-    : 'generateExperimentalDailyCircuit';
-const generate =
-  variant === 'hybrid'
-    ? (await import('../src/shared/hybrid-course-generator'))
-        .generateHybridCircuit
-    : (await import('../src/shared/experimental-daily-course'))
-        .generateExperimentalDailyCircuit;
+assert(
+  variant === 'playground' || variant === 'hybrid' || variant === 'hybrid-v2'
+);
+const hybrid = variant !== 'playground';
+const version =
+  variant === 'hybrid-v2'
+    ? CURVED_HYBRID_COURSE_VERSION
+    : HYBRID_COURSE_VERSION;
+const source = hybrid
+  ? 'hybrid-course-generator.ts'
+  : 'experimental-daily-course.ts';
+const exportName = hybrid
+  ? 'generateHybridCircuit'
+  : 'generateExperimentalDailyCircuit';
+const generate = hybrid
+  ? (await import('../src/shared/hybrid-course-generator'))
+      .generateHybridCircuit
+  : (await import('../src/shared/experimental-daily-course'))
+      .generateExperimentalDailyCircuit;
 const rows = await Promise.all(
   Array.from({ length: 30 }, async (_, index) => {
     const day = new Date(Date.UTC(2026, 11, index + 2))
       .toISOString()
       .slice(0, 10);
     const seed = `daily:t5_kyc33w:${day}`;
-    const { track, quality, diagnostics } = generate(seed);
+    const { track, quality, diagnostics } = generate(seed, version);
     assert(quality.fastReplay);
     return {
       seed,
@@ -61,7 +69,7 @@ try {
       await page.goto(`${url}determinism`);
       for (const row of rows) {
         const actual: typeof row = await page.evaluate(
-          async ({ seed, base, source, exportName }) => {
+          async ({ seed, base, source, exportName, version }) => {
             const [generator, { hashTrack }, { runReplay }] = await Promise.all(
               [
                 import(`${base}src/shared/${source}`),
@@ -69,7 +77,10 @@ try {
                 import(`${base}src/shared/replay.ts`),
               ]
             );
-            const { track, quality, diagnostics } = generator[exportName](seed);
+            const { track, quality, diagnostics } = generator[exportName](
+              seed,
+              version
+            );
             return {
               seed,
               hash: await hashTrack(track),
@@ -77,7 +88,7 @@ try {
               finishTicks: runReplay(track, quality.fastReplay).finishTicks,
             };
           },
-          { seed: row.seed, base: url, source, exportName }
+          { seed: row.seed, base: url, source, exportName, version }
         );
         assert.deepEqual(actual, row, `${browserType.name()}: ${row.seed}`);
       }

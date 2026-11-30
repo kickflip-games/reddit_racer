@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
+import {
+  CURVED_HYBRID_COURSE_VERSION,
+  HYBRID_COURSE_VERSION,
+} from '../src/shared/experimental-course-version';
 import { generateHybridCircuit } from '../src/shared/hybrid-course-generator';
 import { SIMULATION_HZ } from '../src/shared/simulation';
 import type { Track } from '../src/shared/track';
@@ -12,10 +16,16 @@ import {
   quantile,
 } from './lib/course-evaluation';
 
-const [destination = '/tmp/hybrid-braking-ablation.json', count = '60'] =
-  process.argv.slice(2);
+const [
+  destination = '/tmp/hybrid-braking-ablation.json',
+  count = '60',
+  variant = 'v2',
+] = process.argv.slice(2);
 const days = Number(count);
 assert(Number.isSafeInteger(days) && days >= 1 && days <= 200);
+assert(variant === 'v1' || variant === 'v2');
+const version =
+  variant === 'v1' ? HYBRID_COURSE_VERSION : CURVED_HYBRID_COURSE_VERSION;
 const impactTicks = SIMULATION_HZ * 0.25;
 const samples = new Set(['2026-12-02', '2026-12-05', '2026-12-06']);
 
@@ -203,16 +213,22 @@ type Course = {
   seed: string;
   trackHash: string;
   searched: Audit['metrics'];
-  adaptive: Audit['metrics'];
-  longestWindowProbe: ReturnType<typeof probeFullThrottle>;
+  adaptive: Audit['metrics'] | null;
+  longestWindowProbe: ReturnType<typeof probeFullThrottle> | null;
 };
 const courses: Course[] = [];
 const sampleZones: {
   day: string;
   searched: Audit['zones'];
-  adaptive: Audit['zones'];
+  adaptive: Audit['zones'] | null;
 }[] = [];
 const generationFailures: string[] = [];
+const adaptiveFailures: {
+  seed: string;
+  finished: boolean;
+  recoveries: number;
+  gapMisses: number;
+}[] = [];
 
 for (let offset = 0; offset < days; offset++) {
   const day = new Date(Date.UTC(2026, 11, 2 + offset))
@@ -221,7 +237,7 @@ for (let offset = 0; offset < days; offset++) {
   const seed = `daily:t5_kyc33w:${day}`;
   let generated: ReturnType<typeof generateHybridCircuit>;
   try {
-    generated = generateHybridCircuit(seed);
+    generated = generateHybridCircuit(seed, version);
   } catch (error) {
     if (!(
       error instanceof Error &&
@@ -241,25 +257,39 @@ for (let offset = 0; offset < days; offset++) {
   const searched = ablateBraking(track, searchedRun);
   const responsive = () => lookaheadPolicy(track, -5);
   const adaptiveRun = driveCourse(track, responsive());
-  const adaptive = ablateBraking(track, adaptiveRun, responsive);
+  const misses = gapMisses(adaptiveRun);
+  const safeAdaptive =
+    adaptiveRun.finishTicks !== null && !adaptiveRun.recoveryCount && !misses;
+  const adaptive = safeAdaptive
+    ? ablateBraking(track, adaptiveRun, responsive)
+    : null;
+  if (!adaptive)
+    adaptiveFailures.push({
+      seed,
+      finished: adaptiveRun.finishTicks !== null,
+      recoveries: adaptiveRun.recoveryCount,
+      gapMisses: misses,
+    });
   courses.push({
     day,
     seed,
     trackHash: canonicalHash(track),
     searched: searched.metrics,
-    adaptive: adaptive.metrics,
-    longestWindowProbe: probeFullThrottle(
-      track,
-      adaptiveRun,
-      responsive(),
-      adaptive.longestWindow
-    ),
+    adaptive: adaptive?.metrics ?? null,
+    longestWindowProbe: adaptive
+      ? probeFullThrottle(
+          track,
+          adaptiveRun,
+          responsive(),
+          adaptive.longestWindow
+        )
+      : null,
   });
   if (samples.has(day))
     sampleZones.push({
       day,
       searched: searched.zones,
-      adaptive: adaptive.zones,
+      adaptive: adaptive?.zones ?? null,
     });
   if ((offset + 1) % 10 === 0)
     console.log(`Checked ${offset + 1}/${days} hybrid seeds`);
@@ -269,7 +299,9 @@ assert(courses.length);
 function summarize(policy: 'searched' | 'adaptive') {
   const series = new Map<string, number[]>();
   for (const course of courses) {
-    for (const [key, value] of Object.entries(course[policy])) {
+    const metrics = course[policy];
+    if (!metrics) continue;
+    for (const [key, value] of Object.entries(metrics)) {
       const values = series.get(key) ?? [];
       if (typeof value === 'number') values.push(value);
       series.set(key, values);
@@ -299,10 +331,11 @@ await writeFile(
       requested: days,
       accepted: courses.length,
       generationFailures,
+      ...(adaptiveFailures.length ? { adaptiveFailures } : {}),
       thresholdSeconds: impactTicks / SIMULATION_HZ,
       testedOmissions: courses.reduce(
         (sum, row) =>
-          sum + row.searched.observedZones + row.adaptive.observedZones,
+          sum + row.searched.observedZones + (row.adaptive?.observedZones ?? 0),
         0
       ),
       totals,

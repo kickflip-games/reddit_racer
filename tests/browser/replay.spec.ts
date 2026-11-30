@@ -30,7 +30,12 @@ const elevated = generateElevatedCircuit('flow-probe-21');
 const elevatedReplay = elevated.quality.fastReplay;
 if (!elevatedReplay) throw new Error('Missing elevated fixture');
 
-const launchTrack = generateLinkedCourseCandidate('grass-regression').track;
+// Pin the retained v9 fixture; the release default now selects v10.
+const launchTrack = generateLinkedCourseCandidate(
+  'grass-regression',
+  1,
+  'linked-circuits-v4'
+).track;
 if (!launchTrack) throw new Error('Missing launch fixture');
 let launchRace = startRace(prepareRace(launchTrack));
 while (launchRace.phase === 'countdown' || launchRace.phase === 'racing')

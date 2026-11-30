@@ -13,6 +13,7 @@ import type {
 } from './circuit-generator.ts';
 import {
   assessTrackStructure,
+  findLongestStraight,
   MIN_START_STRAIGHT,
 } from './circuit-validation.ts';
 import type {
@@ -42,6 +43,12 @@ import {
   EXPERIMENTAL_QUALITY_VERSION,
   HYBRID_COURSE_VERSION,
   HYBRID_QUALITY_VERSION,
+  CURVED_HYBRID_COURSE_VERSION,
+  CURVED_HYBRID_QUALITY_VERSION,
+  CURVED_HYBRID_MAX_NEAR_STRAIGHT,
+  CURVED_HYBRID_MAX_RUNWAY,
+  HYBRID_NEAR_STRAIGHT_CURVATURE,
+  isHybridCourseVersion,
   isPlaygroundCourseVersion,
 } from './experimental-course-version.ts';
 
@@ -61,6 +68,8 @@ const linkedQualityVersionForTrack = (track: Track): string =>
           ? ELEVATED_QUALITY_VERSION
           : QUALITY_VERSION;
 export function qualityVersionForTrack(track: Track): string {
+  if (track.generatorVersion === CURVED_HYBRID_COURSE_VERSION)
+    return CURVED_HYBRID_QUALITY_VERSION;
   if (track.generatorVersion === HYBRID_COURSE_VERSION)
     return HYBRID_QUALITY_VERSION;
   if (track.generatorVersion === EXPERIMENTAL_COURSE_VERSION)
@@ -316,7 +325,7 @@ export function assessTrackQuality(
     )
   )
     throw new Error('Unknown track quality option');
-  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
   const experimental = isPlaygroundCourseVersion(track.generatorVersion);
   const hybridGapCount = hybrid ? (track.jumps?.length ?? 0) : 0;
   const limits = hybrid
@@ -349,6 +358,24 @@ export function assessTrackQuality(
   };
   if (!structure.valid) return result;
   if (hybridGapCount > 1) codes.push('too-many-gaps');
+  if (track.generatorVersion === CURVED_HYBRID_COURSE_VERSION) {
+    const gap = track.jumps?.[0];
+    const longest = findLongestStraight(
+      track,
+      HYBRID_NEAR_STRAIGHT_CURVATURE
+    ).length;
+    const outsideRunway = gap
+      ? findLongestStraight(track, HYBRID_NEAR_STRAIGHT_CURVATURE, {
+          from: gap.rampStart - 14,
+          to: gap.rampEnd + 12,
+        }).length
+      : longest;
+    if (
+      outsideRunway > CURVED_HYBRID_MAX_NEAR_STRAIGHT ||
+      (gap && longest > CURVED_HYBRID_MAX_RUNWAY)
+    )
+      codes.push('long-near-straight');
+  }
   if (experimental || track.generatorVersion === LINKED_COURSE_VERSION) {
     const crossings = findTrackCrossings(track);
     const gapApproachBuffer = hybrid ? 45 : 60;

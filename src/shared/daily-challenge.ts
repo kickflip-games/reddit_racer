@@ -1,7 +1,7 @@
 import { runtimeForTrack, scoredRuntime } from './scored-runtime.ts';
 import {
   isPlaygroundCourseVersion,
-  HYBRID_COURSE_VERSION,
+  isHybridCourseVersion,
 } from './experimental-course-version.ts';
 import { LINKED_COURSE_VERSION } from './course-rhythm.ts';
 import { hashTrack, parseTrack, serializeTrack } from './track.ts';
@@ -574,7 +574,7 @@ export async function createDailyChallengeRecord(
     EXPERIMENTAL_QUALITY_THRESHOLDS,
     HYBRID_QUALITY_THRESHOLDS,
   } = await import('./circuit-quality.ts');
-  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
   const playground = isPlaygroundCourseVersion(track.generatorVersion);
   const normalize = hybrid
     ? (await import('./hybrid-course-generator.ts')).normalizeHybridCourseConfig

@@ -99,7 +99,11 @@ function boxDistanceSquared(a: Point, b: Point, c: Point, d: Point): number {
   return dx * dx + dz * dz;
 }
 
-export function findLongestStraight(track: Track): {
+export function findLongestStraight(
+  track: Track,
+  curvatureLimit = STRAIGHT_CURVATURE_LIMIT,
+  excluded?: { from: number; to: number }
+): {
   startS: number;
   length: number;
 } {
@@ -112,16 +116,15 @@ export function findLongestStraight(track: Track): {
     const current = track.samples[at],
       next = track.samples[(at + 1) % track.samples.length];
     if (!current || !next) break;
+    const endS = at + 1 === track.samples.length ? track.totalLength : next.s;
     if (
-      Math.abs(current.curvature) <= STRAIGHT_CURVATURE_LIMIT &&
-      Math.abs(next.curvature) <= STRAIGHT_CURVATURE_LIMIT
+      Math.abs(current.curvature) <= curvatureLimit &&
+      Math.abs(next.curvature) <= curvatureLimit &&
+      (!excluded || endS <= excluded.from || current.s >= excluded.to)
     ) {
       if (runSamples === 0) runStart = index;
       runSamples++;
-      runLength +=
-        at + 1 === track.samples.length
-          ? track.totalLength - current.s
-          : next.s - current.s;
+      runLength += endS - current.s;
       if (
         runStart < track.samples.length &&
         runSamples <= track.samples.length &&

@@ -1,7 +1,7 @@
 import { courseFamilyForSeed } from './course-families';
 import {
   isPlaygroundCourseVersion,
-  HYBRID_COURSE_VERSION,
+  isHybridCourseVersion,
 } from './experimental-course-version.ts';
 import {
   createJumpFlights,
@@ -105,7 +105,7 @@ function drive(
   )
     ? []
     : undefined;
-  const hybrid = track.generatorVersion === HYBRID_COURSE_VERSION;
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
   const step = airborneEvents ? stepRace : stepCourseQualityRace;
   const cleanSectorTicks: (number | null)[] | undefined = airborneEvents
     ? []

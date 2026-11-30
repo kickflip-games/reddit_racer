@@ -4,7 +4,10 @@ import {
   normalizePlaygroundCourseConfig,
   validatePlaygroundCandidates,
 } from './experimental-daily-course.ts';
-import { HYBRID_COURSE_VERSION } from './experimental-course-version.ts';
+import {
+  CURVED_HYBRID_COURSE_VERSION,
+  type HybridCourseVersion,
+} from './experimental-course-version.ts';
 import {
   generateHybridCourseCandidate,
   HYBRID_COURSE_CONFIG,
@@ -16,10 +19,14 @@ export function normalizeHybridCourseConfig(
   return normalizePlaygroundCourseConfig(HYBRID_COURSE_CONFIG, input);
 }
 
-export function generateHybridCircuit(seed: string): ValidatedCircuit {
+export function generateHybridCircuit(
+  seed: string,
+  version: HybridCourseVersion = CURVED_HYBRID_COURSE_VERSION
+): ValidatedCircuit {
   return validatePlaygroundCandidates(seed, {
     config: normalizeHybridCourseConfig(),
-    version: HYBRID_COURSE_VERSION,
-    generateCandidate: generateHybridCourseCandidate,
+    version,
+    generateCandidate: (requestedSeed, attempt) =>
+      generateHybridCourseCandidate(requestedSeed, attempt, version),
   });
 }

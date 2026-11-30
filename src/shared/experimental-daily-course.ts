@@ -8,6 +8,7 @@ import {
   generateExperimentalCourseCandidate,
 } from './experimental-course-generator.ts';
 import {
+  CURVED_HYBRID_COURSE_VERSION,
   EXPERIMENTAL_COURSE_VERSION,
   EXPERIMENTAL_PRIMARY_CANDIDATES,
 } from './experimental-course-version.ts';
@@ -60,6 +61,8 @@ export function validatePlaygroundCandidates(
   seed: string,
   { config, version, generateCandidate }: PlaygroundRecipe
 ): ValidatedCircuit {
+  const budgetDrivingOnly = version === CURVED_HYBRID_COURSE_VERSION;
+  let budgetedAssessments = 0;
   const rejections: ValidatedCircuit['diagnostics']['rejections'] = [];
   const qualityRejections: ValidatedCircuit['diagnostics']['qualityRejections'] =
     [];
@@ -73,8 +76,7 @@ export function validatePlaygroundCandidates(
   };
   for (
     let attempt = 1;
-    attempt <= config.maxAttempts &&
-    validationWork.qualityAssessments < MAX_QUALITY_ATTEMPTS;
+    attempt <= config.maxAttempts && budgetedAssessments < MAX_QUALITY_ATTEMPTS;
     attempt++
   ) {
     validationWork.candidates++;
@@ -86,13 +88,17 @@ export function validatePlaygroundCandidates(
     }
     if (
       attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES &&
-      validationWork.qualityAssessments >= MAX_PRIMARY_QUALITY_ATTEMPTS
+      budgetedAssessments >= MAX_PRIMARY_QUALITY_ATTEMPTS
     ) {
       rejections.push({ attempt, codes: ['primary-family-quality-budget'] });
       continue;
     }
     const quality = assessTrackQuality(track, { structure: config });
     validationWork.qualityAssessments++;
+    // Curved hybrids can fail inexpensive heading checks before driving.
+    // Preserve the simulation budget for candidates that reach the controllers.
+    if (!budgetDrivingOnly || quality.work.controllerRuns > 0)
+      budgetedAssessments++;
     validationWork.controllerRuns += quality.work.controllerRuns;
     validationWork.simulatedTicks += quality.work.simulatedTicks;
     validationWork.replayChecks += quality.work.replayChecks;

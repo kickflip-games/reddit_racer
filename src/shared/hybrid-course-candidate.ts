@@ -10,6 +10,7 @@ import {
 } from './circuit-validation';
 import { courseRandomFor } from './course-families';
 import { geometryCos, geometrySin } from './canonical-geometry';
+import { curveHybridLayout } from './curved-hybrid-layout';
 import {
   placeBridges,
   raiseRoad,
@@ -22,6 +23,7 @@ import {
   EXPERIMENTAL_CROSSING_ANGLE,
   EXPERIMENTAL_CROSSING_HEADROOM,
   EXPERIMENTAL_PRIMARY_CANDIDATES,
+  CURVED_HYBRID_COURSE_VERSION,
   HYBRID_COURSE_VERSION,
 } from './experimental-course-version';
 import { createTrackFromPoints } from './track-authoring';
@@ -102,7 +104,7 @@ function ridgeSwitchbacks(random: Random): Route {
   };
 }
 
-function lobeAndHook(random: Random): Route {
+function lobeAndHook(random: Random, curved: boolean): Route {
   const vertices: CourseControlPoint[] = [];
   const lobes = random() < 0.45 ? 3 : 4;
   const sectors = Array.from({ length: lobes }, () =>
@@ -121,7 +123,12 @@ function lobeAndHook(random: Random): Route {
     const span = (2 * Math.PI * width) / total;
     const reach = between(random, 130, 175);
     const neck = between(random, 59, 83);
-    if (index === tight || (index === tight + 2 && random() < 0.42)) {
+    if (
+      index === tight ||
+      (curved
+        ? index === (tight + 2) % lobes
+        : index === tight + 2 && random() < 0.42)
+    ) {
       point(angle, neck, between(random, 13.5, 18));
       point(
         angle + span * between(random, 0.24, 0.31),
@@ -247,8 +254,13 @@ const bridgeWindow = (bridge: CourseBridge): Window => ({
   to: bridge.center + bridge.plateauHalfWidth + bridge.rise,
 });
 
-function placeGap(flat: Track, crossings: TrackCrossing[], random: Random) {
-  const span = between(random, 41, 45);
+function placeGap(
+  flat: Track,
+  crossings: TrackCrossing[],
+  random: Random,
+  curved: boolean
+) {
+  const span = curved ? between(random, 40, 43) : between(random, 41, 45);
   const length = between(random, 7.5, 9.8);
   const rampOffset = between(random, 0.4, 0.43) * span;
   const candidates: { ramp: CourseHill; jump: TrackJump; score: number }[] = [];
@@ -276,7 +288,9 @@ function placeGap(flat: Track, crossings: TrackCrossing[], random: Random) {
     const ramp = {
       center: from + span / 2,
       span,
-      height: between(random, 2.65, 3.12),
+      height: curved
+        ? between(random, 2.35, 2.68)
+        : between(random, 2.65, 3.12),
       skew: between(random, -0.15, -0.05),
     };
     candidates.push({
@@ -344,10 +358,11 @@ function placeRidge(
 function placeCrests(
   flat: Track,
   exclusions: Window[],
-  random: Random
+  random: Random,
+  curved = false
 ): CourseHill[] {
   const hills: CourseHill[] = [];
-  const span = between(random, 36, 44);
+  const span = curved ? between(random, 32, 39) : between(random, 36, 44);
   const target = Math.floor(between(random, 4, 7));
   const windows: { center: number; score: number }[] = [];
   let firstNearby = 0;
@@ -369,7 +384,11 @@ function placeCrests(
       const delta = frame.s - center;
       if (delta > 38) break;
       const curvature = Math.abs(frame.curvature);
-      if (delta >= -15 && delta <= 23 && curvature > 0.012) {
+      if (
+        delta >= (curved ? -12 : -15) &&
+        delta <= 23 &&
+        curvature > (curved ? 0.014 : 0.012)
+      ) {
         viable = false;
         break;
       }
@@ -401,7 +420,10 @@ function placeCrests(
 
 export function generateHybridCourseCandidate(
   seed: string,
-  attempt: number
+  attempt: number,
+  version:
+    | typeof HYBRID_COURSE_VERSION
+    | typeof CURVED_HYBRID_COURSE_VERSION = HYBRID_COURSE_VERSION
 ): CircuitCandidate {
   if (
     !seed ||
@@ -414,15 +436,16 @@ export function generateHybridCourseCandidate(
   const requiresGap =
     attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES && hybridCourseWantsGap(seed);
   const family = hybridCourseFamilyForSeed(seed, attempt);
+  const curved = version === CURVED_HYBRID_COURSE_VERSION;
   const candidateSeed = `${seed}:attempt:${attempt}`;
-  const layout = courseRandomFor(
-    `${HYBRID_COURSE_VERSION}|layout|${candidateSeed}`
+  const layout = courseRandomFor(`${version}|layout|${candidateSeed}`);
+  const elevation = courseRandomFor(`${version}|elevation|${candidateSeed}`);
+  const route = ROUTES[family](layout, curved);
+  const rounded = roundedRoute(
+    { ...route, length: route.length - (curved ? 15 : 0) },
+    layout
   );
-  const elevation = courseRandomFor(
-    `${HYBRID_COURSE_VERSION}|elevation|${candidateSeed}`
-  );
-  const route = ROUTES[family](layout);
-  const { dense, straights, controlPoints } = roundedRoute(route, layout);
+  const { dense, straights, controlPoints } = rounded;
   const details = { candidateSeed, motifs: route.motifs, controlPoints };
   const reject = (code: string): CircuitCandidate => ({
     track: null,
@@ -438,41 +461,47 @@ export function generateHybridCourseCandidate(
       curvatureProfile: [],
     },
   });
-  const startLine = straights
-    .filter((line) => line.length >= 38)
-    .map((line) => ({
-      ...line,
-      score: Math.min(line.length, requiresGap ? 155 : 110) + layout() * 23,
-    }))
-    .sort((a, b) => b.score - a.score)[0];
-  if (!startLine) return reject('start-straight');
-  const startFraction =
-    between(
-      layout,
-      20,
-      Math.min(requiresGap ? 24 : 44, startLine.length - 17)
-    ) / startLine.length;
-  const start = {
-    x: startLine.from.x + (startLine.to.x - startLine.from.x) * startFraction,
-    z: startLine.from.z + (startLine.to.z - startLine.from.z) * startFraction,
-  };
+  let points: typeof dense;
+  if (curved) {
+    const layoutResult = curveHybridLayout(rounded, requiresGap, layout);
+    if (!layoutResult.runway) return reject('gap-runway');
+    if (!layoutResult.points.length) return reject('start-straight');
+    points = layoutResult.points;
+  } else {
+    const startLine = straights
+      .filter((line) => line.length >= 38)
+      .map((line) => ({
+        ...line,
+        score: Math.min(line.length, requiresGap ? 155 : 110) + layout() * 23,
+      }))
+      .sort((a, b) => b.score - a.score)[0];
+    if (!startLine) return reject('start-straight');
+    const startFraction =
+      between(
+        layout,
+        20,
+        Math.min(requiresGap ? 24 : 44, startLine.length - 17)
+      ) / startLine.length;
+    const start = {
+      x: startLine.from.x + (startLine.to.x - startLine.from.x) * startFraction,
+      z: startLine.from.z + (startLine.to.z - startLine.from.z) * startFraction,
+    };
+    points = [
+      start,
+      ...dense.slice(startLine.index),
+      ...dense.slice(0, startLine.index),
+    ];
+  }
   let flat: Track;
   try {
-    flat = createTrackFromPoints(
-      [
-        start,
-        ...dense.slice(startLine.index),
-        ...dense.slice(0, startLine.index),
-      ],
-      {
-        seed,
-        generatorVersion: HYBRID_COURSE_VERSION,
-        width: HYBRID_COURSE_CONFIG.width,
-        sampleSpacing: 1,
-        checkpointCount: 8,
-        canonicalMath: true,
-      }
-    );
+    flat = createTrackFromPoints(points, {
+      seed,
+      generatorVersion: version,
+      width: HYBRID_COURSE_CONFIG.width,
+      sampleSpacing: 1,
+      checkpointCount: 8,
+      canonicalMath: true,
+    });
   } catch {
     return reject('authoring-geometry');
   }
@@ -492,7 +521,9 @@ export function generateHybridCourseCandidate(
     return reject('crossing-layout');
   const bridges = placeBridges(flat, crossings, elevation);
   if (!bridges) return reject('bridge-approach');
-  const gap = requiresGap ? placeGap(flat, crossings, elevation) : undefined;
+  const gap = requiresGap
+    ? placeGap(flat, crossings, elevation, curved)
+    : undefined;
   if (requiresGap && !gap) return reject('gap-runway');
   const exclusions = bridges.map(bridgeWindow);
   if (gap)
@@ -502,7 +533,7 @@ export function generateHybridCourseCandidate(
     });
   const ridge = placeRidge(flat, exclusions, crossings, elevation);
   if (!ridge) return reject('ridge-layout');
-  const crests = placeCrests(flat, exclusions, elevation);
+  const crests = placeCrests(flat, exclusions, elevation, curved);
   if (crests.length < 2) return reject('crest-layout');
   const track = raiseRoad(flat, bridges, [
     ...crests,

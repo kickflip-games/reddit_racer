@@ -1,0 +1,128 @@
+import { geometryHypot } from './canonical-geometry';
+import type { roundedRoute } from './experimental-course-generator';
+
+type RoundedRoute = ReturnType<typeof roundedRoute>;
+type Straight = RoundedRoute['straights'][number];
+type Point = RoundedRoute['dense'][number];
+type Runway = { from: number; to: number };
+type Random = () => number;
+type CurvedLayout = { points: Point[]; runway: boolean };
+const range = (random: Random, min: number, max: number) =>
+  min + (max - min) * random();
+
+function reserveRunway(
+  length: number,
+  runwayLength: number,
+  random: Random
+): Runway {
+  const from = Math.max(0, length - runwayLength) * range(random, 0.37, 0.63);
+  return { from, to: Math.min(length, from + runwayLength) };
+}
+
+/** A compact offset curve meeting the original heading and curvature at each end. */
+function bow(
+  points: Point[],
+  line: Straight,
+  from: number,
+  to: number,
+  random: Random
+): void {
+  const length = to - from;
+  if (length < 9) return;
+  const divisions = Math.max(1, Math.round(length / range(random, 57, 76)));
+  const weights = Array.from({ length: divisions }, () =>
+    range(random, 0.81, 1.19)
+  );
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  const dx = line.to.x - line.from.x;
+  const dz = line.to.z - line.from.z;
+  const normalLength = geometryHypot(dx, dz);
+  const broadIndex = Math.floor(random() * divisions);
+  let sign = random() < 0.5 ? -1 : 1;
+  let start = from;
+  for (let section = 0; section < divisions; section++) {
+    const span = (length * weights[section]!) / totalWeight;
+    const shallow = section === broadIndex && random() < 0.46;
+    const curvature = shallow
+      ? range(random, 0.0102, 0.0135)
+      : range(random, 0.025, 0.044);
+    const amplitude = (sign * curvature * span * span) / 24;
+    const skew = range(random, -0.23, 0.23);
+    const samples = Math.ceil(span / 0.24);
+    for (let index = 0; index <= samples; index++) {
+      if (section > 0 && index === 0) continue;
+      const along = start + (span * index) / samples;
+      if (along <= 0.0001 || along >= line.length - 0.0001) continue;
+      const t = index / samples;
+      const blend = t * (1 - t);
+      const shift =
+        amplitude * 64 * blend * blend * blend * (1 + skew * (2 * t - 1));
+      const position = along / line.length;
+      points.push({
+        x: line.from.x + position * dx - (shift * dz) / normalLength,
+        z: line.from.z + position * dz + (shift * dx) / normalLength,
+      });
+    }
+    start += span;
+    sign = -sign;
+  }
+}
+
+function along(line: Straight, distance: number): Point {
+  const t = distance / line.length;
+  return {
+    x: line.from.x + t * (line.to.x - line.from.x),
+    z: line.from.z + t * (line.to.z - line.from.z),
+  };
+}
+
+/** Keep small staging and jump runways. Bow long connectors into broad turns or S bends. */
+export function curveHybridLayout(
+  rounded: RoundedRoute,
+  requiresGap: boolean,
+  random: Random
+): CurvedLayout {
+  const { dense, straights } = rounded;
+  const jumpLine = requiresGap
+    ? straights
+        .filter((line) => line.length >= 78)
+        .map((line) => ({
+          line,
+          score: Math.min(line.length, 102) + random() * 19,
+        }))
+        .sort((a, b) => b.score - a.score)[0]?.line
+    : undefined;
+  if (requiresGap && !jumpLine) return { points: [], runway: false };
+  const startLine = straights
+    .filter((line) => line !== jumpLine && line.length >= 37)
+    .map((line) => ({ line, score: Math.min(line.length, 58) + random() * 23 }))
+    .sort((a, b) => b.score - a.score)[0]?.line;
+  if (!startLine) return { points: [], runway: true };
+
+  const points: Point[] = [];
+  let cursor = 0;
+  let seam = 0;
+  for (const line of straights) {
+    points.push(...dense.slice(cursor, line.index));
+    cursor = line.index;
+    if (line === jumpLine || line === startLine) {
+      const runway = reserveRunway(
+        line.length,
+        line === jumpLine ? range(random, 77, 81) : range(random, 39, 45),
+        random
+      );
+      bow(points, line, 0, runway.from, random);
+      if (line === startLine) {
+        seam = points.length;
+        points.push(along(line, (runway.from + runway.to) / 2));
+      }
+      bow(points, line, runway.to, line.length, random);
+    } else if (line.length >= 39) {
+      bow(points, line, 0, line.length, random);
+    }
+  }
+  return {
+    points: [...points.slice(seam), ...points.slice(0, seam)],
+    runway: true,
+  };
+}

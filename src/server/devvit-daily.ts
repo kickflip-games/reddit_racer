@@ -1,9 +1,9 @@
 import { context, reddit, redis, type Post } from '@devvit/web/server';
-import {
-  generateCurrentDailyCircuit,
-  CURRENT_COURSE_RESERVE_SEED,
-} from '../shared/braking-course-generator';
 import { createDailyChallengeService } from './core/daily-challenges';
+import {
+  generateDailyCourse,
+  generateDailyCourseReserve,
+} from './core/daily-course-recipe';
 
 /** Capture trusted request context; never accept a post ID or date from the browser. */
 export function createDevvitDailyService(createdPost?: Post) {
@@ -21,7 +21,7 @@ export function createDevvitDailyService(createdPost?: Post) {
         createdAtMs: post.createdAt.getTime(),
       };
     },
-    generate: (seed) => generateCurrentDailyCircuit(seed),
-    reserve: () => generateCurrentDailyCircuit(CURRENT_COURSE_RESERVE_SEED),
+    generate: generateDailyCourse,
+    reserve: generateDailyCourseReserve,
   });
 }

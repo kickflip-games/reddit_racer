@@ -3,6 +3,8 @@
 Three local samples combine longer, fast arcs and taller ridges with technical
 corners, short playable crests, and grassy woodland clearings. The ridge route
 adds a canonical gap. The folded eight carries one road deck over another.
+The hybrid is a separate preview recipe. It can be loaded locally as a daily
+fixture with ordinary race controls.
 
 | Seed date (UTC) | Sample            | Length | Searched lap | Key feature                           |
 | --------------- | ----------------- | -----: | -----------: | ------------------------------------- |
@@ -52,3 +54,10 @@ The command writes the sweep summary and the three canonical sample tracks
 with speed traces, input transitions, airborne events and landing measurements.
 The routes were driven from a common standing start in a 120 Hz simulation.
 The independent policy uses a stopping envelope built from upcoming curvature.
+
+Node, Chromium and WebKit produced identical canonical hashes and ranked
+finish ticks for the 30 December seeds. See the [cross-engine results](evidence/hybrid-courses/determinism.json).
+
+```sh
+npx tsx scripts/experimental-determinism-check.ts /tmp/hybrid-determinism.json hybrid
+```

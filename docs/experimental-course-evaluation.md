@@ -26,15 +26,28 @@ The [first](evidence/experimental-courses/gameplay-01.jpg),
 [third](evidence/experimental-courses/gameplay-03.jpg) sheets cover all 30
 paired days.
 
-The browser playthroughs included a completed trefoil lap with touch input
-at a 393 px mobile viewport and a cloverleaf run controlled visually with the
-keyboard. The cloverleaf's second apex was readable in time to brake from
-96 to 59 km/h and accelerate into the next landing. A later release at
-104 km/h still led to a brief off-road slowdown. The
-[trefoil underpass](evidence/experimental-courses/gameplay-trefoil-underpass.png),
-[trefoil flight](evidence/experimental-courses/gameplay-trefoil-flight.png)
-and [cloverleaf woodland](evidence/experimental-courses/gameplay-cloverleaf-woodland.png)
-show representative views. Physical-device playtesting remains pending.
+The December 7 trefoil took 40.033 s when its ranked input tape was driven
+through touch events in a 393 × 568 browser viewport. The narrower camera view
+kept the underpass and landing visible.
+[Trefoil underpass](evidence/experimental-courses/gameplay-trefoil-underpass.png) ·
+[Trefoil flight](evidence/experimental-courses/gameplay-trefoil-flight.png)
+
+The December 3 cloverleaf was driven from the gameplay camera with a keyboard
+in 42.158 s and three landings. The second apex was readable in time to brake
+from 96 to 59 km/h and accelerate into the next landing. A later release at
+104 km/h still led to a brief off-road slowdown.
+[Cloverleaf woodland](evidence/experimental-courses/gameplay-cloverleaf-woodland.png) ·
+[Cloverleaf result](evidence/experimental-courses/gameplay-cloverleaf-manual-result.png)
+
+Accepted input tapes also completed the December 2 accordion, December 4
+figure-eight and December 8 spiral escape through the browser's normal
+keyboard controls. Across the 30 routes, the number of trees rose from 56 to
+180 per course on average, and bushes rose from 113 to 250. The mobile
+chase-camera audit found zero opaque obstructions at 924 edge and center
+positions across the 22 overpasses.
+[Camera audit](evidence/experimental-courses/gameplay-camera-audit.json)
+
+Physical-device playtesting remains pending.
 
 ## Results
 
@@ -114,10 +127,10 @@ profiles also keep shorter and off-road events. A lap recovery is an
 automatic physics rescue after leaving the drivable route.
 
 Curvature uses 256 equally spaced samples per lap. Projected lobes count
-bounded regions in plan view. The driving route remains a single ordered road. The shape distance uses 64 equally spaced samples, centers each lap
-and normalizes its radius. It aligns rotation and checks both directions,
-mirroring and discrete start positions. A lower distance means a closer
-plan-view match.
+bounded regions in plan view. The driving route remains a single ordered road.
+The shape distance uses 64 equally spaced samples, centers each lap and
+normalizes its radius. It aligns rotation and checks both directions, mirroring
+and discrete start positions. A lower distance means a closer plan-view match.
 
 ## Reproduce locally
 
@@ -126,7 +139,12 @@ npx tsx scripts/experimental-course-report.ts compare /tmp/course-evaluation
 python3 scripts/render-experimental-course-report.py \
   /tmp/course-evaluation/comparison.json /tmp/course-evaluation/plots
 npx tsx scripts/experimental-course-report.ts stress /tmp/course-stress 400
+npx tsx scripts/crossover-render-check.ts \
+  /tmp/course-evaluation/comparison.json /tmp/course-evaluation/camera-audit.json
 ```
+
+With `npm run dev:local` serving the game, capture the paired gameplay previews
+with `npx tsx scripts/capture-experimental-courses.ts /tmp/course-captures`.
 
 The plotting command requires Matplotlib and NumPy. The stress sweep alternates
 between two daily seed prefixes and named word seeds. It checks canonical

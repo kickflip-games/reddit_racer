@@ -31,32 +31,34 @@ const destination = process.argv[2];
 const mode = process.argv[3] ?? 'both';
 if (
   !destination ||
-  !['both', 'baseline', 'experimental', 'sheets'].includes(mode)
+  !['both', 'baseline', 'experimental', 'hybrid', 'sheets'].includes(mode)
 )
   throw new Error(
-    'Usage: tsx scripts/capture-experimental-courses.ts OUTPUT [baseline|experimental|both|sheets]'
+    'Usage: tsx scripts/capture-experimental-courses.ts OUTPUT [baseline|experimental|both|hybrid|sheets]'
   );
 const firstDay = process.env.CAPTURE_FIRST_DAY ?? '2026-12-02';
 const dayCount = Number(process.env.CAPTURE_DAYS ?? 30);
+const onlyDays = process.env.CAPTURE_ONLY_DAYS?.split(',');
 assert(Number.isSafeInteger(dayCount) && dayCount >= 1 && dayCount <= 30);
-const days = Array.from({ length: dayCount }, (_, index) =>
+const dateRange = Array.from({ length: dayCount }, (_, index) =>
   new Date(Date.parse(firstDay) + index * DAY_MILLISECONDS)
     .toISOString()
     .slice(0, 10)
 );
+const days = mode === 'hybrid' ? (onlyDays ?? dateRange) : dateRange;
 const base = process.env.CAPTURE_URL ?? 'http://127.0.0.1:5173';
 const playtestDays = new Set(
   (process.env.CAPTURE_PLAYTEST_DAYS ?? '').split(',')
 );
-const onlyDays = process.env.CAPTURE_ONLY_DAYS?.split(',');
 const frameMs = Number(process.env.CAPTURE_FRAME_MS ?? 50);
 assert(Number.isInteger(frameMs) && frameMs >= 16 && frameMs <= 100);
 const useTouch = process.env.CAPTURE_INPUT === 'touch';
 const viewport = { width: 393, height: 568 };
 const tickMilliseconds = 1000 / SIMULATION_HZ;
 
-function captureTicks(track: Track, replay: Replay) {
+function captureTicks(track: Track, replay: Replay, captureGap: boolean) {
   const crossings = findTrackCrossings(track);
+  const gap = captureGap ? track.jumps?.[0] : undefined;
   let race =
     replay.schemaVersion === 2
       ? startRace(prepareRace(track))
@@ -66,6 +68,9 @@ function captureTicks(track: Track, replay: Replay) {
   let highlight = { tick: 0, score: -Infinity };
   let flight = { tick: 0, clearance: 0 };
   let crossing = { tick: 0, distance: Infinity };
+  let gapApproach = { tick: 0, error: Infinity };
+  let gapFlight = { tick: 0, error: Infinity, landings: 0 };
+  let gapLandingTick = 0;
   while (race.phase === 'countdown' || race.phase === 'racing') {
     const next = replay.transitions[transitionIndex];
     if (next?.tick === raceInputTick(race)) {
@@ -78,6 +83,34 @@ function captureTicks(track: Track, replay: Replay) {
     if (speed < 5 || recovering || offRoad) continue;
     const frame = sampleTrack(track, distance);
     const rise = (vertical?.height ?? 0) - (frame.y ?? 0);
+    if (gap && vertical) {
+      const approach = Math.abs(distance - (gap.takeoff - 4));
+      const gapCenterError = Math.abs(
+        distance - (gap.takeoff + gap.landing) / 2
+      );
+      if (distance < gap.takeoff && approach < gapApproach.error)
+        gapApproach = { tick, error: approach };
+      if (
+        distance >= gap.takeoff &&
+        distance < gap.landing &&
+        vertical.airborne &&
+        gapCenterError < gapFlight.error
+      )
+        gapFlight = {
+          tick,
+          error: gapCenterError,
+          landings: vertical.landings,
+        };
+      if (
+        gapFlight.tick &&
+        distance >= gap.landing &&
+        !vertical.airborne &&
+        vertical.landings > gapFlight.landings &&
+        !gapLandingTick
+      )
+        // Allow one presentation frame to show the wheels settled after touchdown.
+        gapLandingTick = tick + Math.ceil(frameMs / tickMilliseconds) + 2;
+    }
     if (rise > flight.clearance && vertical?.airborne)
       flight = { tick, clearance: rise };
     for (const deck of crossings) {
@@ -95,10 +128,22 @@ function captureTicks(track: Track, replay: Replay) {
     if (score > highlight.score) highlight = { tick, score };
   }
   assert(highlight.tick > 0, 'Expected an early gameplay capture pose');
+  if (gap)
+    assert(
+      gapApproach.tick && gapFlight.tick && gapLandingTick,
+      'Expected a complete short-gap flight'
+    );
   return {
     highlight: highlight.tick,
     flight: flight.tick,
     crossing: crossing.tick,
+    gap: gap && {
+      geometry: gap,
+      approach: gapApproach.tick,
+      flight: gapFlight.tick,
+      landing: gapLandingTick,
+      previousLandings: gapFlight.landings,
+    },
   };
 }
 
@@ -124,13 +169,16 @@ async function screenshotState(page: Page) {
 await mkdir(destination, { recursive: true });
 const browser = await chromium.launch();
 try {
-  for (const variant of ['baseline', 'experimental']) {
-    if (mode !== 'both' && mode !== variant) continue;
+  for (const variant of ['baseline', 'experimental', 'hybrid']) {
+    if (mode !== variant && (mode !== 'both' || variant === 'hybrid')) continue;
     const generate =
       variant === 'baseline'
         ? generateCurrentDailyCircuit
-        : (await import('../src/shared/experimental-daily-course'))
-            .generateExperimentalDailyCircuit;
+        : variant === 'hybrid'
+          ? (await import('../src/shared/hybrid-course-generator'))
+              .generateHybridCircuit
+          : (await import('../src/shared/experimental-daily-course'))
+              .generateExperimentalDailyCircuit;
     const manifest = join(destination, `gameplay-${variant}.json`);
     const rows = new Map<string, unknown>();
     if (onlyDays && existsSync(manifest)) {
@@ -153,16 +201,22 @@ try {
       const replay = generated.quality.fastReplay;
       if (!replay)
         throw new Error(`Missing accepted replay for ${variant} ${day}`);
-      const ticks = captureTicks(generated.track, replay);
+      const ticks = captureTicks(generated.track, replay, variant === 'hybrid');
       const now = Date.parse(`${day}T12:00:00Z`);
-      const record = await createDailyChallengeRecord({
-        day,
-        subredditId: 't5_kyc33w',
-        createdAtMs: now,
-        requestedSeed: seed,
-        generated,
-      });
-      const completeLap = variant === 'experimental' && playtestDays.has(day);
+      const view = dailyChallengeView(
+        await createDailyChallengeRecord({
+          day,
+          subredditId: 't5_kyc33w',
+          createdAtMs: now,
+          requestedSeed: seed,
+          generated,
+        }),
+        now
+      );
+      const record = view.challenge;
+      const completeLap =
+        variant === 'hybrid' ||
+        (variant === 'experimental' && playtestDays.has(day));
       const page = await browser.newPage({
         ...devices['Pixel 7'],
         viewport,
@@ -183,7 +237,7 @@ try {
         });
         await page.route('**/api/trpc/dailyChallenge*', (route) =>
           route.fulfill({
-            json: { result: { data: dailyChallengeView(record, now) } },
+            json: { result: { data: view } },
           })
         );
         await page.route('**/api/trpc/dailyStandings*', (route) =>
@@ -235,6 +289,11 @@ try {
           timeout: 30_000,
         });
         await expect(scene).toHaveAttribute('data-scenery-art', 'kenney');
+        if (variant === 'hybrid')
+          await expect(scene).toHaveAttribute(
+            'data-scenery-version',
+            'wooded-clearings-v1'
+          );
         await expect(scene).toHaveAttribute(
           'data-track-hash',
           record.trackHash
@@ -268,6 +327,21 @@ try {
               tick: ticks.crossing,
               filename: `${variant}-${day}-underpass.png`,
             });
+          if (ticks.gap)
+            screenshots.push(
+              {
+                tick: ticks.gap.approach,
+                filename: `${variant}-${day}-gap-approach.png`,
+              },
+              {
+                tick: ticks.gap.flight,
+                filename: `${variant}-${day}-gap-air.png`,
+              },
+              {
+                tick: ticks.gap.landing,
+                filename: `${variant}-${day}-gap-land.png`,
+              }
+            );
         }
         const lastTick = completeLap ? replay.endTick + 24 : ticks.highlight;
         const events = [
@@ -308,6 +382,29 @@ try {
               assert.equal(state.airborne, true);
             if (filename.endsWith('-underpass.png'))
               assert.equal(state.deck, 'lower');
+            if (ticks.gap && filename.endsWith('-gap-approach.png')) {
+              assert(
+                state.distance >= ticks.gap.geometry.takeoff - 10 &&
+                  state.distance < ticks.gap.geometry.takeoff,
+                'Expected the car on the final takeoff approach'
+              );
+            }
+            if (ticks.gap && filename.endsWith('-gap-air.png')) {
+              assert.equal(state.airborne, true);
+              assert(
+                state.distance >= ticks.gap.geometry.takeoff &&
+                  state.distance < ticks.gap.geometry.landing,
+                'Expected the car in the canonical gap'
+              );
+            }
+            if (ticks.gap && filename.endsWith('-gap-land.png')) {
+              assert.equal(state.airborne, false);
+              assert(
+                state.distance >= ticks.gap.geometry.landing &&
+                  state.landings > ticks.gap.previousLandings,
+                'Expected a completed touchdown beyond the gap'
+              );
+            }
             await page.screenshot({ path: join(destination, filename) });
             captures.push({ tick, filename, ...state });
           }
@@ -331,6 +428,12 @@ try {
           viewport,
           input: touch ? 'touch' : 'space',
           presentationFrameMs: frameMs,
+          ...(variant === 'hybrid'
+            ? {
+                jumps: generated.track.jumps ?? [],
+                crossings: findTrackCrossings(generated.track).length,
+              }
+            : {}),
           captures,
           finish,
           lapTime,
@@ -350,7 +453,9 @@ try {
     await writeFile(
       manifest,
       JSON.stringify(
-        days.flatMap((day) => (rows.has(day) ? [rows.get(day)] : [])),
+        (variant === 'hybrid' ? [...rows.keys()].sort() : days).flatMap(
+          (day) => (rows.has(day) ? [rows.get(day)] : [])
+        ),
         null,
         2
       ) + '\n'

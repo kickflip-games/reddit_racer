@@ -9,7 +9,10 @@ import {
 } from '../../src/client/scenery-layout.ts';
 import { circuitTerrainHeight } from '../../src/client/circuit-terrain.ts';
 import { generateElevatedCircuit } from '../../src/shared/elevated-generator.ts';
-import { EXPERIMENTAL_COURSE_VERSION } from '../../src/shared/experimental-course-version.ts';
+import {
+  EXPERIMENTAL_COURSE_VERSION,
+  HYBRID_COURSE_VERSION,
+} from '../../src/shared/experimental-course-version.ts';
 import { sampleTrack } from '../../src/shared/track.ts';
 
 void test('canonical seeds choose all three green compositions reproducibly', () => {
@@ -31,6 +34,13 @@ void test('playground scenery groups green trees, leaves clearings and keeps det
   const track = { ...baseline, generatorVersion: EXPERIMENTAL_COURSE_VERSION };
   const green = generateSceneryLayout(track);
   const light = generateSceneryLayout(track, { quality: 'light' });
+  assert.deepEqual(
+    generateSceneryLayout({
+      ...track,
+      generatorVersion: HYBRID_COURSE_VERSION,
+    }),
+    green
+  );
   const trees = green.allPlants.filter(
     (p) => p.kind === 'tree' || p.kind === 'blossom'
   );

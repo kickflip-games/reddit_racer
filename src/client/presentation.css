@@ -317,3 +317,88 @@
 #race .race-card[data-result='true'] .home-secondary #practice-button {
   margin-top: 0;
 }
+#ranked-ghost-choices {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+#ranked-ghost-choices[hidden] {
+  display: none;
+}
+#ranked-ghost-choices label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#ranked-ghost-choice {
+  min-height: 44px;
+  padding: 8px;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+#ranked-ghost-status {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+#ranked-ghost-status:empty {
+  display: none;
+}
+
+/* Keep Retry, ghost selection and Share visible together on compact results. */
+#race .race-card .start-actions:has(#ranked-ghost-choices:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+#race .race-card .start-actions #ranked-ghost-choices {
+  min-width: 0;
+  margin: 0;
+}
+#race .race-card .start-actions #ranked-ghost-choices label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+@media (max-height: 400px) and (min-width: 481px) {
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden])) {
+    --panel-space: 10px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .finish-time {
+    font-size: 40px;
+    margin: 2px 0 6px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .eyebrow {
+    margin-bottom: 4px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .challenge-heading {
+    margin-bottom: 6px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .result-summary {
+    margin: 6px 0 8px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .start-actions
+    button {
+    min-height: 44px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .home-secondary {
+    margin-top: 2px;
+  }
+}

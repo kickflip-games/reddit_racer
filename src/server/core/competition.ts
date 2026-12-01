@@ -1,3 +1,5 @@
+import { ghostRecordKey, serializeGhostRecord } from './ghost-record';
+import type { RankedGhost } from '../../shared/ranked-ghost';
 import { RACE_STORAGE_PREFIX } from '../../shared/race-storage';
 import {
   DailyChallengeError,
@@ -85,7 +87,8 @@ export type CompetitionDependencies = {
 };
 export type CompetitionService = {
   commitVerified: (
-    candidate: VerifiedRunCommit
+    candidate: VerifiedRunCommit,
+    ghost?: RankedGhost
   ) => Promise<VerificationReceiptRecord>;
   getLeaderboard: (input?: unknown) => Promise<LeaderboardView>;
 };
@@ -336,7 +339,8 @@ export function createCompetitionService(
     return value;
   }
   async function commitVerified(
-    candidate: VerifiedRunCommit
+    candidate: VerifiedRunCommit,
+    ghost?: RankedGhost
   ): Promise<VerificationReceiptRecord> {
     const proposed = parseVerificationReceipt({
       schemaVersion: 1,
@@ -411,7 +415,11 @@ export function createCompetitionService(
       let nextBest = proven.find((entry) => ticks(entry) === minimum);
       if (!nextBest && accepted.response.finishTicks === minimum) {
         name ??= await trustedUsername(session.userId);
-        nextBest = { schemaVersion: 1, username: name, receipt: accepted };
+        nextBest = {
+          schemaVersion: 1,
+          username: name,
+          receipt: accepted,
+        };
       }
       if (!nextBest)
         throw new RankedRaceError(
@@ -491,11 +499,27 @@ export function createCompetitionService(
           value: serializeCompetitionOutcomeRecord(outcome),
           expiresAtMs: accepted.response.verifiedAtMs + RECEIPT_RETENTION_MS,
         });
+      // A sidecar preserves the existing PB schema for rollback/older readers.
+      const gKey = ghostRecordKey(pbKey);
+      let ghostRaw: string | undefined;
+      let writeGhost = false;
+      if (
+        ghost &&
+        nextBest.receipt.session.sessionId === accepted.session.sessionId
+      ) {
+        const value = serializeGhostRecord(ghost, accepted);
+        ghostRaw = await storage(() => deps.store.get(gKey));
+        if (ghostRaw !== value) {
+          sets.push({ key: gKey, value, expiresAtMs: retainedUntil });
+          writeGhost = true;
+        }
+      }
       const mutation: CompetitionMutation = {
         expected: [
           { key: pbKey, value: pbRaw },
           { key: rKey, value: receiptRaw },
           { key: oKey, value: outcomeRaw },
+          ...(writeGhost ? [{ key: gKey, value: ghostRaw }] : []),
         ],
         sets,
         increments:

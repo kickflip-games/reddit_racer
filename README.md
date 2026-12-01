@@ -17,6 +17,10 @@ account and server acceptance of the recorded driving inputs. Retry to improve
 your personal best and compare today's standings. Practice mode offers other
 courses without ranked results. Sound can be changed in Settings.
 
+After a ranked finish, choose Off (default), Leader or My best for one translucent
+car on the next explicit Retry. A ghost never changes race timing or score; Leader
+is unavailable until the current first-place result has eligible recorded data.
+
 ## For moderators and reviewers
 
 The app has a custom inline launch screen and an expanded game view. Installation
@@ -24,6 +28,13 @@ or upgrade prepares the current UTC day's race post, and a five-minute scheduled
 check maintains daily availability. The moderator menu's **Create today's race**
 action opens the existing race or creates a missing one. Daily publication is
 guarded by app/community checks for r/theDailyLap.
+
+The installation setting **Announce daily winners on their race post** defaults
+to off. When explicitly enabled, the app posts one short winner comment on the
+bound race post after that day's rollover grace, first eligible at 00:05 UTC.
+Ties are credited and empty days skipped. Activation never backfills earlier
+days; uncertain comment delivery is reconciled without blind reposting. See the
+[winner and ghost notes](docs/winner-and-ranked-ghost.md) for rollout boundaries.
 
 The maintained app is `the-daily-lap`. Keep the existing live service and records
 in place while review is pending. Any required cutover must preserve that service

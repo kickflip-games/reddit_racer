@@ -1,7 +1,9 @@
+import type { DailyChallenge } from '../shared/daily-challenge';
 import { smoothCarHeading } from './car-heading';
 import {
   createGhostStore,
   MAX_GHOST_POINTS,
+  type GhostLap,
   type GhostPoint,
 } from './best-ghost';
 import { createGhostVisual } from './ghost-visual';
@@ -85,6 +87,10 @@ export type GameSceneOptions = GameSceneHooks & {
   oneLapPractice?: boolean;
   shiftAccelerates?: boolean;
   fullerScenery?: boolean;
+  rankedGhost?: {
+    course: DailyChallenge;
+    loadLeader: () => Promise<GhostLap | null>;
+  };
 };
 export type GameSceneController = {
   dispose(): void;
@@ -147,27 +153,71 @@ export function initializeGame(
     /* Session bests remain available. */
   }
   const localBests = createPracticeBestStore(storage);
-  const localBestKey =
-    practiceBestKey(track, options) +
-    (options.continuousPractice ? ':drift-v2' : '');
+  const localBestKey = options.rankedGhost
+    ? JSON.stringify([
+        'ranked-daily-v1',
+        options.rankedGhost.course.challengeHash,
+        options.rankedGhost.course.trackHash,
+        options.rankedGhost.course.simulationVersion,
+        options.rankedGhost.course.handlingVersion,
+      ])
+    : practiceBestKey(track, options) +
+      (options.continuousPractice ? ':drift-v2' : '');
   const ghostStore = createGhostStore(storage);
   let ghostLap = ghostStore.get(localBestKey);
   // Old best times have no trajectory. Do not mislabel a slower new lap as best.
   if (
-    options.continuousPractice &&
+    (options.continuousPractice ||
+      (options.rankedGhost && localBests.best(localBestKey) !== null)) &&
     ghostLap?.ticks !== localBests.best(localBestKey)
   )
     ghostLap = null;
   let ghostPoints: GhostPoint[] = [];
   let ghostOverflow = false;
-  let ghostEnabled = true;
+  let attemptGhost: GhostLap | null = null;
+  let ghostChoice = 'off';
+  const ghostChoices = element('ranked-ghost-choices');
+  ghostChoices.hidden = true;
+  const ghostStatus = element('ranked-ghost-status');
+  const ghostSelect = element('ranked-ghost-choice');
+  if (!(ghostSelect instanceof HTMLSelectElement))
+    throw Error('Missing ghost selector');
+  ghostSelect.value = 'off';
+  ghostSelect.addEventListener(
+    'change',
+    () => {
+      ghostChoice = ghostSelect.value;
+      ghostStatus.textContent =
+        ghostChoice === 'off' ? '' : 'Applies on Retry.';
+      if (ghostChoice === 'mine' && !ghostLap)
+        ghostStatus.textContent = 'My best unavailable on this course.';
+      if (ghostChoice === 'leader' && options.rankedGhost) {
+        const id = attemptId;
+        void options.rankedGhost
+          .loadLeader()
+          .then((lap) => {
+            if (id === attemptId && ghostChoice === 'leader' && !racing)
+              ghostStatus.textContent = lap
+                ? 'Applies on Retry.'
+                : 'Leader unavailable.';
+          })
+          .catch(() => {
+            if (id === attemptId && ghostChoice === 'leader' && !racing)
+              ghostStatus.textContent = 'Leader unavailable.';
+          });
+      }
+    },
+    eventOptions
+  );
+  let ghostEnabled = !options.rankedGhost;
   try {
-    ghostEnabled = storage?.getItem('reddit-racer.ghost-enabled') !== 'false';
+    if (!options.rankedGhost)
+      ghostEnabled = storage?.getItem('reddit-racer.ghost-enabled') !== 'false';
   } catch {
     /* Default on. */
   }
   const ghostToggle = element('ghost-toggle');
-  ghostToggle.hidden = false;
+  ghostToggle.hidden = !!options.rankedGhost;
   function showGhostToggle() {
     ghostToggle.setAttribute('aria-pressed', String(ghostEnabled));
     ghostToggle.textContent = ghostEnabled
@@ -630,12 +680,15 @@ export function initializeGame(
       }
     }
     ghostVisual.update(
-      ghostLap,
+      options.rankedGhost ? attemptGhost : ghostLap,
       ghostTicks,
-      ghostEnabled && race.phase === 'racing'
+      (options.rankedGhost ? attemptGhost !== null : ghostEnabled) &&
+        race.phase === 'racing'
     );
     raceRoot.dataset.ghostVisible = String(ghostVisual.object.visible);
-    raceRoot.dataset.ghostBestTicks = String(ghostLap?.ticks ?? '');
+    raceRoot.dataset.ghostBestTicks = String(
+      (options.rankedGhost ? attemptGhost : ghostLap)?.ticks ?? ''
+    );
     speedLabel.textContent = String(Math.round(state.speed * 3.6));
     if (raceRoot.dataset.phase !== race.phase) {
       viewportDirty = true;
@@ -1031,11 +1084,17 @@ export function initializeGame(
       audio.finish(attemptId);
       const finishTicks = state.finishedTick ?? state.tick;
       options.onLapComplete?.({ attemptId });
+      if (options.rankedGhost && attemptMode === 'ranked') {
+        ghostChoices.hidden = false;
+        ghostStatus.textContent = '';
+      }
       // Save only completed, uninterrupted laps, separately from ranked receipts.
       const finishFrame = sampleTrack(track, track.startS + state.distance);
       saveGhost(
         finishTicks,
-        Math.min(ghostLap?.ticks ?? Infinity, finishTicks),
+        options.rankedGhost
+          ? localBests.record(localBestKey, finishTicks).bestTicks
+          : Math.min(ghostLap?.ticks ?? Infinity, finishTicks),
         [
           finishTicks,
           finishFrame.x + finishFrame.nx * state.lateralOffset,
@@ -1098,6 +1157,7 @@ export function initializeGame(
     racingViewport = undefined;
     driver.start(timestamp);
     seenPracticeLaps = 0;
+    ghostChoices.hidden = true;
     ghostPoints = [];
     ghostOverflow = false;
     ghostVisual.object.visible = false;
@@ -1146,6 +1206,8 @@ export function initializeGame(
       return;
     closeSettings();
     attemptId++;
+    const requestedGhostChoice = ghostChoice;
+    if (options.rankedGhost) ghostChoices.hidden = true;
     audio.setForeground(!document.hidden);
     audio.resetAttempt(attemptId);
     // Keep activation in this native click stack, before any auth request.
@@ -1173,7 +1235,7 @@ export function initializeGame(
     canvas.focus({ preventScroll: true });
     void options
       .beforeStart({ attemptId: id, signal: controller.signal })
-      .then((decision) => {
+      .then(async (decision) => {
         if (
           id !== attemptId ||
           controller.signal.aborted ||
@@ -1186,6 +1248,27 @@ export function initializeGame(
           return;
         }
         attemptMode = decision.kind;
+        if (options.rankedGhost) {
+          attemptGhost = null;
+          if (decision.kind === 'ranked' && requestedGhostChoice === 'mine')
+            attemptGhost = ghostLap;
+          if (decision.kind === 'ranked' && requestedGhostChoice === 'leader') {
+            try {
+              attemptGhost = await options.rankedGhost.loadLeader();
+            } catch {
+              /* Optional ghost never blocks a race. */
+            }
+          }
+          if (
+            id !== attemptId ||
+            controller.signal.aborted ||
+            !preparing ||
+            document.hidden
+          )
+            return;
+          if (ghostChoice !== 'off' && !attemptGhost)
+            ghostStatus.textContent = 'Ghost unavailable for this attempt.';
+        }
         verificationStatus(decision.kind, decision.message);
         startCountdown();
       })

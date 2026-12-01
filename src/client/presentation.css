@@ -317,3 +317,49 @@
 #race .race-card[data-result='true'] .home-secondary #practice-button {
   margin-top: 0;
 }
+#ranked-ghost-choices {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+#ranked-ghost-choices[hidden] {
+  display: none;
+}
+#ranked-ghost-choices label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#ranked-ghost-choice {
+  min-height: 44px;
+  padding: 8px;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+#ranked-ghost-status {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+#ranked-ghost-status:empty {
+  display: none;
+}
+
+/* Keep Retry, ghost selection and Share visible together on compact results. */
+#race .race-card .start-actions:has(#ranked-ghost-choices:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+#race .race-card .start-actions #ranked-ghost-choices {
+  min-width: 0;
+  margin: 0;
+}
+#race .race-card .start-actions #ranked-ghost-choices label {
+  font-size: 12px;
+  line-height: 1.2;
+}

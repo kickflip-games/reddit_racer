@@ -109,6 +109,19 @@
           <button id="retry-button" type="button" hidden>
             <span id="retry-label">Try again</span>
           </button>
+          <fieldset
+            id="ranked-ghost-choices"
+            class="ranked-ghost-choices"
+            hidden
+          >
+            <label for="ranked-ghost-choice">Ghost on next attempt</label>
+            <select id="ranked-ghost-choice">
+              <option value="off" selected>Off</option>
+              <option value="leader">Leader</option>
+              <option value="mine">My best</option>
+            </select>
+            <p id="ranked-ghost-status" role="status"></p>
+          </fieldset>
         </div>
         <div class="home-secondary">
           <div id="track-share-controls" class="track-share-controls" hidden>
@@ -155,6 +168,7 @@
             </button>
           </section>
         </div>
+
         <p id="track-note" class="card-note"></p>
         <section id="today-race" class="today-race" data-state="idle" hidden>
           <p id="today-race-status" role="status"></p>

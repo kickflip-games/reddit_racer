@@ -1,3 +1,6 @@
+import { matchRankedGhost } from '../shared/ranked-ghost';
+import { api } from './api';
+import { withRequestDeadline } from './request-deadline';
 import { readIncomingShare } from './share-handoff';
 import { initializeTrackSharing } from './track-sharing';
 import { parseTrackShare, verifySharedTrack } from '../shared/track-share';
@@ -364,6 +367,23 @@ async function boot(
       generated: course.generated,
       shiftAccelerates: true,
       fullerScenery: true,
+      ...(course.daily
+        ? {
+            rankedGhost: {
+              course: course.daily.challenge,
+              loadLeader: async () => {
+                if (!course.daily || dailyArchived) return null;
+                const value = await withRequestDeadline(
+                  (signal) => api.leaderGhost.query(undefined, { signal }),
+                  { timeoutMs: 1500 }
+                );
+                return value === null
+                  ? null
+                  : matchRankedGhost(value, course.daily.challenge);
+              },
+            },
+          }
+        : {}),
       ...hooks,
       onAttemptStart: (attempt) => {
         leaderboard?.onAttemptStart(attempt);

@@ -1,3 +1,5 @@
+import { createDailyWinnerRouter } from './routes/daily-winner';
+import { announceDailyWinner } from './devvit-daily-winner';
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { createServer, getServerPort } from '@devvit/web/server';
@@ -11,6 +13,7 @@ import { createDevvitDailyPublicationService } from './devvit-daily-publication'
 const app = createApiApp(createDevvitRpcContext);
 const internal = new Hono();
 
+internal.route('/scheduler', createDailyWinnerRouter(announceDailyWinner));
 internal.route('/menu', menu);
 internal.route('/triggers', triggers);
 internal.route(

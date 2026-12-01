@@ -56,5 +56,14 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
+  },
+  "settings": {
+    "subreddit": {
+      "mixedDailyCourses": {
+        "type": "boolean",
+        "label": "Use the varied daily course calendar from the next UTC day",
+        "defaultValue": false
+      }
+    }
   }
 }

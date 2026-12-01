@@ -42,7 +42,15 @@ export function createRedisDailyPublicationStore(
   subredditId: string,
   client: DailyPublicationRedis = redis
 ): DailyPublicationStore {
-  const key = dailyPublicationKey(subredditId);
+  return createRedisJournalStore(dailyPublicationKey(subredditId), client);
+}
+
+/** Permanent watched string journal, shared with rollout activation. */
+export function createRedisJournalStore(
+  key: string,
+  client: DailyPublicationRedis = redis
+): DailyPublicationStore {
+  if (!key.length || key.length > 256 || /\s/.test(key)) throw invalid();
 
   async function read(): Promise<string | undefined> {
     try {

@@ -43,7 +43,8 @@ import {
   EXPERIMENTAL_QUALITY_VERSION,
   HYBRID_COURSE_VERSION,
   HYBRID_QUALITY_VERSION,
-  CURVED_HYBRID_COURSE_VERSION,
+  SCHEDULED_PLAYGROUND_VERSION,
+  isCurvedHybridVersion,
   CURVED_HYBRID_QUALITY_VERSION,
   CURVED_HYBRID_MAX_NEAR_STRAIGHT,
   CURVED_HYBRID_MAX_RUNWAY,
@@ -68,11 +69,14 @@ const linkedQualityVersionForTrack = (track: Track): string =>
           ? ELEVATED_QUALITY_VERSION
           : QUALITY_VERSION;
 export function qualityVersionForTrack(track: Track): string {
-  if (track.generatorVersion === CURVED_HYBRID_COURSE_VERSION)
+  if (isCurvedHybridVersion(track.generatorVersion))
     return CURVED_HYBRID_QUALITY_VERSION;
   if (track.generatorVersion === HYBRID_COURSE_VERSION)
     return HYBRID_QUALITY_VERSION;
-  if (track.generatorVersion === EXPERIMENTAL_COURSE_VERSION)
+  if (
+    track.generatorVersion === EXPERIMENTAL_COURSE_VERSION ||
+    track.generatorVersion === SCHEDULED_PLAYGROUND_VERSION
+  )
     return EXPERIMENTAL_QUALITY_VERSION;
   return linkedQualityVersionForTrack(track);
 }
@@ -358,7 +362,7 @@ export function assessTrackQuality(
   };
   if (!structure.valid) return result;
   if (hybridGapCount > 1) codes.push('too-many-gaps');
-  if (track.generatorVersion === CURVED_HYBRID_COURSE_VERSION) {
+  if (isCurvedHybridVersion(track.generatorVersion)) {
     const gap = track.jumps?.[0];
     const longest = findLongestStraight(
       track,

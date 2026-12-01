@@ -13,6 +13,7 @@ import { assessTrackStructure, MIN_START_STRAIGHT } from './circuit-validation';
 import { courseRandomFor } from './course-families';
 import {
   EXPERIMENTAL_COURSE_VERSION,
+  SCHEDULED_PLAYGROUND_VERSION,
   EXPERIMENTAL_CROSSING_HEADROOM,
   EXPERIMENTAL_CROSSING_ANGLE,
   EXPERIMENTAL_PRIMARY_CANDIDATES,
@@ -647,7 +648,8 @@ export function raiseRoad(
 /** Each attempt uses independent layout and elevation streams. Scenery uses neither. */
 export function generateExperimentalCourseCandidate(
   seed: string,
-  attempt: number
+  attempt: number,
+  scheduledFamily?: ExperimentalCourseFamily
 ): CircuitCandidate {
   if (
     !seed ||
@@ -657,7 +659,13 @@ export function generateExperimentalCourseCandidate(
     attempt > EXPERIMENTAL_COURSE_CONFIG.maxAttempts
   )
     throw new Error('Unsupported experimental course seed or attempt');
-  const family = experimentalCourseFamilyForSeed(seed, attempt);
+  const family =
+    scheduledFamily ?? experimentalCourseFamilyForSeed(seed, attempt);
+  if (!EXPERIMENTAL_COURSE_FAMILIES.includes(family))
+    throw Error('Unknown playground family');
+  const version = scheduledFamily
+    ? SCHEDULED_PLAYGROUND_VERSION
+    : EXPERIMENTAL_COURSE_VERSION;
   const candidateSeed = `${seed}:attempt:${attempt}`;
   const layout = courseRandomFor(
     `${EXPERIMENTAL_COURSE_VERSION}|layout|${candidateSeed}`
@@ -707,7 +715,7 @@ export function generateExperimentalCourseCandidate(
       ],
       {
         seed,
-        generatorVersion: EXPERIMENTAL_COURSE_VERSION,
+        generatorVersion: version,
         width: EXPERIMENTAL_COURSE_CONFIG.width,
         sampleSpacing: 1,
         checkpointCount: 8,

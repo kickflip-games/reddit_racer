@@ -23,7 +23,8 @@ import {
   EXPERIMENTAL_CROSSING_ANGLE,
   EXPERIMENTAL_CROSSING_HEADROOM,
   EXPERIMENTAL_PRIMARY_CANDIDATES,
-  CURVED_HYBRID_COURSE_VERSION,
+  isCurvedHybridVersion,
+  type HybridCourseVersion,
   HYBRID_COURSE_VERSION,
 } from './experimental-course-version';
 import { createTrackFromPoints } from './track-authoring';
@@ -421,9 +422,8 @@ function placeCrests(
 export function generateHybridCourseCandidate(
   seed: string,
   attempt: number,
-  version:
-    | typeof HYBRID_COURSE_VERSION
-    | typeof CURVED_HYBRID_COURSE_VERSION = HYBRID_COURSE_VERSION
+  version: HybridCourseVersion = HYBRID_COURSE_VERSION,
+  scheduledFamily?: HybridCourseFamily
 ): CircuitCandidate {
   if (
     !seed ||
@@ -434,9 +434,13 @@ export function generateHybridCourseCandidate(
   )
     throw new Error('Unsupported hybrid course seed or attempt');
   const requiresGap =
-    attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES && hybridCourseWantsGap(seed);
-  const family = hybridCourseFamilyForSeed(seed, attempt);
-  const curved = version === CURVED_HYBRID_COURSE_VERSION;
+    attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES &&
+    (!scheduledFamily || scheduledFamily === 'ridge-switchbacks') &&
+    hybridCourseWantsGap(seed);
+  const family = scheduledFamily ?? hybridCourseFamilyForSeed(seed, attempt);
+  if (!HYBRID_COURSE_FAMILIES.includes(family))
+    throw Error('Unknown hybrid family');
+  const curved = isCurvedHybridVersion(version);
   const candidateSeed = `${seed}:attempt:${attempt}`;
   const layout = courseRandomFor(`${version}|layout|${candidateSeed}`);
   const elevation = courseRandomFor(`${version}|elevation|${candidateSeed}`);

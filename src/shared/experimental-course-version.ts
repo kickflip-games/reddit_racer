@@ -12,19 +12,33 @@ export const HYBRID_NEAR_STRAIGHT_CURVATURE = 0.005;
 export const CURVED_HYBRID_MAX_NEAR_STRAIGHT = 60;
 export const CURVED_HYBRID_MAX_RUNWAY = 105;
 export type HybridCourseVersion =
-  typeof HYBRID_COURSE_VERSION | typeof CURVED_HYBRID_COURSE_VERSION;
+  | typeof HYBRID_COURSE_VERSION
+  | typeof CURVED_HYBRID_COURSE_VERSION
+  | typeof SCHEDULED_HYBRID_VERSION;
 
 export function isHybridCourseVersion(
   version: string
 ): version is HybridCourseVersion {
   return (
     version === HYBRID_COURSE_VERSION ||
-    version === CURVED_HYBRID_COURSE_VERSION
+    version === CURVED_HYBRID_COURSE_VERSION ||
+    version === SCHEDULED_HYBRID_VERSION
   );
 }
 
 export function isPlaygroundCourseVersion(version: string): boolean {
   return (
-    version === EXPERIMENTAL_COURSE_VERSION || isHybridCourseVersion(version)
+    version === EXPERIMENTAL_COURSE_VERSION ||
+    version === SCHEDULED_PLAYGROUND_VERSION ||
+    isHybridCourseVersion(version)
+  );
+}
+
+export const SCHEDULED_PLAYGROUND_VERSION = 'playground-circuits-v2';
+export const SCHEDULED_HYBRID_VERSION = 'playground-hybrid-v3';
+export function isCurvedHybridVersion(version: string): boolean {
+  return (
+    version === CURVED_HYBRID_COURSE_VERSION ||
+    version === SCHEDULED_HYBRID_VERSION
   );
 }

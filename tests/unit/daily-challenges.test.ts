@@ -630,13 +630,13 @@ void test('current daily creation rejects forged generator audit bounds', async 
 });
 
 void test('the playground recipe starts on its UTC race day and preserves already stored daily records', async () => {
+  const { generateDailyCourse, generateDailyCourseReserve } =
+    await import('../../src/server/core/daily-course-recipe.ts');
+  const DAILY_PLAYGROUND_START_DAY = '2026-12-08';
   const {
-    DAILY_PLAYGROUND_START_DAY,
-    generateDailyCourse,
-    generateDailyCourseReserve,
-  } = await import('../../src/server/core/daily-course-recipe.ts');
-  const { EXPERIMENTAL_COURSE_VERSION, EXPERIMENTAL_QUALITY_VERSION } =
-    await import('../../src/shared/experimental-course-version.ts');
+    SCHEDULED_PLAYGROUND_VERSION: EXPERIMENTAL_COURSE_VERSION,
+    EXPERIMENTAL_QUALITY_VERSION,
+  } = await import('../../src/shared/experimental-course-version.ts');
   const subredditId = 't5_kyc33w';
   const store = new AtomicHashStore();
   let generations = 0;
@@ -645,9 +645,10 @@ void test('the playground recipe starts on its UTC race day and preserves alread
       now: () => Date.parse('2026-12-05T06:00:00Z'),
       generate: (seed, day) => {
         generations++;
-        return generateDailyCourse(seed, day);
+        return generateDailyCourse(seed, day, DAILY_PLAYGROUND_START_DAY);
       },
-      reserve: generateDailyCourseReserve,
+      reserve: (day) =>
+        generateDailyCourseReserve(day, DAILY_PLAYGROUND_START_DAY),
     })
   );
   // A late access to an uncreated historical day still uses the earlier recipe.
@@ -691,11 +692,13 @@ void test('the playground recipe starts on its UTC race day and preserves alread
 });
 
 void test('the playground reserve is approved through the production gates and cannot substitute quality thresholds', async () => {
-  const { generateDailyCourseReserve, DAILY_PLAYGROUND_START_DAY } =
+  const DAILY_PLAYGROUND_START_DAY = '2026-12-08';
+  const { generateDailyCourseReserve } =
     await import('../../src/server/core/daily-course-recipe.ts');
-  const { EXPERIMENTAL_COURSE_RESERVE_SEED } =
-    await import('../../src/shared/experimental-daily-course.ts');
-  const generated = generateDailyCourseReserve(DAILY_PLAYGROUND_START_DAY);
+  const generated = generateDailyCourseReserve(
+    DAILY_PLAYGROUND_START_DAY,
+    DAILY_PLAYGROUND_START_DAY
+  );
   const service = createDailyChallengeService(
     dependencies(new AtomicHashStore(), {
       generate: () => {
@@ -710,8 +713,8 @@ void test('the playground reserve is approved through the production gates and c
   const input = { subredditId: home, day: DAILY_PLAYGROUND_START_DAY };
   const record = await service.getOrCreate(input);
   assert.equal(record.audit.generatorFallback, true);
-  assert.equal(record.track.seed, EXPERIMENTAL_COURSE_RESERVE_SEED);
-  assert.equal(record.generatorVersion, 'playground-circuits-v1');
+  assert.match(record.track.seed, /^mixed-daily-v1:safety:cloverleaf/);
+  assert.equal(record.generatorVersion, 'playground-circuits-v2');
   await assert.rejects(
     createDailyChallengeRecord({
       ...input,

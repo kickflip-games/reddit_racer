@@ -8,7 +8,7 @@ import {
   generateExperimentalCourseCandidate,
 } from './experimental-course-generator.ts';
 import {
-  CURVED_HYBRID_COURSE_VERSION,
+  isCurvedHybridVersion,
   EXPERIMENTAL_COURSE_VERSION,
   EXPERIMENTAL_PRIMARY_CANDIDATES,
 } from './experimental-course-version.ts';
@@ -61,7 +61,7 @@ export function validatePlaygroundCandidates(
   seed: string,
   { config, version, generateCandidate }: PlaygroundRecipe
 ): ValidatedCircuit {
-  const budgetDrivingOnly = version === CURVED_HYBRID_COURSE_VERSION;
+  const budgetDrivingOnly = isCurvedHybridVersion(version);
   let budgetedAssessments = 0;
   const rejections: ValidatedCircuit['diagnostics']['rejections'] = [];
   const qualityRejections: ValidatedCircuit['diagnostics']['qualityRejections'] =

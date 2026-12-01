@@ -63,6 +63,11 @@
         "type": "boolean",
         "label": "Announce daily winners on their race post",
         "defaultValue": false
+      },
+      "mixedDailyCourses": {
+        "type": "boolean",
+        "label": "Use the varied daily course calendar from the next UTC day",
+        "defaultValue": false
       }
     }
   }

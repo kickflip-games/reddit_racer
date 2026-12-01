@@ -2,10 +2,12 @@ import { jumpRoadHeight, type GapJump } from '../shared/stunt-course';
 import * as THREE from 'three';
 import { roadPointAt, sampleTrack, type Track } from '../shared/track';
 import {
+  crossingArcDistance,
   findTrackCrossings,
   CROSSING_CLEAR_RADIUS,
   BRIDGE_FASCIA_DEPTH,
 } from '../shared/track-crossings';
+import { isPlaygroundCourse } from './scenery-profile';
 
 export type StripEdge = { side: -1 | 1; offset: number };
 export type TrackBounds = {
@@ -486,6 +488,7 @@ function prepareBridgeCutaways(group: THREE.Group, track: Track) {
 }
 
 export function createBridgeVisibility(group: THREE.Group, track: Track) {
+  const playground = isPlaygroundCourse(track);
   const bridges = findTrackCrossings(track).map((crossing, index) => {
     const materials: THREE.Material[] = [];
     group.getObjectByName(`bridge-cutaway-${index}`)?.traverse((object) => {
@@ -499,14 +502,22 @@ export function createBridgeVisibility(group: THREE.Group, track: Track) {
       ((distance % track.totalLength) + track.totalLength) % track.totalLength;
     let deck = 'none',
       changed = false;
+    let closest = 48;
+    const distanceTo = (crossingS: number) =>
+      playground
+        ? crossingArcDistance(s, crossingS, track.totalLength)
+        : Math.abs(s - crossingS);
     for (const bridge of bridges) {
-      const lower = Math.abs(s - bridge.crossing.lowerS),
-        upper = Math.abs(s - bridge.crossing.upperS);
+      const lower = distanceTo(bridge.crossing.lowerS),
+        upper = distanceTo(bridge.crossing.upperS);
       // Full cutaway while the car and its forward view can be covered. Fade at
       // the ends; this is selected by route progress, not proximity in XZ.
       const opacity = 0.14 + 0.86 * THREE.MathUtils.smoothstep(lower, 28, 48);
-      if (lower < 48) deck = 'lower';
-      else if (upper < 48) deck = 'upper';
+      const nearer = Math.min(lower, upper);
+      if (nearer < closest) {
+        deck = lower <= upper ? 'lower' : 'upper';
+        closest = nearer;
+      }
       if (opacity !== bridge.opacity) {
         changed = true;
         bridge.opacity = opacity;

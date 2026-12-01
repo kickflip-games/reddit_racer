@@ -1,0 +1,106 @@
+{
+  "count": 400,
+  "accepted": 400,
+  "families": {
+    "cloverleaf": 90,
+    "accordion": 78,
+    "spiral-escape": 87,
+    "figure-eight": 97,
+    "trefoil": 48
+  },
+  "failures": [],
+  "primaryFailures": [
+    {
+      "seed": "word-v2:experimental-stress-248",
+      "error": "Error: Playground course failed bounded generation (crest-layout=1, bridge-approach=10, quality:braking-opportunities=9, quality:curvature-smoothness=1, quality:no-recovery-free-braking-gain=5, quality:unsafe-crest-flight=1, quality:unsafe-jump-landing=1, primary-family-quality-budget=4, crossing-headroom=1, quality:fast-off-road=1, quality:too-few-crest-flights=1)."
+    }
+  ],
+  "reserveHash": "ccd3b0db14bb81a0111ac1a487a0ce0fafe123c4e17a407d60173d3e3f3238f1",
+  "exactRepeatChecks": 20,
+  "distinctGeometry": 400,
+  "fallbacks": 1,
+  "generationMs": {
+    "n": 400,
+    "min": 123.06308300000092,
+    "median": 187.80720799999835,
+    "p90": 1127.7669997000003,
+    "max": 1980.7530829999996
+  },
+  "attempts": {
+    "n": 400,
+    "min": 1,
+    "median": 3.0,
+    "p90": 20.100000000000023,
+    "max": 31
+  },
+  "qualityAttempts": {
+    "n": 400,
+    "min": 1,
+    "median": 2.0,
+    "p90": 7.0,
+    "max": 12
+  },
+  "coursesWithCrossings": 232,
+  "headroom": {
+    "n": 232,
+    "min": 7.047523000000001,
+    "median": 8.347211999999999,
+    "p90": 8.6528891,
+    "max": 8.743701999999999
+  },
+  "coursesWithAir": 400,
+  "fastRecoveries": {
+    "n": 400,
+    "min": 0,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 0
+  },
+  "airtimeSeconds": {
+    "n": 400,
+    "min": 1.0083333333333333,
+    "median": 2.1291666666666664,
+    "p90": 3.0850000000000004,
+    "max": 4.25
+  },
+  "rejectionCodes": {
+    "corner-radius": 785,
+    "quality:too-few-crest-flights": 115,
+    "quality:braking-opportunities": 484,
+    "quality:fast-off-road": 70,
+    "quality:no-recovery-free-braking-gain": 198,
+    "quality:no-braking-benefit": 6,
+    "bridge-approach": 262,
+    "quality:unsafe-crest-flight": 56,
+    "quality:unsafe-jump-landing": 43,
+    "crest-layout": 84,
+    "quality:curvature-smoothness": 135,
+    "primary-family-quality-budget": 217,
+    "crossing-layout": 44,
+    "crossing-headroom": 52,
+    "quality:fast-recovery": 19,
+    "authoring-geometry": 16,
+    "start-straight": 35,
+    "quality:corner-diversity": 12,
+    "quality:unsafe-cautious-line": 2,
+    "quality:fast-duration": 3
+  },
+  "shards": [
+    {
+      "offset": 0,
+      "count": 100
+    },
+    {
+      "offset": 100,
+      "count": 100
+    },
+    {
+      "offset": 200,
+      "count": 100
+    },
+    {
+      "offset": 300,
+      "count": 100
+    }
+  ]
+}

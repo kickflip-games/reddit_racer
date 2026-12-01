@@ -1,4 +1,8 @@
-import { courseComposition, sceneryHash } from './scenery-profile';
+import {
+  courseComposition,
+  isPlaygroundCourse,
+  sceneryHash,
+} from './scenery-profile';
 import * as THREE from 'three';
 import type { Track } from '../shared/track';
 import { getTrackBounds } from './track-renderer';
@@ -27,15 +31,22 @@ export function circuitTerrainHeight(
         Math.max(a.width, b.width) / 2
     );
   }
-  if (clearance <= 21) return 0;
-  const envelope = Math.min(1, (clearance - 21) / 16);
-  const phase = (sceneryHash(track.seed) / 0xffffffff) * Math.PI * 2;
+  const playground = isPlaygroundCourse(track);
+  const runoff = playground ? 19 : 21;
+  if (clearance <= runoff) return 0;
+  const envelope = Math.min(1, (clearance - runoff) / 16);
+  const terrainSeed = playground ? `${track.seed}|meadow-terrain` : track.seed;
+  const phase = (sceneryHash(terrainSeed) / 0xffffffff) * Math.PI * 2;
   const waves =
     courseComposition(track.seed).hillScale *
-    (1.8 +
-      Math.sin(x * 0.043 + phase) * 1.1 +
-      Math.cos(z * 0.051 - phase) * 0.9);
-  const bounds = getTrackBounds(track, 30);
+    (playground
+      ? 1.25 +
+        Math.sin(x * 0.055 + z * 0.023 + phase) * 0.8 +
+        Math.cos(z * 0.077 - x * 0.017 - phase) * 0.7
+      : 1.8 +
+        Math.sin(x * 0.043 + phase) * 1.1 +
+        Math.cos(z * 0.051 - phase) * 0.9);
+  const bounds = getTrackBounds(track, playground ? 51 : 30);
   const edge = Math.max(
     0,
     Math.min(

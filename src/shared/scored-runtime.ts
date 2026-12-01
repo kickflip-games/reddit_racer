@@ -3,6 +3,10 @@ import {
   isVarietyCourseVersion,
 } from './course-rhythm';
 import type { Track } from './track.ts';
+import {
+  isPlaygroundCourseVersion,
+  isScheduledCourseVersion,
+} from './experimental-course-version.ts';
 
 export type Handling = Readonly<{
   acceleration: number;
@@ -165,14 +169,16 @@ export function scoredRuntime(
 export function runtimeForTrack(track: Track): ScoredRuntime {
   if (
     track.schemaVersion === 2 &&
-    track.generatorVersion === QUICK_RECOVERY_COURSE_VERSION
+    (track.generatorVersion === QUICK_RECOVERY_COURSE_VERSION ||
+      isScheduledCourseVersion(track.generatorVersion))
   )
     return quickRecoveryRuntime;
   if (
     track.schemaVersion === 2 &&
     (track.generatorVersion === 'linked-circuits-v4' ||
       track.generatorVersion === 'linked-circuits-v5' ||
-      isVarietyCourseVersion(track.generatorVersion))
+      isVarietyCourseVersion(track.generatorVersion) ||
+      isPlaygroundCourseVersion(track.generatorVersion))
   )
     return countdownLaunchRuntime;
   if (

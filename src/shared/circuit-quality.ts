@@ -13,15 +13,20 @@ import type {
 } from './circuit-generator.ts';
 import {
   assessTrackStructure,
+  findLongestStraight,
   MIN_START_STRAIGHT,
 } from './circuit-validation.ts';
 import type {
   StructuralAssessment,
   StructuralOptions,
 } from './circuit-validation.ts';
-import { MAX_CONTROLLER_RUNS, searchDrivingInputs } from './driving-bots.ts';
-import type { BotRunSummary, BrakingPeak } from './driving-bots.ts';
-import { runCourseQualityReplay } from './replay.ts';
+import {
+  MAX_CONTROLLER_RUNS,
+  searchDrivingInputs,
+  searchExperimentalDrivingInputs,
+} from './driving-bots.ts';
+import type { BotRun, BotRunSummary, BrakingPeak } from './driving-bots.ts';
+import { runCourseQualityReplay, runReplay } from './replay.ts';
 import type { Replay } from './replay.ts';
 import { MAX_SIMULATION_TICKS } from './simulation.ts';
 import type { Track } from './track.ts';
@@ -31,10 +36,26 @@ import {
   rhythmLimitsFor,
   longestThrottleTicks,
 } from './course-rhythm';
+import {
+  EXPERIMENTAL_CROSSING_ANGLE,
+  EXPERIMENTAL_CROSSING_HEADROOM,
+  EXPERIMENTAL_COURSE_VERSION,
+  EXPERIMENTAL_QUALITY_VERSION,
+  HYBRID_COURSE_VERSION,
+  HYBRID_QUALITY_VERSION,
+  SCHEDULED_PLAYGROUND_VERSION,
+  isCurvedHybridVersion,
+  CURVED_HYBRID_QUALITY_VERSION,
+  CURVED_HYBRID_MAX_NEAR_STRAIGHT,
+  CURVED_HYBRID_MAX_RUNWAY,
+  HYBRID_NEAR_STRAIGHT_CURVATURE,
+  isHybridCourseVersion,
+  isPlaygroundCourseVersion,
+} from './experimental-course-version.ts';
 
 export const QUALITY_VERSION = 'quality-v1';
 export const ELEVATED_QUALITY_VERSION = 'quality-v3';
-export const qualityVersionForTrack = (track: Track): string =>
+const linkedQualityVersionForTrack = (track: Track): string =>
   isVarietyCourseVersion(track.generatorVersion)
     ? LINKED_QUALITY_VERSION
     : track.generatorVersion === 'linked-circuits-v5' ||
@@ -47,6 +68,18 @@ export const qualityVersionForTrack = (track: Track): string =>
         : track.schemaVersion === 2
           ? ELEVATED_QUALITY_VERSION
           : QUALITY_VERSION;
+export function qualityVersionForTrack(track: Track): string {
+  if (isCurvedHybridVersion(track.generatorVersion))
+    return CURVED_HYBRID_QUALITY_VERSION;
+  if (track.generatorVersion === HYBRID_COURSE_VERSION)
+    return HYBRID_QUALITY_VERSION;
+  if (
+    track.generatorVersion === EXPERIMENTAL_COURSE_VERSION ||
+    track.generatorVersion === SCHEDULED_PLAYGROUND_VERSION
+  )
+    return EXPERIMENTAL_QUALITY_VERSION;
+  return linkedQualityVersionForTrack(track);
+}
 export const MAX_QUALITY_ASSESSMENTS = 4;
 export const MAX_REPLAY_CHECKS = 3;
 export const MAX_QUALITY_TICKS =
@@ -78,6 +111,24 @@ export const DEFAULT_QUALITY_THRESHOLDS: Readonly<QualityThresholds> =
     maxSeamTangentAngle: 0.02,
     maxSeamCurvatureSlope: 0.005,
   });
+export const EXPERIMENTAL_QUALITY_THRESHOLDS = Object.freeze({
+  ...DEFAULT_QUALITY_THRESHOLDS,
+  minFastSeconds: 19,
+  maxFastSeconds: 47,
+  minGainTicks: 180,
+  minMeaningfulLifts: 4,
+  maxMeaningfulLifts: 16,
+  maxFastOffRoadFraction: 0.08,
+});
+export const HYBRID_QUALITY_THRESHOLDS = Object.freeze({
+  ...EXPERIMENTAL_QUALITY_THRESHOLDS,
+  maxFastSeconds: 52,
+});
+const EXPERIMENTAL_RHYTHM_LIMITS = Object.freeze({
+  longestStraight: 150,
+  longestThrottleTicks: 8.5 * 120,
+  minElevation: 1,
+});
 export type QualityWork = {
   controllerRuns: number;
   simulatedTicks: number;
@@ -134,9 +185,15 @@ export type ValidatedCircuit = {
 };
 
 function thresholdsFor(
-  overrides: Partial<QualityThresholds> = {}
+  overrides: Partial<QualityThresholds> = {},
+  experimental = false
 ): QualityThresholds {
-  const thresholds = { ...DEFAULT_QUALITY_THRESHOLDS, ...overrides };
+  const thresholds = {
+    ...(experimental
+      ? EXPERIMENTAL_QUALITY_THRESHOLDS
+      : DEFAULT_QUALITY_THRESHOLDS),
+    ...overrides,
+  };
   if (
     Object.keys(overrides).some(
       (key) => !Object.hasOwn(DEFAULT_QUALITY_THRESHOLDS, key)
@@ -151,7 +208,7 @@ function thresholdsFor(
     !Number.isInteger(thresholds.minMeaningfulLifts) ||
     thresholds.minMeaningfulLifts < 1 ||
     !Number.isInteger(thresholds.maxMeaningfulLifts) ||
-    thresholds.maxMeaningfulLifts > 8 ||
+    thresholds.maxMeaningfulLifts > (experimental ? 16 : 8) ||
     thresholds.maxMeaningfulLifts < thresholds.minMeaningfulLifts ||
     !Number.isInteger(thresholds.minLiftTicks) ||
     thresholds.minLiftTicks < 12 ||
@@ -170,6 +227,64 @@ function thresholdsFor(
   )
     throw new Error('Quality thresholds exceed supported bounds');
   return thresholds;
+}
+function unsafeCrestRun(run: BotRunSummary): boolean {
+  return (
+    (run.airborneCornerTicks ?? 0) > 0 ||
+    run.airborneEvents?.some(
+      (flight) =>
+        !flight.onRoad ||
+        flight.ticks > (flight.crossesGap ? 180 : 156) ||
+        flight.peakHeight > (flight.crossesGap ? 3.5 : 2.5)
+    ) === true
+  );
+}
+
+function clearsHybridGaps(run: BotRunSummary, count: number): boolean {
+  return (
+    count === 0 ||
+    (run.jumpFlights?.length === count &&
+      run.jumpFlights.every(
+        (flight) =>
+          playableJumpFlight(flight) &&
+          (flight.landingEdgeClearance ?? 0) >= 0.15
+      ))
+  );
+}
+
+function experimentalFastCodes(
+  run: BotRun,
+  thresholds: QualityThresholds,
+  hold: BotRunSummary,
+  hybridGapCount: number
+): string[] {
+  const summary = run.summary;
+  const codes: string[] = [];
+  if (unsafeCrestRun(summary)) codes.push('unsafe-crest-flight');
+  if (
+    (summary.airborneEvents?.filter(
+      (flight) =>
+        !flight.crossesGap &&
+        flight.onRoad &&
+        flight.ticks >= 18 &&
+        flight.peakHeight >= 0.03
+    ).length ?? 0) < 2
+  )
+    codes.push('too-few-crest-flights');
+  if (!clearsHybridGaps(summary, hybridGapCount)) codes.push('uncleared-gap');
+  if (
+    longestThrottleTicks(run.replay, thresholds.minLiftTicks) >
+    EXPERIMENTAL_RHYTHM_LIMITS.longestThrottleTicks
+  )
+    codes.push('passive-driving');
+  let cleanGain = 0;
+  for (const [index, fastTicks] of (summary.cleanSectorTicks ?? []).entries()) {
+    const holdTicks = hold.cleanSectorTicks?.[index];
+    if (typeof holdTicks === 'number' && fastTicks !== null)
+      cleanGain += holdTicks - fastTicks;
+  }
+  if (cleanGain < 60) codes.push('no-recovery-free-braking-gain');
+  return codes;
 }
 function smoothness(track: Track): {
   maxCurvatureSlope: number;
@@ -214,11 +329,24 @@ export function assessTrackQuality(
     )
   )
     throw new Error('Unknown track quality option');
-  const limits = rhythmLimitsFor(track.generatorVersion);
-  const thresholds = thresholdsFor({
-    ...(track.schemaVersion === 2 ? { minMeaningfulLifts: 2 } : {}),
-    ...options.thresholds,
-  });
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
+  const experimental = isPlaygroundCourseVersion(track.generatorVersion);
+  const hybridGapCount = hybrid ? (track.jumps?.length ?? 0) : 0;
+  const limits = hybrid
+    ? { ...EXPERIMENTAL_RHYTHM_LIMITS, longestStraight: 170, minElevation: 6 }
+    : experimental
+      ? EXPERIMENTAL_RHYTHM_LIMITS
+      : rhythmLimitsFor(track.generatorVersion);
+  const thresholds = thresholdsFor(
+    {
+      ...(track.schemaVersion === 2 && !experimental
+        ? { minMeaningfulLifts: 2 }
+        : {}),
+      ...(hybrid ? HYBRID_QUALITY_THRESHOLDS : {}),
+      ...options.thresholds,
+    },
+    experimental
+  );
   const structure = assessTrackStructure(track, options.structure);
   const codes = [...structure.codes];
   const result: QualityAssessment = {
@@ -233,29 +361,68 @@ export function assessTrackQuality(
     search: { peaks: [], widths: [] },
   };
   if (!structure.valid) return result;
-  if (isVarietyCourseVersion(track.generatorVersion)) {
+  if (hybridGapCount > 1) codes.push('too-many-gaps');
+  if (isCurvedHybridVersion(track.generatorVersion)) {
+    const gap = track.jumps?.[0];
+    const longest = findLongestStraight(
+      track,
+      HYBRID_NEAR_STRAIGHT_CURVATURE
+    ).length;
+    const outsideRunway = gap
+      ? findLongestStraight(track, HYBRID_NEAR_STRAIGHT_CURVATURE, {
+          from: gap.rampStart - 14,
+          to: gap.rampEnd + 12,
+        }).length
+      : longest;
+    if (
+      outsideRunway > CURVED_HYBRID_MAX_NEAR_STRAIGHT ||
+      (gap && longest > CURVED_HYBRID_MAX_RUNWAY)
+    )
+      codes.push('long-near-straight');
+  }
+  if (experimental || isVarietyCourseVersion(track.generatorVersion)) {
     const crossings = findTrackCrossings(track);
+    const gapApproachBuffer = hybrid ? 45 : 60;
     if (
       crossings.length &&
-      (crossings.length !== 1 ||
-        crossingHeadroom(track) < 10 ||
+      (crossings.length > (experimental ? 3 : 1) ||
+        crossingHeadroom(track) <
+          (experimental ? EXPERIMENTAL_CROSSING_HEADROOM : 10) ||
         crossings.some(
           (c) =>
-            c.angle < Math.PI * 0.22 ||
+            c.angle <
+              (experimental ? EXPERIMENTAL_CROSSING_ANGLE : Math.PI * 0.22) ||
             [c.lowerS, c.upperS].some((s) =>
               track.jumps?.some(
-                (j) => j.rampStart < s + 60 && j.rampEnd > s - 60
+                (j) =>
+                  j.rampStart < s + gapApproachBuffer &&
+                  j.rampEnd > s - gapApproachBuffer
               )
             )
         ))
     )
       codes.push('unsafe-overpass');
   }
+  if (
+    hybrid &&
+    track.jumps?.some(
+      (gap) =>
+        gap.landing - gap.takeoff > 10.01 ||
+        track.samples.some(
+          (point) =>
+            point.s >= gap.rampStart &&
+            point.s <= gap.rampEnd + 12 &&
+            Math.abs(point.curvature) > 0.0015
+        )
+    )
+  )
+    codes.push('jump-runout');
   if (structure.metrics.startStraight < MIN_START_STRAIGHT)
     codes.push('start-straight');
   if (structure.metrics.directionChanges < thresholds.minDirectionChanges)
     codes.push('corner-diversity');
   if (
+    experimental ||
     isVarietyCourseVersion(track.generatorVersion) ||
     track.generatorVersion === 'linked-circuits-v5' ||
     track.generatorVersion === 'linked-circuits-v4' ||
@@ -276,7 +443,27 @@ export function assessTrackQuality(
   )
     codes.push('seam-smoothness');
   if (codes.length) return result;
-  const search = searchDrivingInputs(track, thresholds.minLiftTicks);
+  const search = experimental
+    ? searchExperimentalDrivingInputs(
+        track,
+        thresholds.minLiftTicks,
+        (run, hold) => {
+          const summary = run.summary;
+          return (
+            summary.seconds !== null &&
+            summary.seconds >= thresholds.minFastSeconds &&
+            summary.seconds <= thresholds.maxFastSeconds &&
+            summary.recoveryCount === 0 &&
+            summary.offRoadTicks <=
+              summary.elapsedTicks * thresholds.maxFastOffRoadFraction &&
+            summary.meaningfulLifts >= thresholds.minMeaningfulLifts &&
+            summary.meaningfulLifts <= thresholds.maxMeaningfulLifts &&
+            experimentalFastCodes(run, thresholds, hold, hybridGapCount)
+              .length === 0
+          );
+        }
+      )
+    : searchDrivingInputs(track, thresholds.minLiftTicks);
   result.search = { peaks: search.peaks, widths: search.widths };
   result.work.controllerRuns = search.work.controllerRuns;
   result.work.simulatedTicks = search.work.simulatedTicks;
@@ -295,6 +482,15 @@ export function assessTrackQuality(
     meaningfulLifts: fast.meaningfulLifts,
     ...smooth,
   };
+  if (experimental) {
+    codes.push(
+      ...experimentalFastCodes(search.fast, thresholds, hold, hybridGapCount)
+    );
+    if (cautious.recoveryCount || unsafeCrestRun(cautious))
+      codes.push('unsafe-cautious-line');
+    if (!clearsHybridGaps(cautious, hybridGapCount))
+      codes.push('unsafe-cautious-gap');
+  }
   if (isVarietyCourseVersion(track.generatorVersion) && track.jumps?.length) {
     if (
       [fast, cautious].some(
@@ -347,13 +543,14 @@ export function assessTrackQuality(
     fast.offRoadTicks / fast.finishTicks > thresholds.maxFastOffRoadFraction
   )
     codes.push('fast-off-road');
+  const verify = experimental ? runReplay : runCourseQualityReplay;
   for (const run of [search.hold, search.cautious, search.fast]) {
     if (!run.summary.finished) continue;
     result.work.replayChecks++;
     // Count the replay's bounded tick budget even if verification rejects it.
     result.work.simulatedTicks += run.replay.endTick;
     try {
-      const verified = runCourseQualityReplay(track, run.replay);
+      const verified = verify(track, run.replay);
       if (verified.finishTicks !== run.summary.finishTicks)
         codes.push('replay-mismatch');
     } catch {

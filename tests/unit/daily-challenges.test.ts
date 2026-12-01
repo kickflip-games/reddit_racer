@@ -628,3 +628,106 @@ void test('current daily creation rejects forged generator audit bounds', async 
     })
   );
 });
+
+void test('the playground recipe starts on its UTC race day and preserves already stored daily records', async () => {
+  const { generateDailyCourse, generateDailyCourseReserve } =
+    await import('../../src/server/core/daily-course-recipe.ts');
+  const DAILY_PLAYGROUND_START_DAY = '2026-12-08';
+  const {
+    SCHEDULED_PLAYGROUND_VERSION: EXPERIMENTAL_COURSE_VERSION,
+    EXPERIMENTAL_QUALITY_VERSION,
+  } = await import('../../src/shared/experimental-course-version.ts');
+  const subredditId = 't5_kyc33w';
+  const store = new AtomicHashStore();
+  let generations = 0;
+  const service = createDailyChallengeService(
+    dependencies(store, {
+      now: () => Date.parse('2026-12-05T06:00:00Z'),
+      generate: (seed, day) => {
+        generations++;
+        return generateDailyCourse(seed, day, DAILY_PLAYGROUND_START_DAY);
+      },
+      reserve: (day) =>
+        generateDailyCourseReserve(day, DAILY_PLAYGROUND_START_DAY),
+    })
+  );
+  // A late access to an uncreated historical day still uses the earlier recipe.
+  const previous = await service.getOrCreate({
+    subredditId,
+    day: '2026-12-01',
+  });
+  assert.equal(previous.generatorVersion, 'linked-circuits-v8');
+  const input = { subredditId, day: DAILY_PLAYGROUND_START_DAY };
+  const current = await service.getOrCreate(input);
+  assert.equal(current.generatorVersion, EXPERIMENTAL_COURSE_VERSION);
+  assert.equal(current.qualityVersion, EXPERIMENTAL_QUALITY_VERSION);
+  assert.equal(current.simulationVersion, previous.simulationVersion);
+  assert.equal(current.audit.generatorFallback, false);
+  assert.ok(current.audit.replayChecks >= 6);
+  assert.equal(generations, 2);
+  assert.equal(
+    serializeDailyChallengeRecord(await service.getOrCreate(input)),
+    serializeDailyChallengeRecord(current)
+  );
+  assert.equal(generations, 2);
+
+  // The atomic stored record wins even on the activation day.
+  const legacy = generateDailyCourse(
+    `daily:${subredditId}:2026-12-01`,
+    previous.day
+  );
+  const early = await createDailyChallengeRecord({
+    ...input,
+    createdAtMs: current.startsAtMs - 1,
+    requestedSeed: `daily:${subredditId}:${input.day}`,
+    generated: legacy,
+  });
+  const encoded = serializeDailyChallengeRecord(early);
+  store.inject(dailyChallengeKey(subredditId, input.day), 'record', encoded);
+  assert.equal(
+    serializeDailyChallengeRecord(await service.getOrCreate(input)),
+    encoded
+  );
+  assert.equal(generations, 2);
+});
+
+void test('the playground reserve is approved through the production gates and cannot substitute quality thresholds', async () => {
+  const DAILY_PLAYGROUND_START_DAY = '2026-12-08';
+  const { generateDailyCourseReserve } =
+    await import('../../src/server/core/daily-course-recipe.ts');
+  const generated = generateDailyCourseReserve(
+    DAILY_PLAYGROUND_START_DAY,
+    DAILY_PLAYGROUND_START_DAY
+  );
+  const service = createDailyChallengeService(
+    dependencies(new AtomicHashStore(), {
+      generate: () => {
+        throw new Error('Injected candidate exhaustion');
+      },
+      reserve: (day) => {
+        assert.equal(day, DAILY_PLAYGROUND_START_DAY);
+        return generated;
+      },
+    })
+  );
+  const input = { subredditId: home, day: DAILY_PLAYGROUND_START_DAY };
+  const record = await service.getOrCreate(input);
+  assert.equal(record.audit.generatorFallback, true);
+  assert.match(record.track.seed, /^mixed-daily-v1:safety:cloverleaf/);
+  assert.equal(record.generatorVersion, 'playground-circuits-v2');
+  await assert.rejects(
+    createDailyChallengeRecord({
+      ...input,
+      createdAtMs: record.startsAtMs,
+      requestedSeed: record.requestedSeed,
+      generated: {
+        ...generated,
+        quality: {
+          ...generated.quality,
+          thresholds: { ...generated.quality.thresholds, minGainTicks: 1 },
+        },
+      },
+    }),
+    /matching quality policy/
+  );
+});

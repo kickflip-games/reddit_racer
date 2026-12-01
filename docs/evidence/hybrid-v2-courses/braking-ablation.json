@@ -1,0 +1,2270 @@
+{
+  "requested": 30,
+  "accepted": 30,
+  "generationFailures": [],
+  "adaptiveFailures": [
+    {
+      "seed": "daily:t5_kyc33w:2026-12-23",
+      "finished": true,
+      "recoveries": 1,
+      "gapMisses": 0
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-25",
+      "finished": true,
+      "recoveries": 1,
+      "gapMisses": 0
+    }
+  ],
+  "thresholdSeconds": 0.25,
+  "testedOmissions": 836,
+  "totals": {
+    "searched": {
+      "lapSeconds": {
+        "minimum": 34.75,
+        "median": 38.71666666666667,
+        "p90": 41.05166666666667,
+        "maximum": 44.86666666666667
+      },
+      "observedZones": { "minimum": 9, "median": 14, "p90": 15, "maximum": 16 },
+      "consequential": {
+        "minimum": 2,
+        "median": 5,
+        "p90": 8.100000000000001,
+        "maximum": 13
+      },
+      "safetyEvents": {
+        "minimum": 0,
+        "median": 2,
+        "p90": 3.4000000000000057,
+        "maximum": 12
+      },
+      "extraRunoffEvents": {
+        "minimum": 1,
+        "median": 3,
+        "p90": 4.100000000000001,
+        "maximum": 6
+      },
+      "paceOnlyEvents": { "minimum": 0, "median": 0, "p90": 0, "maximum": 1 },
+      "unfinished": {
+        "minimum": 2,
+        "median": 6,
+        "p90": 8.100000000000001,
+        "maximum": 12
+      },
+      "fasterWithout": {
+        "minimum": 0,
+        "median": 3,
+        "p90": 6.100000000000001,
+        "maximum": 8
+      },
+      "secondsPerConsequentialZone": {
+        "minimum": 2.956410256410256,
+        "median": 7.940000000000001,
+        "p90": 14.216666666666674,
+        "maximum": 22.433333333333334
+      },
+      "longestBetweenConsequentialSeconds": {
+        "minimum": 6.675,
+        "median": 13.7,
+        "p90": 18.640000000000004,
+        "maximum": 27.066666666666666
+      },
+      "longestHeldSeconds": {
+        "minimum": 3.841666666666667,
+        "median": 6.725,
+        "p90": 8.204166666666666,
+        "maximum": 8.491666666666667
+      }
+    },
+    "adaptive": {
+      "lapSeconds": {
+        "minimum": 36.458333333333336,
+        "median": 40.08333333333333,
+        "p90": 41.475833333333334,
+        "maximum": 42.25833333333333
+      },
+      "observedZones": {
+        "minimum": 10,
+        "median": 15.5,
+        "p90": 18,
+        "maximum": 21
+      },
+      "consequential": { "minimum": 5, "median": 7, "p90": 10, "maximum": 11 },
+      "safetyEvents": {
+        "minimum": 0,
+        "median": 1,
+        "p90": 2.3000000000000007,
+        "maximum": 3
+      },
+      "extraRunoffEvents": {
+        "minimum": 4,
+        "median": 6,
+        "p90": 8.600000000000001,
+        "maximum": 10
+      },
+      "paceOnlyEvents": { "minimum": 0, "median": 0, "p90": 0, "maximum": 0 },
+      "unfinished": { "minimum": 0, "median": 0, "p90": 0, "maximum": 0 },
+      "fasterWithout": { "minimum": 0, "median": 3, "p90": 5, "maximum": 7 },
+      "secondsPerConsequentialZone": {
+        "minimum": 3.606060606060606,
+        "median": 5.3220238095238095,
+        "p90": 7.3181666666666665,
+        "maximum": 8.251666666666667
+      },
+      "longestBetweenConsequentialSeconds": {
+        "minimum": 5.816666666666666,
+        "median": 10.020833333333332,
+        "p90": 15.456666666666667,
+        "maximum": 18.058333333333334
+      },
+      "longestHeldSeconds": {
+        "minimum": 2.175,
+        "median": 3.4333333333333336,
+        "p90": 5.465000000000001,
+        "maximum": 7.233333333333333
+      }
+    }
+  },
+  "courses": [
+    {
+      "day": "2026-12-02",
+      "seed": "daily:t5_kyc33w:2026-12-02",
+      "trackHash": "e092da5f3078ded145c21b116fc71a28f7372f283a26a63d239682c84a6e4490",
+      "searched": {
+        "lapSeconds": 37.916666666666664,
+        "observedZones": 13,
+        "consequential": 5,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 3,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 7.583333333333333,
+        "longestBetweenConsequentialSeconds": 14.258333333333333,
+        "longestHeldSeconds": 7.833333333333333
+      },
+      "adaptive": {
+        "lapSeconds": 37.575,
+        "observedZones": 15,
+        "consequential": 7,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 5.367857142857143,
+        "longestBetweenConsequentialSeconds": 9.316666666666666,
+        "longestHeldSeconds": 2.175
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 201.513088,
+        "fullThrottleTicks": 985,
+        "deltaTicks": -133,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "seed": "daily:t5_kyc33w:2026-12-03",
+      "trackHash": "82dc7eb2de5ad70591a7eb5ac54a989fb966c22dc08312e0873e60975e5a50a1",
+      "searched": {
+        "lapSeconds": 40.083333333333336,
+        "observedZones": 14,
+        "consequential": 5,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 8,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 8.016666666666667,
+        "longestBetweenConsequentialSeconds": 8.341666666666667,
+        "longestHeldSeconds": 4.391666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 40.891666666666666,
+        "observedZones": 17,
+        "consequential": 10,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 7,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 4.089166666666666,
+        "longestBetweenConsequentialSeconds": 11.491666666666667,
+        "longestHeldSeconds": 3.683333333333333
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 264.338438,
+        "fullThrottleTicks": 1360,
+        "deltaTicks": 15,
+        "extraOffRoadTicks": 154,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "seed": "daily:t5_kyc33w:2026-12-04",
+      "trackHash": "087dd604a6b32f965c1950a380c1778dec573ca3aaf7c4f23505fc01c684ea10",
+      "searched": {
+        "lapSeconds": 44.86666666666667,
+        "observedZones": 15,
+        "consequential": 2,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 7,
+        "fasterWithout": 6,
+        "secondsPerConsequentialZone": 22.433333333333334,
+        "longestBetweenConsequentialSeconds": 16.758333333333333,
+        "longestHeldSeconds": 7.591666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 41.916666666666664,
+        "observedZones": 17,
+        "consequential": 8,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 8,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 5.239583333333333,
+        "longestBetweenConsequentialSeconds": 16.133333333333333,
+        "longestHeldSeconds": 3.55
+      },
+      "longestWindowProbe": {
+        "startS": 525.482032,
+        "endS": 952.9234,
+        "fullThrottleTicks": 1761,
+        "deltaTicks": -175,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-05",
+      "seed": "daily:t5_kyc33w:2026-12-05",
+      "trackHash": "fd70db78253d750534b6875cc3f0c53a61fdfcecdf2bb63814cd66f2fe215d88",
+      "searched": {
+        "lapSeconds": 39.15833333333333,
+        "observedZones": 9,
+        "consequential": 3,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 4,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 13.052777777777777,
+        "longestBetweenConsequentialSeconds": 16.75,
+        "longestHeldSeconds": 6.775
+      },
+      "adaptive": {
+        "lapSeconds": 41.2,
+        "observedZones": 17,
+        "consequential": 8,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 5.15,
+        "longestBetweenConsequentialSeconds": 10.65,
+        "longestHeldSeconds": 4.4
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 229.051216,
+        "fullThrottleTicks": 1105,
+        "deltaTicks": -179,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-06",
+      "seed": "daily:t5_kyc33w:2026-12-06",
+      "trackHash": "280f07a940728c927037781fe35827e0c636bde9051fac5d311402ce88c6bb3b",
+      "searched": {
+        "lapSeconds": 36.483333333333334,
+        "observedZones": 14,
+        "consequential": 6,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 7,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 6.080555555555556,
+        "longestBetweenConsequentialSeconds": 14.891666666666667,
+        "longestHeldSeconds": 7.541666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 36.78333333333333,
+        "observedZones": 14,
+        "consequential": 7,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 5.254761904761905,
+        "longestBetweenConsequentialSeconds": 11.7,
+        "longestHeldSeconds": 7.233333333333333
+      },
+      "longestWindowProbe": {
+        "startS": 200.308476,
+        "endS": 516.840097,
+        "fullThrottleTicks": 1312,
+        "deltaTicks": -82,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "seed": "daily:t5_kyc33w:2026-12-07",
+      "trackHash": "c67113374318dffb206e08e8595a96e9b82128763ee5e19a269eb1bc3d7aa44f",
+      "searched": {
+        "lapSeconds": 40.225,
+        "observedZones": 13,
+        "consequential": 4,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 5,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 10.05625,
+        "longestBetweenConsequentialSeconds": 18.25,
+        "longestHeldSeconds": 4.991666666666666
+      },
+      "adaptive": {
+        "lapSeconds": 41.30833333333333,
+        "observedZones": 19,
+        "consequential": 6,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 6.884722222222222,
+        "longestBetweenConsequentialSeconds": 15.05,
+        "longestHeldSeconds": 2.341666666666667
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 326.632575,
+        "fullThrottleTicks": 1839,
+        "deltaTicks": 42,
+        "extraOffRoadTicks": 216,
+        "outcome": "recovery-or-missed-gap"
+      }
+    },
+    {
+      "day": "2026-12-08",
+      "seed": "daily:t5_kyc33w:2026-12-08",
+      "trackHash": "6c598a897ecb8f065235cb48b67cff24179995c66ed40cd5a9dd2ebd0624c9f9",
+      "searched": {
+        "lapSeconds": 38.1,
+        "observedZones": 15,
+        "consequential": 9,
+        "safetyEvents": 7,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 6,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 4.233333333333333,
+        "longestBetweenConsequentialSeconds": 8.366666666666667,
+        "longestHeldSeconds": 3.9166666666666665
+      },
+      "adaptive": {
+        "lapSeconds": 38,
+        "observedZones": 15,
+        "consequential": 10,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 8,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 3.8,
+        "longestBetweenConsequentialSeconds": 5.816666666666666,
+        "longestHeldSeconds": 4.008333333333334
+      },
+      "longestWindowProbe": {
+        "startS": 455.826041,
+        "endS": 612.667489,
+        "fullThrottleTicks": 661,
+        "deltaTicks": -37,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-09",
+      "seed": "daily:t5_kyc33w:2026-12-09",
+      "trackHash": "16e2eb0ad4b7517d7e10d013959872af36a384e2541f95cb72d309fa0015498f",
+      "searched": {
+        "lapSeconds": 39.44166666666667,
+        "observedZones": 13,
+        "consequential": 6,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 2,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 6.573611111111112,
+        "longestBetweenConsequentialSeconds": 18.116666666666667,
+        "longestHeldSeconds": 8.316666666666666
+      },
+      "adaptive": {
+        "lapSeconds": 36.458333333333336,
+        "observedZones": 14,
+        "consequential": 5,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 7.291666666666667,
+        "longestBetweenConsequentialSeconds": 17.058333333333334,
+        "longestHeldSeconds": 5.125
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 421.337787,
+        "fullThrottleTicks": 1868,
+        "deltaTicks": -169,
+        "extraOffRoadTicks": 31,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-10",
+      "seed": "daily:t5_kyc33w:2026-12-10",
+      "trackHash": "8816dffeef334ba3168193f62289ad2d9f63b68a80d459ef72dc766732b4e8c7",
+      "searched": {
+        "lapSeconds": 37.84166666666667,
+        "observedZones": 16,
+        "consequential": 5,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 6,
+        "fasterWithout": 6,
+        "secondsPerConsequentialZone": 7.568333333333333,
+        "longestBetweenConsequentialSeconds": 13.841666666666667,
+        "longestHeldSeconds": 5.9
+      },
+      "adaptive": {
+        "lapSeconds": 36.93333333333333,
+        "observedZones": 13,
+        "consequential": 7,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 5.276190476190476,
+        "longestBetweenConsequentialSeconds": 8.541666666666666,
+        "longestHeldSeconds": 2.35
+      },
+      "longestWindowProbe": {
+        "startS": 54.210807,
+        "endS": 267.403936,
+        "fullThrottleTicks": 892,
+        "deltaTicks": -124,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-11",
+      "seed": "daily:t5_kyc33w:2026-12-11",
+      "trackHash": "a7508a0a0f2cf0c713fe4d5fb92b0f008a2804b5a7016f8d047e78ce5374b28e",
+      "searched": {
+        "lapSeconds": 40.975,
+        "observedZones": 16,
+        "consequential": 3,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 1,
+        "paceOnlyEvents": 0,
+        "unfinished": 8,
+        "fasterWithout": 7,
+        "secondsPerConsequentialZone": 13.658333333333333,
+        "longestBetweenConsequentialSeconds": 17.45,
+        "longestHeldSeconds": 3.875
+      },
+      "adaptive": {
+        "lapSeconds": 41.208333333333336,
+        "observedZones": 18,
+        "consequential": 7,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 5.886904761904762,
+        "longestBetweenConsequentialSeconds": 14.991666666666667,
+        "longestHeldSeconds": 3.575
+      },
+      "longestWindowProbe": {
+        "startS": 272.157208,
+        "endS": 615.985141,
+        "fullThrottleTicks": 1606,
+        "deltaTicks": -196,
+        "extraOffRoadTicks": 151,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-12",
+      "seed": "daily:t5_kyc33w:2026-12-12",
+      "trackHash": "91a6df39f00b2453189713337d65de2278a7798bdf273d5cd49a56d142d183a2",
+      "searched": {
+        "lapSeconds": 40.78333333333333,
+        "observedZones": 14,
+        "consequential": 4,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 8,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 10.195833333333333,
+        "longestBetweenConsequentialSeconds": 9.858333333333333,
+        "longestHeldSeconds": 5.025
+      },
+      "adaptive": {
+        "lapSeconds": 41.266666666666666,
+        "observedZones": 17,
+        "consequential": 11,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 10,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 3.7515151515151515,
+        "longestBetweenConsequentialSeconds": 8.725,
+        "longestHeldSeconds": 3.9166666666666665
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 180.713966,
+        "fullThrottleTicks": 916,
+        "deltaTicks": -145,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-13",
+      "seed": "daily:t5_kyc33w:2026-12-13",
+      "trackHash": "7d332bb720b94c706ad7150d407d9c0e81dcec448bfb5fe170e9147b3765ff12",
+      "searched": {
+        "lapSeconds": 41.74166666666667,
+        "observedZones": 15,
+        "consequential": 13,
+        "safetyEvents": 12,
+        "extraRunoffEvents": 1,
+        "paceOnlyEvents": 0,
+        "unfinished": 12,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 3.210897435897436,
+        "longestBetweenConsequentialSeconds": 7.666666666666667,
+        "longestHeldSeconds": 5.383333333333334
+      },
+      "adaptive": {
+        "lapSeconds": 41.86666666666667,
+        "observedZones": 15,
+        "consequential": 9,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 8,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 4.651851851851852,
+        "longestBetweenConsequentialSeconds": 7.45,
+        "longestHeldSeconds": 3.283333333333333
+      },
+      "longestWindowProbe": {
+        "startS": 546.271374,
+        "endS": 717.212381,
+        "fullThrottleTicks": 1114,
+        "deltaTicks": 225,
+        "extraOffRoadTicks": 290,
+        "outcome": "recovery-or-missed-gap"
+      }
+    },
+    {
+      "day": "2026-12-14",
+      "seed": "daily:t5_kyc33w:2026-12-14",
+      "trackHash": "47fd4382d9e5a19065e2153754007f0c43dd591b38fd3aab6bae981c45316255",
+      "searched": {
+        "lapSeconds": 39.275,
+        "observedZones": 13,
+        "consequential": 8,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 3,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 4.909375,
+        "longestBetweenConsequentialSeconds": 11.85,
+        "longestHeldSeconds": 8.491666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 39.55833333333333,
+        "observedZones": 13,
+        "consequential": 8,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 4.944791666666666,
+        "longestBetweenConsequentialSeconds": 9.258333333333333,
+        "longestHeldSeconds": 2.2666666666666666
+      },
+      "longestWindowProbe": {
+        "startS": 595.337372,
+        "endS": 822.318144,
+        "fullThrottleTicks": 950,
+        "deltaTicks": -72,
+        "extraOffRoadTicks": 153,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-15",
+      "seed": "daily:t5_kyc33w:2026-12-15",
+      "trackHash": "8d707d27d7627e584f8387be620f750767b4b532831d49457f77ad9c614abf8d",
+      "searched": {
+        "lapSeconds": 40.15833333333333,
+        "observedZones": 14,
+        "consequential": 3,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 7,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 13.386111111111111,
+        "longestBetweenConsequentialSeconds": 18.408333333333335,
+        "longestHeldSeconds": 7.65
+      },
+      "adaptive": {
+        "lapSeconds": 42.25833333333333,
+        "observedZones": 18,
+        "consequential": 6,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 7.043055555555555,
+        "longestBetweenConsequentialSeconds": 9.808333333333334,
+        "longestHeldSeconds": 3.466666666666667
+      },
+      "longestWindowProbe": {
+        "startS": 346.508879,
+        "endS": 593.939292,
+        "fullThrottleTicks": 1035,
+        "deltaTicks": -148,
+        "extraOffRoadTicks": 78,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-16",
+      "seed": "daily:t5_kyc33w:2026-12-16",
+      "trackHash": "73dbb3837364b701657f825604171861d0c0cbee930fe1d6c9da5f8fda2c7dfa",
+      "searched": {
+        "lapSeconds": 36.46666666666667,
+        "observedZones": 9,
+        "consequential": 3,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 5,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 12.155555555555557,
+        "longestBetweenConsequentialSeconds": 17.35,
+        "longestHeldSeconds": 8.2
+      },
+      "adaptive": {
+        "lapSeconds": 38.275,
+        "observedZones": 16,
+        "consequential": 7,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 5.4678571428571425,
+        "longestBetweenConsequentialSeconds": 8.875,
+        "longestHeldSeconds": 2.9916666666666667
+      },
+      "longestWindowProbe": {
+        "startS": 628.869769,
+        "endS": 856.9437,
+        "fullThrottleTicks": 943,
+        "deltaTicks": -122,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-17",
+      "seed": "daily:t5_kyc33w:2026-12-17",
+      "trackHash": "d997b401dc2196ea4554b44e04d29e949b14ba804cb7dbfec711bec9b893872b",
+      "searched": {
+        "lapSeconds": 39.31666666666667,
+        "observedZones": 10,
+        "consequential": 5,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 1,
+        "unfinished": 4,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 7.863333333333334,
+        "longestBetweenConsequentialSeconds": 17.225,
+        "longestHeldSeconds": 7.15
+      },
+      "adaptive": {
+        "lapSeconds": 40.708333333333336,
+        "observedZones": 15,
+        "consequential": 6,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 6.784722222222222,
+        "longestBetweenConsequentialSeconds": 10.008333333333333,
+        "longestHeldSeconds": 2.8333333333333335
+      },
+      "longestWindowProbe": {
+        "startS": 268.763751,
+        "endS": 510.592604,
+        "fullThrottleTicks": 1036,
+        "deltaTicks": -160,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-18",
+      "seed": "daily:t5_kyc33w:2026-12-18",
+      "trackHash": "a2322059972ba80cc2682bae0498c31823cb839534145d39e2bdc67d175607a9",
+      "searched": {
+        "lapSeconds": 38.125,
+        "observedZones": 14,
+        "consequential": 6,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 7,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 6.354166666666667,
+        "longestBetweenConsequentialSeconds": 9.216666666666667,
+        "longestHeldSeconds": 4.966666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 38.725,
+        "observedZones": 17,
+        "consequential": 9,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 8,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 4.302777777777778,
+        "longestBetweenConsequentialSeconds": 7.041666666666667,
+        "longestHeldSeconds": 3.1083333333333334
+      },
+      "longestWindowProbe": {
+        "startS": 685.98185,
+        "endS": 863.0914,
+        "fullThrottleTicks": 754,
+        "deltaTicks": -91,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-19",
+      "seed": "daily:t5_kyc33w:2026-12-19",
+      "trackHash": "33859d7e5a06b431b2bbb9199b2866d0a0096e421b7b8c3b7db70894714ee4ee",
+      "searched": {
+        "lapSeconds": 38.708333333333336,
+        "observedZones": 14,
+        "consequential": 2,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 1,
+        "paceOnlyEvents": 0,
+        "unfinished": 3,
+        "fasterWithout": 8,
+        "secondsPerConsequentialZone": 19.354166666666668,
+        "longestBetweenConsequentialSeconds": 24.275,
+        "longestHeldSeconds": 6.175
+      },
+      "adaptive": {
+        "lapSeconds": 37.55833333333333,
+        "observedZones": 14,
+        "consequential": 5,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 7.511666666666666,
+        "longestBetweenConsequentialSeconds": 14.45,
+        "longestHeldSeconds": 6.258333333333334
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 351.739292,
+        "fullThrottleTicks": 1647,
+        "deltaTicks": -91,
+        "extraOffRoadTicks": 139,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-20",
+      "seed": "daily:t5_kyc33w:2026-12-20",
+      "trackHash": "2f990e06f103906d7e9f931a1b8f27892f60827e486a5d49bd3e1f3f333cffa4",
+      "searched": {
+        "lapSeconds": 38.43333333333333,
+        "observedZones": 14,
+        "consequential": 13,
+        "safetyEvents": 9,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 8,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 2.956410256410256,
+        "longestBetweenConsequentialSeconds": 6.675,
+        "longestHeldSeconds": 6.675
+      },
+      "adaptive": {
+        "lapSeconds": 39.55,
+        "observedZones": 16,
+        "consequential": 8,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 7,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 4.94375,
+        "longestBetweenConsequentialSeconds": 6.866666666666666,
+        "longestHeldSeconds": 4.075
+      },
+      "longestWindowProbe": {
+        "startS": 534.417141,
+        "endS": 694.888461,
+        "fullThrottleTicks": 736,
+        "deltaTicks": -98,
+        "extraOffRoadTicks": 158,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-21",
+      "seed": "daily:t5_kyc33w:2026-12-21",
+      "trackHash": "7b8fa6a493b732d94ee96fb5afbb1f13dee2b3bd8986875ac7f9ae905d04b105",
+      "searched": {
+        "lapSeconds": 38.483333333333334,
+        "observedZones": 14,
+        "consequential": 2,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 10,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 19.241666666666667,
+        "longestBetweenConsequentialSeconds": 27.066666666666666,
+        "longestHeldSeconds": 5.508333333333334
+      },
+      "adaptive": {
+        "lapSeconds": 40.15,
+        "observedZones": 16,
+        "consequential": 10,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 10,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 4.015,
+        "longestBetweenConsequentialSeconds": 8.066666666666666,
+        "longestHeldSeconds": 3.35
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 169.743489,
+        "fullThrottleTicks": 861,
+        "deltaTicks": -120,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-22",
+      "seed": "daily:t5_kyc33w:2026-12-22",
+      "trackHash": "45d087d7acda9fa9245ee681718bb97233488bb780d306e4353850167ac1dfa0",
+      "searched": {
+        "lapSeconds": 38.25,
+        "observedZones": 14,
+        "consequential": 4,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 4,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 9.5625,
+        "longestBetweenConsequentialSeconds": 11.166666666666666,
+        "longestHeldSeconds": 7.066666666666666
+      },
+      "adaptive": {
+        "lapSeconds": 41.25833333333333,
+        "observedZones": 18,
+        "consequential": 5,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 6,
+        "secondsPerConsequentialZone": 8.251666666666667,
+        "longestBetweenConsequentialSeconds": 10.125,
+        "longestHeldSeconds": 3.5833333333333335
+      },
+      "longestWindowProbe": {
+        "startS": 329.299113,
+        "endS": 560.136649,
+        "fullThrottleTicks": 975,
+        "deltaTicks": -249,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-23",
+      "seed": "daily:t5_kyc33w:2026-12-23",
+      "trackHash": "f5ca1f0fd7e34658d77709762aeb657626302da5c30e7d7771dfaa40f0872c51",
+      "searched": {
+        "lapSeconds": 38.05833333333333,
+        "observedZones": 15,
+        "consequential": 7,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 4,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 5.436904761904762,
+        "longestBetweenConsequentialSeconds": 11.658333333333333,
+        "longestHeldSeconds": 4.416666666666667
+      },
+      "adaptive": null,
+      "longestWindowProbe": null
+    },
+    {
+      "day": "2026-12-24",
+      "seed": "daily:t5_kyc33w:2026-12-24",
+      "trackHash": "21b6c51c87a537150c2d9610ee9cf9e2a704af2f1f86633d0e882f9b3aa29d56",
+      "searched": {
+        "lapSeconds": 34.75,
+        "observedZones": 14,
+        "consequential": 4,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 6,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 8.6875,
+        "longestBetweenConsequentialSeconds": 20.725,
+        "longestHeldSeconds": 7.625
+      },
+      "adaptive": {
+        "lapSeconds": 36.9,
+        "observedZones": 17,
+        "consequential": 5,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 7.38,
+        "longestBetweenConsequentialSeconds": 15.166666666666666,
+        "longestHeldSeconds": 3.05
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 342.301659,
+        "fullThrottleTicks": 1608,
+        "deltaTicks": -174,
+        "extraOffRoadTicks": 247,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-25",
+      "seed": "daily:t5_kyc33w:2026-12-25",
+      "trackHash": "efdb1aef75da5db8a29b581d997fc61a78d5008e1cb9c836409349f79eda93c5",
+      "searched": {
+        "lapSeconds": 37.21666666666667,
+        "observedZones": 13,
+        "consequential": 4,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 2,
+        "paceOnlyEvents": 0,
+        "unfinished": 6,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 9.304166666666667,
+        "longestBetweenConsequentialSeconds": 9.208333333333334,
+        "longestHeldSeconds": 5.85
+      },
+      "adaptive": null,
+      "longestWindowProbe": null
+    },
+    {
+      "day": "2026-12-26",
+      "seed": "daily:t5_kyc33w:2026-12-26",
+      "trackHash": "7b0632a92da7be948932faed05c6562cf9f511f5aff6e1d9f69c1f956424810c",
+      "searched": {
+        "lapSeconds": 38.725,
+        "observedZones": 10,
+        "consequential": 6,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 5,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 6.454166666666667,
+        "longestBetweenConsequentialSeconds": 10.283333333333333,
+        "longestHeldSeconds": 7.7
+      },
+      "adaptive": {
+        "lapSeconds": 40.21666666666667,
+        "observedZones": 13,
+        "consequential": 6,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 5,
+        "secondsPerConsequentialZone": 6.702777777777778,
+        "longestBetweenConsequentialSeconds": 10.033333333333333,
+        "longestHeldSeconds": 2.3583333333333334
+      },
+      "longestWindowProbe": {
+        "startS": 656.728666,
+        "endS": 901.5697,
+        "fullThrottleTicks": 1042,
+        "deltaTicks": -162,
+        "extraOffRoadTicks": 108,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-27",
+      "seed": "daily:t5_kyc33w:2026-12-27",
+      "trackHash": "33ddf536329ed6aa6106259e51cc9e7bd838139aaad7939f2c7b02d3a099fc53",
+      "searched": {
+        "lapSeconds": 40.34166666666667,
+        "observedZones": 13,
+        "consequential": 7,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 5,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 5.7630952380952385,
+        "longestBetweenConsequentialSeconds": 7.533333333333333,
+        "longestHeldSeconds": 3.841666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 40.016666666666666,
+        "observedZones": 14,
+        "consequential": 7,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 4,
+        "secondsPerConsequentialZone": 5.716666666666667,
+        "longestBetweenConsequentialSeconds": 7.425,
+        "longestHeldSeconds": 3.283333333333333
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 159.497736,
+        "fullThrottleTicks": 821,
+        "deltaTicks": -64,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-28",
+      "seed": "daily:t5_kyc33w:2026-12-28",
+      "trackHash": "ec6508ee3f21584fd8c6e80a3a418acac6f9265ba7a08fb87b4b249b9fc170b5",
+      "searched": {
+        "lapSeconds": 43.8,
+        "observedZones": 14,
+        "consequential": 4,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 2,
+        "fasterWithout": 8,
+        "secondsPerConsequentialZone": 10.95,
+        "longestBetweenConsequentialSeconds": 13.558333333333334,
+        "longestHeldSeconds": 5.066666666666666
+      },
+      "adaptive": {
+        "lapSeconds": 36.84166666666667,
+        "observedZones": 10,
+        "consequential": 7,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 7,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 5.2630952380952385,
+        "longestBetweenConsequentialSeconds": 8.833333333333334,
+        "longestHeldSeconds": 5.066666666666666
+      },
+      "longestWindowProbe": {
+        "startS": 0,
+        "endS": 205.665282,
+        "fullThrottleTicks": 1011,
+        "deltaTicks": -48,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-29",
+      "seed": "daily:t5_kyc33w:2026-12-29",
+      "trackHash": "4732ef85854d6b1fa1d06fa5050eecb39bac02a21ed1d3c697fb5917cad2fe01",
+      "searched": {
+        "lapSeconds": 37.94166666666667,
+        "observedZones": 14,
+        "consequential": 5,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 4,
+        "paceOnlyEvents": 0,
+        "unfinished": 6,
+        "fasterWithout": 1,
+        "secondsPerConsequentialZone": 7.588333333333334,
+        "longestBetweenConsequentialSeconds": 11.158333333333333,
+        "longestHeldSeconds": 6.825
+      },
+      "adaptive": {
+        "lapSeconds": 40.74166666666667,
+        "observedZones": 21,
+        "consequential": 6,
+        "safetyEvents": 0,
+        "extraRunoffEvents": 6,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 7,
+        "secondsPerConsequentialZone": 6.790277777777778,
+        "longestBetweenConsequentialSeconds": 18.058333333333334,
+        "longestHeldSeconds": 2.475
+      },
+      "longestWindowProbe": {
+        "startS": 83.072401,
+        "endS": 538.797149,
+        "fullThrottleTicks": 2113,
+        "deltaTicks": -57,
+        "extraOffRoadTicks": 240,
+        "outcome": "extra-runoff"
+      }
+    },
+    {
+      "day": "2026-12-30",
+      "seed": "daily:t5_kyc33w:2026-12-30",
+      "trackHash": "17281420dcfc9d888b683f94e4eb9d16e58c619e3fb7a385b4832df3f264321e",
+      "searched": {
+        "lapSeconds": 39.15,
+        "observedZones": 12,
+        "consequential": 3,
+        "safetyEvents": 2,
+        "extraRunoffEvents": 1,
+        "paceOnlyEvents": 0,
+        "unfinished": 9,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 13.049999999999999,
+        "longestBetweenConsequentialSeconds": 17.7,
+        "longestHeldSeconds": 7.366666666666666
+      },
+      "adaptive": {
+        "lapSeconds": 39.666666666666664,
+        "observedZones": 14,
+        "consequential": 11,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 10,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 2,
+        "secondsPerConsequentialZone": 3.606060606060606,
+        "longestBetweenConsequentialSeconds": 10.241666666666667,
+        "longestHeldSeconds": 7.083333333333333
+      },
+      "longestWindowProbe": {
+        "startS": 154.364955,
+        "endS": 444.318259,
+        "fullThrottleTicks": 1199,
+        "deltaTicks": -38,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    },
+    {
+      "day": "2026-12-31",
+      "seed": "daily:t5_kyc33w:2026-12-31",
+      "trackHash": "9118f7c2fe761f594fef21717894a2535e2f3d486b1dbaf7d28266e6a8eb26f3",
+      "searched": {
+        "lapSeconds": 38.041666666666664,
+        "observedZones": 12,
+        "consequential": 6,
+        "safetyEvents": 3,
+        "extraRunoffEvents": 3,
+        "paceOnlyEvents": 0,
+        "unfinished": 7,
+        "fasterWithout": 0,
+        "secondsPerConsequentialZone": 6.340277777777778,
+        "longestBetweenConsequentialSeconds": 9.708333333333334,
+        "longestHeldSeconds": 8.241666666666667
+      },
+      "adaptive": {
+        "lapSeconds": 40.65833333333333,
+        "observedZones": 13,
+        "consequential": 6,
+        "safetyEvents": 1,
+        "extraRunoffEvents": 5,
+        "paceOnlyEvents": 0,
+        "unfinished": 0,
+        "fasterWithout": 3,
+        "secondsPerConsequentialZone": 6.776388888888889,
+        "longestBetweenConsequentialSeconds": 10.566666666666666,
+        "longestHeldSeconds": 3.4
+      },
+      "longestWindowProbe": {
+        "startS": 620.352244,
+        "endS": 897.7366,
+        "fullThrottleTicks": 1153,
+        "deltaTicks": -115,
+        "extraOffRoadTicks": 0,
+        "outcome": "faster"
+      }
+    }
+  ],
+  "sampleZones": [
+    {
+      "day": "2026-12-02",
+      "searched": [
+        {
+          "startTick": 369,
+          "endTick": 422,
+          "startS": 48.076745,
+          "endS": 58.456538,
+          "brakingTicks": 53,
+          "outcome": "faster",
+          "deltaTicks": -86,
+          "extraOffRoadTicks": -2,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 525,
+          "endTick": 559,
+          "startS": 77.845371,
+          "endS": 84.162922,
+          "brakingTicks": 34,
+          "outcome": "faster",
+          "deltaTicks": -55,
+          "extraOffRoadTicks": -1,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1110,
+          "endTick": 1157,
+          "startS": 212.302068,
+          "endS": 222.613861,
+          "brakingTicks": 47,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 72,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1534,
+          "endTick": 1590,
+          "startS": 283.068595,
+          "endS": 289.791157,
+          "brakingTicks": 56,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 73,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1877,
+          "endTick": 1976,
+          "startS": 338.563814,
+          "endS": 354.448983,
+          "brakingTicks": 99,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 496,
+          "extraOffRoadTicks": 295,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2067,
+          "endTick": 2098,
+          "startS": 366.921252,
+          "endS": 371.483792,
+          "brakingTicks": 31,
+          "outcome": "negligible",
+          "deltaTicks": -29,
+          "extraOffRoadTicks": -1,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2331,
+          "endTick": 2421,
+          "startS": 416.482267,
+          "endS": 433.251009,
+          "brakingTicks": 90,
+          "outcome": "extra-runoff",
+          "deltaTicks": -93,
+          "extraOffRoadTicks": 38,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2603,
+          "endTick": 2657,
+          "startS": 467.068538,
+          "endS": 477.509207,
+          "brakingTicks": 54,
+          "outcome": "faster",
+          "deltaTicks": -59,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2784,
+          "endTick": 2811,
+          "startS": 502.270669,
+          "endS": 507.827251,
+          "brakingTicks": 27,
+          "outcome": "negligible",
+          "deltaTicks": -20,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3751,
+          "endTick": 3860,
+          "startS": 694.987038,
+          "endS": 712.498845,
+          "brakingTicks": 109,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 305,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3948,
+          "endTick": 3975,
+          "startS": 724.059814,
+          "endS": 727.935617,
+          "brakingTicks": 27,
+          "outcome": "faster",
+          "deltaTicks": -73,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4132,
+          "endTick": 4232,
+          "startS": 755.530827,
+          "endS": 771.062196,
+          "brakingTicks": 100,
+          "outcome": "extra-runoff",
+          "deltaTicks": 184,
+          "extraOffRoadTicks": 303,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4323,
+          "endTick": 4366,
+          "startS": 783.108052,
+          "endS": 788.983346,
+          "brakingTicks": 43,
+          "outcome": "faster",
+          "deltaTicks": -46,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ],
+      "adaptive": [
+        {
+          "startTick": 261,
+          "endTick": 281,
+          "startS": 25.533259,
+          "endS": 28.940392,
+          "brakingTicks": 20,
+          "outcome": "negligible",
+          "deltaTicks": 3,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 379,
+          "endTick": 437,
+          "startS": 47.198623,
+          "endS": 57.919175,
+          "brakingTicks": 46,
+          "outcome": "negligible",
+          "deltaTicks": -24,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 527,
+          "endTick": 595,
+          "startS": 74.281155,
+          "endS": 86.508804,
+          "brakingTicks": 38,
+          "outcome": "faster",
+          "deltaTicks": -33,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 777,
+          "endTick": 998,
+          "startS": 123.145276,
+          "endS": 172.654249,
+          "brakingTicks": 60,
+          "outcome": "negligible",
+          "deltaTicks": -21,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1118,
+          "endTick": 1408,
+          "startS": 201.513088,
+          "endS": 257.322302,
+          "brakingTicks": 134,
+          "outcome": "extra-runoff",
+          "deltaTicks": 79,
+          "extraOffRoadTicks": 168,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1479,
+          "endTick": 1690,
+          "startS": 271.271858,
+          "endS": 303.112878,
+          "brakingTicks": 123,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 431,
+          "extraOffRoadTicks": 368,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1885,
+          "endTick": 2102,
+          "startS": 338.018775,
+          "endS": 371.923724,
+          "brakingTicks": 126,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 400,
+          "extraOffRoadTicks": 313,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2320,
+          "endTick": 2456,
+          "startS": 413.95781,
+          "endS": 439.440671,
+          "brakingTicks": 94,
+          "outcome": "extra-runoff",
+          "deltaTicks": -8,
+          "extraOffRoadTicks": 100,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2518,
+          "endTick": 2530,
+          "startS": 449.764352,
+          "endS": 451.874769,
+          "brakingTicks": 12,
+          "outcome": "negligible",
+          "deltaTicks": -3,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2604,
+          "endTick": 2664,
+          "startS": 465.882821,
+          "endS": 476.486252,
+          "brakingTicks": 48,
+          "outcome": "negligible",
+          "deltaTicks": -21,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2768,
+          "endTick": 2850,
+          "startS": 495.77801,
+          "endS": 511.249078,
+          "brakingTicks": 41,
+          "outcome": "faster",
+          "deltaTicks": -46,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3040,
+          "endTick": 3210,
+          "startS": 551.122414,
+          "endS": 586.861308,
+          "brakingTicks": 68,
+          "outcome": "faster",
+          "deltaTicks": -36,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3300,
+          "endTick": 3630,
+          "startS": 606.461038,
+          "endS": 669.154947,
+          "brakingTicks": 129,
+          "outcome": "extra-runoff",
+          "deltaTicks": 64,
+          "extraOffRoadTicks": 155,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3745,
+          "endTick": 3968,
+          "startS": 692.999413,
+          "endS": 728.31021,
+          "brakingTicks": 133,
+          "outcome": "extra-runoff",
+          "deltaTicks": 207,
+          "extraOffRoadTicks": 316,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4123,
+          "endTick": 4336,
+          "startS": 755.860547,
+          "endS": 788.793894,
+          "brakingTicks": 122,
+          "outcome": "extra-runoff",
+          "deltaTicks": 213,
+          "extraOffRoadTicks": 321,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ]
+    },
+    {
+      "day": "2026-12-05",
+      "searched": [
+        {
+          "startTick": 573,
+          "endTick": 598,
+          "startS": 96.094366,
+          "endS": 101.891291,
+          "brakingTicks": 25,
+          "outcome": "negligible",
+          "deltaTicks": -10,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 781,
+          "endTick": 896,
+          "startS": 146.122079,
+          "endS": 166.415267,
+          "brakingTicks": 115,
+          "outcome": "faster",
+          "deltaTicks": -119,
+          "extraOffRoadTicks": -4,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1243,
+          "endTick": 1301,
+          "startS": 236.633196,
+          "endS": 248.837366,
+          "brakingTicks": 58,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 61,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2114,
+          "endTick": 2192,
+          "startS": 406.249308,
+          "endS": 421.70171,
+          "brakingTicks": 78,
+          "outcome": "extra-runoff",
+          "deltaTicks": 141,
+          "extraOffRoadTicks": 156,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2837,
+          "endTick": 2897,
+          "startS": 573.539668,
+          "endS": 586.329839,
+          "brakingTicks": 60,
+          "outcome": "negligible",
+          "deltaTicks": -24,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3240,
+          "endTick": 3343,
+          "startS": 668.261162,
+          "endS": 687.048621,
+          "brakingTicks": 103,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 11035,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3583,
+          "endTick": 3695,
+          "startS": 730.789406,
+          "endS": 748.144688,
+          "brakingTicks": 112,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 10754,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3962,
+          "endTick": 4050,
+          "startS": 793.701043,
+          "endS": 810.187807,
+          "brakingTicks": 88,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 10344,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4202,
+          "endTick": 4266,
+          "startS": 839.200382,
+          "endS": 851.466623,
+          "brakingTicks": 64,
+          "outcome": "extra-runoff",
+          "deltaTicks": 205,
+          "extraOffRoadTicks": 199,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ],
+      "adaptive": [
+        {
+          "startTick": 528,
+          "endTick": 799,
+          "startS": 84.844366,
+          "endS": 137.43976,
+          "brakingTicks": 126,
+          "outcome": "faster",
+          "deltaTicks": -77,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 884,
+          "endTick": 965,
+          "startS": 153.421902,
+          "endS": 167.472209,
+          "brakingTicks": 69,
+          "outcome": "faster",
+          "deltaTicks": -48,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1100,
+          "endTick": 1154,
+          "startS": 190.927548,
+          "endS": 201.754193,
+          "brakingTicks": 24,
+          "outcome": "negligible",
+          "deltaTicks": -1,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1278,
+          "endTick": 1425,
+          "startS": 229.051216,
+          "endS": 256.338141,
+          "brakingTicks": 91,
+          "outcome": "extra-runoff",
+          "deltaTicks": -47,
+          "extraOffRoadTicks": 81,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1511,
+          "endTick": 1724,
+          "startS": 272.278845,
+          "endS": 312.453446,
+          "brakingTicks": 78,
+          "outcome": "extra-runoff",
+          "deltaTicks": 60,
+          "extraOffRoadTicks": 137,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1854,
+          "endTick": 1986,
+          "startS": 339.951286,
+          "endS": 366.079229,
+          "brakingTicks": 71,
+          "outcome": "faster",
+          "deltaTicks": -47,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2152,
+          "endTick": 2281,
+          "startS": 400.844558,
+          "endS": 425.032893,
+          "brakingTicks": 87,
+          "outcome": "extra-runoff",
+          "deltaTicks": -48,
+          "extraOffRoadTicks": 53,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2410,
+          "endTick": 2464,
+          "startS": 449.148075,
+          "endS": 459.484328,
+          "brakingTicks": 41,
+          "outcome": "negligible",
+          "deltaTicks": -18,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2547,
+          "endTick": 2563,
+          "startS": 475.707219,
+          "endS": 478.966364,
+          "brakingTicks": 16,
+          "outcome": "negligible",
+          "deltaTicks": -4,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2835,
+          "endTick": 2927,
+          "startS": 541.635402,
+          "endS": 561.043045,
+          "brakingTicks": 68,
+          "outcome": "negligible",
+          "deltaTicks": -27,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2991,
+          "endTick": 3060,
+          "startS": 573.206009,
+          "endS": 585.301891,
+          "brakingTicks": 57,
+          "outcome": "negligible",
+          "deltaTicks": -25,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3149,
+          "endTick": 3253,
+          "startS": 602.206659,
+          "endS": 622.303697,
+          "brakingTicks": 57,
+          "outcome": "faster",
+          "deltaTicks": -43,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3459,
+          "endTick": 3588,
+          "startS": 666.712951,
+          "endS": 690.374147,
+          "brakingTicks": 99,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 338,
+          "extraOffRoadTicks": 352,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3696,
+          "endTick": 3799,
+          "startS": 708.295846,
+          "endS": 725.736893,
+          "brakingTicks": 46,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 384,
+          "extraOffRoadTicks": 319,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3870,
+          "endTick": 3940,
+          "startS": 738.235143,
+          "endS": 749.349599,
+          "brakingTicks": 58,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 432,
+          "extraOffRoadTicks": 481,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4149,
+          "endTick": 4297,
+          "startS": 788.024008,
+          "endS": 814.775296,
+          "brakingTicks": 105,
+          "outcome": "extra-runoff",
+          "deltaTicks": 176,
+          "extraOffRoadTicks": 319,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4409,
+          "endTick": 4525,
+          "startS": 835.477646,
+          "endS": 855.336626,
+          "brakingTicks": 77,
+          "outcome": "extra-runoff",
+          "deltaTicks": 172,
+          "extraOffRoadTicks": 179,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ]
+    },
+    {
+      "day": "2026-12-06",
+      "searched": [
+        {
+          "startTick": 533,
+          "endTick": 581,
+          "startS": 87.56854,
+          "endS": 97.97292,
+          "brakingTicks": 48,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 121,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 1
+        },
+        {
+          "startTick": 900,
+          "endTick": 963,
+          "startS": 173.250147,
+          "endS": 186.290355,
+          "brakingTicks": 63,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 169,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 1
+        },
+        {
+          "startTick": 1118,
+          "endTick": 1161,
+          "startS": 217.566485,
+          "endS": 226.044497,
+          "brakingTicks": 43,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 374,
+          "extraOffRoadTicks": 374,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2066,
+          "endTick": 2113,
+          "startS": 438.144497,
+          "endS": 448.205794,
+          "brakingTicks": 47,
+          "outcome": "faster",
+          "deltaTicks": -42,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2417,
+          "endTick": 2492,
+          "startS": 519.249422,
+          "endS": 534.243742,
+          "brakingTicks": 75,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 186,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2673,
+          "endTick": 2743,
+          "startS": 570.765257,
+          "endS": 584.348954,
+          "brakingTicks": 70,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 180,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2948,
+          "endTick": 2998,
+          "startS": 626.369045,
+          "endS": 636.983586,
+          "brakingTicks": 50,
+          "outcome": "extra-runoff",
+          "deltaTicks": -9,
+          "extraOffRoadTicks": 65,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3122,
+          "endTick": 3230,
+          "startS": 663.123415,
+          "endS": 681.346022,
+          "brakingTicks": 108,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 11170,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3321,
+          "endTick": 3359,
+          "startS": 694.02283,
+          "endS": 699.543289,
+          "brakingTicks": 38,
+          "outcome": "extra-runoff",
+          "deltaTicks": 125,
+          "extraOffRoadTicks": 143,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3439,
+          "endTick": 3506,
+          "startS": 711.608082,
+          "endS": 720.742799,
+          "brakingTicks": 67,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 10837,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3655,
+          "endTick": 3752,
+          "startS": 743.091029,
+          "endS": 756.385693,
+          "brakingTicks": 97,
+          "outcome": "unfinished",
+          "deltaTicks": null,
+          "extraOffRoadTicks": 10654,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3838,
+          "endTick": 3878,
+          "startS": 766.447213,
+          "endS": 771.382523,
+          "brakingTicks": 40,
+          "outcome": "faster",
+          "deltaTicks": -98,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3972,
+          "endTick": 4035,
+          "startS": 784.066564,
+          "endS": 792.196251,
+          "brakingTicks": 63,
+          "outcome": "extra-runoff",
+          "deltaTicks": 136,
+          "extraOffRoadTicks": 208,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4124,
+          "endTick": 4155,
+          "startS": 803.532438,
+          "endS": 807.815827,
+          "brakingTicks": 31,
+          "outcome": "faster",
+          "deltaTicks": -37,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ],
+      "adaptive": [
+        {
+          "startTick": 506,
+          "endTick": 642,
+          "startS": 80.842014,
+          "endS": 108.598183,
+          "brakingTicks": 72,
+          "outcome": "negligible",
+          "deltaTicks": -22,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 737,
+          "endTick": 882,
+          "startS": 128.246416,
+          "endS": 157.290192,
+          "brakingTicks": 61,
+          "outcome": "negligible",
+          "deltaTicks": -18,
+          "extraOffRoadTicks": 1,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 965,
+          "endTick": 1100,
+          "startS": 174.715438,
+          "endS": 200.308476,
+          "brakingTicks": 68,
+          "outcome": "recovery-or-missed-gap",
+          "deltaTicks": 326,
+          "extraOffRoadTicks": 273,
+          "addedRecoveries": 1,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 1178,
+          "endTick": 1284,
+          "startS": 215.078609,
+          "endS": 234.520289,
+          "brakingTicks": 43,
+          "outcome": "faster",
+          "deltaTicks": -34,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2152,
+          "endTick": 2240,
+          "startS": 437.742946,
+          "endS": 457.08874,
+          "brakingTicks": 48,
+          "outcome": "negligible",
+          "deltaTicks": -4,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2307,
+          "endTick": 2319,
+          "startS": 471.404198,
+          "endS": 474.029459,
+          "brakingTicks": 12,
+          "outcome": "negligible",
+          "deltaTicks": 1,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2504,
+          "endTick": 2725,
+          "startS": 516.840097,
+          "endS": 557.68388,
+          "brakingTicks": 113,
+          "outcome": "extra-runoff",
+          "deltaTicks": 119,
+          "extraOffRoadTicks": 183,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 2810,
+          "endTick": 2927,
+          "startS": 573.786801,
+          "endS": 594.917849,
+          "brakingTicks": 62,
+          "outcome": "extra-runoff",
+          "deltaTicks": 28,
+          "extraOffRoadTicks": 105,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3073,
+          "endTick": 3161,
+          "startS": 624.442613,
+          "endS": 642.172959,
+          "brakingTicks": 54,
+          "outcome": "negligible",
+          "deltaTicks": -23,
+          "extraOffRoadTicks": -4,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3268,
+          "endTick": 3470,
+          "startS": 664.348939,
+          "endS": 698.394521,
+          "brakingTicks": 117,
+          "outcome": "extra-runoff",
+          "deltaTicks": 143,
+          "extraOffRoadTicks": 242,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3542,
+          "endTick": 3692,
+          "startS": 710.122393,
+          "endS": 732.901126,
+          "brakingTicks": 79,
+          "outcome": "extra-runoff",
+          "deltaTicks": 56,
+          "extraOffRoadTicks": 97,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 3773,
+          "endTick": 3929,
+          "startS": 746.073926,
+          "endS": 768.912305,
+          "brakingTicks": 88,
+          "outcome": "extra-runoff",
+          "deltaTicks": 156,
+          "extraOffRoadTicks": 196,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4039,
+          "endTick": 4186,
+          "startS": 785.421976,
+          "endS": 806.457973,
+          "brakingTicks": 69,
+          "outcome": "extra-runoff",
+          "deltaTicks": 119,
+          "extraOffRoadTicks": 168,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        },
+        {
+          "startTick": 4279,
+          "endTick": 4291,
+          "startS": 821.675844,
+          "endS": 823.854147,
+          "brakingTicks": 12,
+          "outcome": "negligible",
+          "deltaTicks": -9,
+          "extraOffRoadTicks": 0,
+          "addedRecoveries": 0,
+          "addedMissedGaps": 0
+        }
+      ]
+    }
+  ]
+}

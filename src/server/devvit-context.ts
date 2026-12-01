@@ -1,3 +1,4 @@
+import { readLeaderGhost } from './core/ranked-ghost';
 import { createDailyStandingsService } from './core/daily-standings';
 import { createCompetitionStore } from './competition-store';
 import { context } from '@devvit/web/server';
@@ -21,6 +22,12 @@ export function createDevvitRpcContext(): RpcContext {
     readPost: todayPosts.readRegisteredPost,
   });
   return {
+    leaderGhost: async () => {
+      if (!subredditId || !postId) return null;
+      const view = await daily.getForPost({ subredditId, postId });
+      if (!view.isCurrent) return null;
+      return readLeaderGhost(view.challenge, createCompetitionStore());
+    },
     dailyStandings,
     getDailyChallenge: async () => {
       if (!subredditId || !postId)

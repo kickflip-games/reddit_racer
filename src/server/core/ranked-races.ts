@@ -1,3 +1,5 @@
+import { traceVerifiedReplay } from './ranked-ghost';
+import type { RankedGhost } from '../../shared/ranked-ghost';
 import { RACE_STORAGE_PREFIX } from '../../shared/race-storage';
 import {
   dailyChallengeId,
@@ -80,7 +82,8 @@ export type RankedRaceServiceDependencies = {
   consumeStartBudget: (context: AuthenticatedRankedContext) => Promise<void>;
   consumeVerifyBudget: (context: AuthenticatedRankedContext) => Promise<void>;
   commitVerified: (
-    candidate: VerifiedRunCommit
+    candidate: VerifiedRunCommit,
+    ghost?: RankedGhost
   ) => Promise<VerificationReceiptRecord>;
 };
 export type RankedRaceService = {
@@ -630,13 +633,18 @@ export function createRankedRaceService(
         'expired',
         'The ranked attempt expired before verification completed'
       );
+    let ghost: RankedGhost | undefined;
+    try {
+      ghost = traceVerifiedReplay(challenge, submission.replay);
+    } catch {
+      /* Optional bounded visual never changes accepted scores. */
+    }
     let winner: VerificationReceiptRecord;
     try {
-      winner = await deps.commitVerified({
-        session,
-        replayFingerprint,
-        response,
-      });
+      winner = await deps.commitVerified(
+        { session, replayFingerprint, response },
+        ghost
+      );
     } catch (error) {
       if (error instanceof RankedRaceError) throw error;
       throw new RankedRaceError(

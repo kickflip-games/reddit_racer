@@ -1,3 +1,4 @@
+import { parseRankedGhost, type RankedGhost } from '../shared/ranked-ghost';
 import {
   parseDailyStandingsQuery,
   type DailyStandingsQuery,
@@ -23,6 +24,7 @@ import {
 import type { TodayRacePostView } from '../shared/today-race-post';
 
 export type RpcContext = {
+  leaderGhost?: () => Promise<RankedGhost | null>;
   /** Optional for narrow API adapters/tests; production always injects it. Absence fails closed. */
   dailyStandings?: (input: DailyStandingsQuery) => Promise<DailyStandingsView>;
   getDailyChallenge: () => Promise<DailyChallengeView>;
@@ -87,6 +89,15 @@ function publicRaceError(error: unknown): TRPCError {
 }
 
 export const appRouter = t.router({
+  leaderGhost: t.procedure.input(noInput).query(async ({ ctx }) => {
+    try {
+      if (!ctx.leaderGhost) return null;
+      const ghost = await ctx.leaderGhost();
+      return ghost === null ? null : parseRankedGhost(ghost);
+    } catch (error) {
+      throw publicRaceError(error);
+    }
+  }),
   dailyStandings: t.procedure
     .input(parseDailyStandingsQuery)
     .query(async ({ ctx, input }) => {

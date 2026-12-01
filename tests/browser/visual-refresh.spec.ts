@@ -62,7 +62,7 @@ for (const [name, width, height] of [
     expect(errors).toEqual([]);
   });
 }
-test('continuous practice displays last and best laps while driving and retains them per course', async ({
+test('one-lap practice displays its result and retains the best per course', async ({
   page,
 }, info) => {
   await page.clock.install({ time: new Date('2026-11-14T00:00:00Z') });
@@ -76,16 +76,12 @@ test('continuous practice displays last and best laps while driving and retains 
   await advanceRaceClockUntil(
     page,
     async () =>
-      Number(await page.locator('#race').getAttribute('data-practice-laps')) >=
-      2,
+      (await page.locator('#race').getAttribute('data-phase')) === 'finished',
     85000
   );
-  expect(
-    Number(await page.locator('#race').getAttribute('data-practice-laps'))
-  ).toBeGreaterThanOrEqual(2);
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
-  await expect(page.locator('#practice-last-lap')).toBeVisible();
-  const best = await page.locator('#practice-best-lap').textContent();
+  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
+  await expect(page.locator('#practice-result')).toContainText('Best');
+  const best = await page.locator('#practice-result').textContent();
   expect(best).toContain('Best');
   await page.screenshot({
     path: `test-results/visual-refresh/practice-best-${info.project.name}.png`,

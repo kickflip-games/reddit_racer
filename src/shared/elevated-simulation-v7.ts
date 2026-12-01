@@ -1,5 +1,6 @@
 import {
   ROAD_FINISH_HANDLING as handling,
+  QUICK_RECOVERY_TICKS,
   FLIGHT_GRAVITY,
 } from './scored-runtime.ts';
 import { sampleTrack, type Track } from './track.ts';
@@ -13,7 +14,8 @@ export function stepElevatedSimulationV7(
   track: Track,
   state: SimulationState,
   held: boolean,
-  practiceDriftSeconds?: number
+  practiceDriftSeconds?: number,
+  quickRecovery = false
 ): SimulationState {
   const vertical = state.vertical;
   if (!vertical)
@@ -120,7 +122,8 @@ export function stepElevatedSimulationV7(
       slip: 1,
       offRoad: true,
       recovering: true,
-      recoveryTicksRemaining: handling.recoveryTicks - 1,
+      recoveryTicksRemaining:
+        (quickRecovery ? QUICK_RECOVERY_TICKS : handling.recoveryTicks) - 1,
       recoveryCount: state.recoveryCount + 1,
     };
   }
@@ -139,7 +142,38 @@ export function stepElevatedSimulationV7(
       lateralVelocity: 0,
       recovering: true,
       recoveryCount: state.recoveryCount + 1,
-      recoveryTicksRemaining: handling.recoveryTicks - 1,
+      recoveryTicksRemaining:
+        (quickRecovery ? QUICK_RECOVERY_TICKS : handling.recoveryTicks) - 1,
+      vertical: { ...vertical, velocity: 0, airborne: false, impact: 0 },
+    };
+  }
+  const jump = track.jumps?.find(
+    (j) => state.distance < j.landing && distance >= j.takeoff
+  );
+  // After a clear drop from an elevated edge, return before the car has to
+  // reach the scenery below. Do not rescue a drivable grass shoulder or a
+  // normal on-course jump, and do not advance the ranked route during the reset.
+  if (
+    quickRecovery &&
+    vertical.airborne &&
+    !jump &&
+    offDeck &&
+    nextOffDeck &&
+    vertical.velocity < 0 &&
+    (frame.y ?? 0) > 0.8 &&
+    (frame.y ?? 0) - vertical.height > 0.65 &&
+    Math.abs(lateralOffset) - next.halfWidth > 2.2
+  ) {
+    return {
+      ...state,
+      tick,
+      speed,
+      lateralOffset,
+      lateralVelocity: 0,
+      offRoad: true,
+      recovering: true,
+      recoveryCount: state.recoveryCount + 1,
+      recoveryTicksRemaining: QUICK_RECOVERY_TICKS - 1,
       vertical: { ...vertical, velocity: 0, airborne: false, impact: 0 },
     };
   }
@@ -148,9 +182,6 @@ export function stepElevatedSimulationV7(
     airborne = vertical.airborne;
   let landings = vertical.landings;
   let impact = q(vertical.impact * 0.92);
-  const jump = track.jumps?.find(
-    (j) => state.distance < j.landing && distance >= j.takeoff
-  );
   const launch =
     grounded &&
     !offDeck &&
@@ -185,7 +216,7 @@ export function stepElevatedSimulationV7(
         slip: 0,
         offRoad: false,
         recovering: true,
-        recoveryTicksRemaining: 89,
+        recoveryTicksRemaining: quickRecovery ? QUICK_RECOVERY_TICKS - 1 : 89,
         recoveryCount: state.recoveryCount + 1,
         cornerStress: 0,
         cornerPenaltyTicks: 0,

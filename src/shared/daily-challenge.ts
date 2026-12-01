@@ -581,7 +581,9 @@ export async function createDailyChallengeRecord(
     : playground
       ? (await import('./experimental-daily-course.ts'))
           .normalizeExperimentalCourseConfig
-      : track.generatorVersion === 'linked-circuits-v5' ||
+      : track.generatorVersion === 'linked-circuits-v6' ||
+          track.generatorVersion === 'linked-circuits-v7' ||
+          track.generatorVersion === 'linked-circuits-v5' ||
           track.generatorVersion === 'linked-circuits-v4' ||
           track.generatorVersion === LINKED_COURSE_VERSION
         ? (await import('./braking-course-generator.ts'))

@@ -232,9 +232,9 @@ test('a real verified lap displays server PB and tied ranks, survives a board fa
   await expect(page.locator('#card-title')).toBeFocused();
   await page.keyboard.press('Space');
   expect(starts).toBe(1);
-  await expect(page.locator('#leaderboard-outcome')).toContainText('−1.000s');
+  await expect(page.locator('#leaderboard-outcome')).toContainText('−1.00s');
   await expect(page.locator('#leaderboard-me')).toHaveText(
-    `Best ${(currentBestTicks / 120).toFixed(3)}s · #3`
+    `Best ${(currentBestTicks / 120).toFixed(2)}s · #3`
   );
   await expect(page.locator('#leaderboard-details')).not.toHaveAttribute(
     'open'
@@ -622,12 +622,12 @@ test('a stored slower-run outcome never claims a new best from a newer current P
     'data-state',
     'ready'
   );
-  await expect(page.locator('#leaderboard-outcome')).toHaveText('+1.000s');
+  await expect(page.locator('#leaderboard-outcome')).toHaveText('+1.00s');
   await expect(page.locator('#leaderboard-outcome')).not.toContainText(
     'improved'
   );
   await expect(page.locator('#leaderboard-me')).toHaveText(
-    `Best ${((personalBestTicks - 60) / 120).toFixed(3)}s · #1`
+    `Best ${((personalBestTicks - 60) / 120).toFixed(2)}s · #1`
   );
 });
 

@@ -656,7 +656,7 @@ void test('the playground recipe starts on its UTC race day and preserves alread
     subredditId,
     day: '2026-12-01',
   });
-  assert.equal(previous.generatorVersion, 'linked-circuits-v6');
+  assert.equal(previous.generatorVersion, 'linked-circuits-v8');
   const input = { subredditId, day: DAILY_PLAYGROUND_START_DAY };
   const current = await service.getOrCreate(input);
   assert.equal(current.generatorVersion, EXPERIMENTAL_COURSE_VERSION);

@@ -15,6 +15,8 @@ import {
 } from './practice-best';
 import * as THREE from 'three';
 import { SIMULATION_HZ } from '../shared/simulation';
+import { formatLiveLapTime } from './live-lap-time';
+import { smoothCarPitch } from './car-pitch';
 import {
   createSimulationDriver,
   type InterruptionReason,
@@ -59,6 +61,7 @@ export type VerificationOutcome = {
   finishTicks?: number;
 };
 export type GameSceneHooks = {
+  onLapComplete?: (attempt: { attemptId: number }) => void;
   onAttemptStart?: (attempt: { attemptId: number }) => void;
   onResults?: (attempt: {
     attemptId: number;
@@ -81,6 +84,9 @@ export type GameSceneHooks = {
 export type GameSceneOptions = GameSceneHooks & {
   generated: boolean;
   continuousPractice?: boolean;
+  oneLapPractice?: boolean;
+  shiftAccelerates?: boolean;
+  fullerScenery?: boolean;
   rankedGhost?: {
     course: DailyChallenge;
     loadLeader: () => Promise<GhostLap | null>;
@@ -122,9 +128,11 @@ export function initializeGame(
   const cardCopy = element('card-copy');
   const viewportMessage = element('viewport-message');
   const inputLabel = element('status');
-  element('race-controls').textContent = options.continuousPractice
-    ? 'Automatic steering. Hold Space or touch the track to accelerate; release to brake. Hold Shift or use two fingers to drift.'
-    : 'Automatic steering. Hold Space or touch the track to accelerate; release to brake.';
+  element('race-controls').textContent = options.shiftAccelerates
+    ? 'Hold Shift, Space, mouse button, or touch to accelerate; release to brake.'
+    : options.continuousPractice
+      ? 'Automatic steering. Hold Space or touch the track to accelerate; release to brake. Hold Shift or use two fingers to drift.'
+      : 'Automatic steering. Hold Space or touch the track to accelerate; release to brake.';
   const start = element('start-button');
   const retry = element('retry-button');
   const restart = element('restart-button');
@@ -353,6 +361,7 @@ export function initializeGame(
   const jumps = track.jumps ?? [];
   const countryside = generateSceneryLayout(track, {
     ...readSceneryOptions(),
+    extraGroves: options.fullerScenery ?? false,
     jumps,
   });
   scene.background = new THREE.Color(countryside.composition.palette.base);
@@ -442,11 +451,12 @@ export function initializeGame(
   const verification = element('verification-status');
   let pointerHeld = false;
   let keyHeld = false;
+  const accelerationKeys = new Set<string>();
   const activePointers = new Set<number>();
   let driftKeyHeld = false;
   const rankedDriver = createSimulationDriver(track);
   const practiceDriver = options.continuousPractice
-    ? createPracticeDriver(track)
+    ? createPracticeDriver(track, [], {}, options.oneLapPractice ?? false)
     : null;
   const driver = practiceDriver ?? rankedDriver;
   const hud = element('race-hud');
@@ -605,11 +615,14 @@ export function initializeGame(
     raceRoot.dataset.gripModel = 'progressive-slip';
     raceRoot.dataset.lateralOffset = String(state.lateralOffset);
     const race = driver.raceState;
-    timer.textContent = formatTime(
-      (practiceDriver
-        ? practiceDriver.lapTicks
-        : (state.finishedTick ?? state.tick)) / SIMULATION_HZ
-    );
+    const elapsedTicks = practiceDriver
+      ? practiceDriver.lapTicks
+      : (state.finishedTick ?? state.tick);
+    const timerText =
+      race.phase === 'finished'
+        ? formatTime(elapsedTicks / SIMULATION_HZ)
+        : formatLiveLapTime(elapsedTicks);
+    if (timer.textContent !== timerText) timer.textContent = timerText;
     if (practiceDriver) {
       const completed = practiceDriver.completedLaps;
       if (
@@ -754,6 +767,7 @@ export function initializeGame(
     }
   }
   function release(): void {
+    accelerationKeys.clear();
     keyHeld = false;
     driftKeyHeld = false;
     practiceDriver?.setDrift(false, performance.now());
@@ -933,15 +947,21 @@ export function initializeGame(
       )
     );
     const carChanged = carVisual.update({
+      recovery: { attemptId, phase, state: current },
       suspensionCompression: landing.compression,
       elevation,
       surfaceHeight,
       bank: 0,
-      jumpPitch: current.vertical
-        ? -(airborne
-            ? Math.atan2(verticalVelocity, Math.max(speed, 1))
-            : Math.atan(frame.grade ?? 0))
-        : 0,
+      jumpPitch: smoothCarPitch(
+        carVisual.object.rotation.x,
+        current.vertical && !current.recovering
+          ? -(airborne
+              ? Math.atan2(verticalVelocity, Math.max(speed, 1))
+              : Math.atan(frame.grade ?? 0))
+          : 0,
+        deltaSeconds,
+        needsCameraReset
+      ),
       x: frame.x + frame.nx * lateral,
       z: frame.z + frame.nz * lateral,
       heading,
@@ -1063,6 +1083,7 @@ export function initializeGame(
     } else {
       audio.finish(attemptId);
       const finishTicks = state.finishedTick ?? state.tick;
+      options.onLapComplete?.({ attemptId });
       if (options.rankedGhost && attemptMode === 'ranked') {
         ghostChoices.hidden = false;
         ghostStatus.textContent = '';
@@ -1344,8 +1365,15 @@ export function initializeGame(
         return;
       event.preventDefault();
       if (event.repeat) return;
-      if (event.code === 'Space') keyHeld = true;
-      else driftKeyHeld = true;
+      if (event.code === 'Space' || options.shiftAccelerates) {
+        accelerationKeys.add(event.code);
+        keyHeld = accelerationKeys.size > 0;
+        // Preserve the practice Space+Shift drift chord; Shift alone accelerates.
+        driftKeyHeld =
+          accelerationKeys.has('Space') &&
+          (accelerationKeys.has('ShiftLeft') ||
+            accelerationKeys.has('ShiftRight'));
+      } else driftKeyHeld = true;
       updateInput(performance.now());
     },
     eventOptions
@@ -1354,14 +1382,23 @@ export function initializeGame(
     'keyup',
     (event) => {
       if (!['Space', 'ShiftLeft', 'ShiftRight'].includes(event.code)) return;
-      if (event.code === 'Space') keyHeld = false;
-      else driftKeyHeld = false;
+      if (event.code === 'Space' || options.shiftAccelerates) {
+        accelerationKeys.delete(event.code);
+        keyHeld = accelerationKeys.size > 0;
+        // Preserve the practice Space+Shift drift chord; Shift alone accelerates.
+        driftKeyHeld =
+          accelerationKeys.has('Space') &&
+          (accelerationKeys.has('ShiftLeft') ||
+            accelerationKeys.has('ShiftRight'));
+      } else driftKeyHeld = false;
       updateInput(performance.now());
     },
     eventOptions
   );
   function interruptRace(): void {
     audio.silence('background');
+    carVisual.reset();
+    sceneDirty = true;
     drivingVfx.reset();
     if (preparing) {
       const id = attemptId;

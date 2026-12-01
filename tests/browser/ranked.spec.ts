@@ -318,6 +318,27 @@ test(
     );
     await expect.poll(() => submissions.length).toBe(1);
     expect(submissions[0]?.replay).toEqual(replay);
+    const frozenTimer = await page.locator('#timer').textContent();
+    const frozenDistance = await page
+      .locator('#race')
+      .getAttribute('data-route-distance');
+    await expect(page.locator('#retry-button')).toBeVisible();
+    await page.keyboard.down('ShiftLeft');
+    await page.keyboard.down('Space');
+    await page.clock.runFor(5000);
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-phase',
+      'finished'
+    );
+    await expect(page.locator('#timer')).toHaveText(frozenTimer ?? '');
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-route-distance',
+      frozenDistance ?? ''
+    );
+    expect(submissions.length).toBe(1);
+    await page.keyboard.up('Space');
+    await page.keyboard.up('ShiftLeft');
+
     expect(await page.locator('html').innerHTML()).not.toContain(
       session(record).sessionId
     );

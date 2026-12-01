@@ -45,13 +45,12 @@ export function createRedisDailyPublicationStore(
   return createRedisJournalStore(dailyPublicationKey(subredditId), client);
 }
 
-/** Permanent watched string journal, shared with rollout activation. */
+/** Permanent watched string journal; used for publication and rollout activation. */
 export function createRedisJournalStore(
   key: string,
   client: DailyPublicationRedis = redis
 ): DailyPublicationStore {
   if (!key.length || key.length > 256 || /\s/.test(key)) throw invalid();
-
   async function read(): Promise<string | undefined> {
     try {
       const type = await client.type(key);

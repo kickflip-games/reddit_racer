@@ -67,10 +67,14 @@ test('share sheet emits versioned exact-course data, not a claim of delivery', a
   await page.goto('/game.html?practice=1&word=banana');
   await waitForSceneAssets(page);
   await page.getByRole('button', { name: 'Choose a seed' }).click();
-  await expect(page.getByLabel('Seed', { exact: true })).toHaveValue('banana');
+  await expect(page.getByLabel('Track seed', { exact: true })).toHaveValue(
+    'banana'
+  );
   await expect(page.locator('#share-track-seed')).toHaveCount(0);
   await expect(page.locator('#share-track-help')).toHaveCount(0);
   await expect(page.locator('#word-course-message')).toBeHidden();
+  if (await page.locator('#settings-dialog').isVisible())
+    await page.locator('#settings-close').click();
   await page.getByRole('button', { name: 'Share track', exact: true }).click();
   await expect(page.locator('#share-track-status')).toContainText(
     'No share options? Copy seed.'
@@ -170,6 +174,8 @@ test('unavailable share has honest copy seed fallback with clipboard success and
   await expect(page.locator('#share-track-seed')).toHaveCount(0);
   await expect(page.locator('#share-track-help')).toHaveCount(0);
   await expect(page.locator('#word-course-message')).toBeHidden();
+  if (await page.locator('#settings-dialog').isVisible())
+    await page.locator('#settings-close').click();
   await page.getByRole('button', { name: 'Share track', exact: true }).click();
   await expect(page.locator('#share-track-status')).toContainText(
     'Sharing unavailable'
@@ -264,6 +270,8 @@ test('missing canonical hashing never claims a share or loads an unchecked share
   await page.goto('/game.html?practice=1&word=banana');
   await waitForSceneAssets(page);
   await page.locator('#word-course-open').click();
+  if (await page.locator('#settings-dialog').isVisible())
+    await page.locator('#settings-close').click();
   await page.locator('#share-track-button').click();
   await expect(page.locator('#share-track-status')).toContainText(
     'Sharing unavailable'

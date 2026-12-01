@@ -42,3 +42,11 @@ export function isCurvedHybridVersion(version: string): boolean {
     version === SCHEDULED_HYBRID_VERSION
   );
 }
+
+/** Scheduled families adopt the already shipped V8 scored runtime; retained prototypes keep their original runtime. */
+export function isScheduledCourseVersion(version: string): boolean {
+  return (
+    version === SCHEDULED_PLAYGROUND_VERSION ||
+    version === SCHEDULED_HYBRID_VERSION
+  );
+}

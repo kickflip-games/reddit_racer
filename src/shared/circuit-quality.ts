@@ -31,7 +31,7 @@ import type { Replay } from './replay.ts';
 import { MAX_SIMULATION_TICKS } from './simulation.ts';
 import type { Track } from './track.ts';
 import {
-  LINKED_COURSE_VERSION,
+  isVarietyCourseVersion,
   LINKED_QUALITY_VERSION,
   rhythmLimitsFor,
   longestThrottleTicks,
@@ -56,7 +56,7 @@ import {
 export const QUALITY_VERSION = 'quality-v1';
 export const ELEVATED_QUALITY_VERSION = 'quality-v3';
 const linkedQualityVersionForTrack = (track: Track): string =>
-  track.generatorVersion === LINKED_COURSE_VERSION
+  isVarietyCourseVersion(track.generatorVersion)
     ? LINKED_QUALITY_VERSION
     : track.generatorVersion === 'linked-circuits-v5' ||
         track.generatorVersion === 'linked-circuits-v4' ||
@@ -380,7 +380,7 @@ export function assessTrackQuality(
     )
       codes.push('long-near-straight');
   }
-  if (experimental || track.generatorVersion === LINKED_COURSE_VERSION) {
+  if (experimental || isVarietyCourseVersion(track.generatorVersion)) {
     const crossings = findTrackCrossings(track);
     const gapApproachBuffer = hybrid ? 45 : 60;
     if (
@@ -423,7 +423,7 @@ export function assessTrackQuality(
     codes.push('corner-diversity');
   if (
     experimental ||
-    track.generatorVersion === LINKED_COURSE_VERSION ||
+    isVarietyCourseVersion(track.generatorVersion) ||
     track.generatorVersion === 'linked-circuits-v5' ||
     track.generatorVersion === 'linked-circuits-v4' ||
     track.generatorVersion === 'linked-circuits-v3' ||
@@ -491,7 +491,7 @@ export function assessTrackQuality(
     if (!clearsHybridGaps(cautious, hybridGapCount))
       codes.push('unsafe-cautious-gap');
   }
-  if (track.generatorVersion === LINKED_COURSE_VERSION && track.jumps?.length) {
+  if (isVarietyCourseVersion(track.generatorVersion) && track.jumps?.length) {
     if (
       [fast, cautious].some(
         (run) =>
@@ -559,7 +559,7 @@ export function assessTrackQuality(
   }
   result.fastReplay = fast.finished ? search.fast.replay : null;
   if (
-    (track.generatorVersion === LINKED_COURSE_VERSION ||
+    (isVarietyCourseVersion(track.generatorVersion) ||
       track.generatorVersion === 'linked-circuits-v5' ||
       track.generatorVersion === 'linked-circuits-v4' ||
       track.generatorVersion === 'linked-circuits-v3' ||

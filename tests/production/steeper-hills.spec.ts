@@ -86,9 +86,9 @@ for (const word of ['banana', 'tui']) {
       }
     }
     await page.clock.runFor(40);
-    await expect(race).toHaveAttribute('data-practice-laps', '1');
-    await expect(page.locator('#practice-last-lap')).toHaveText(
-      `Last ${(replay.endTick / 120).toFixed(3).padStart(6, '0')}`
+    await expect(race).toHaveAttribute('data-phase', 'finished');
+    await expect(page.locator('#finish-value')).toHaveText(
+      (replay.endTick / 120).toFixed(3).padStart(6, '0')
     );
     expect(errors).toEqual([]);
     await page.keyboard.up('Space');

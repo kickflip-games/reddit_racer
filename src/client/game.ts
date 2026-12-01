@@ -300,13 +300,18 @@ async function boot(
       scene = initializeGame(course.track, {
         generated: true,
         continuousPractice: true,
+        oneLapPractice: true,
+        onAttemptStart: trackSharing.onAttemptStart,
+        onLapComplete: trackSharing.onLapComplete,
+        shiftAccelerates: true,
+        fullerScenery: true,
       });
       race.dataset.trackHash = course.trackHash;
       race.dataset.practiceLaps = '0';
       element('mode-label').textContent = 'Lap 1';
       element('start-label').textContent = 'Start practice';
       element('home-mode').textContent = 'Practice';
-      element('retry-label').textContent = 'Resume';
+      element('retry-label').textContent = 'Retry';
       const selectedWord = course.wordCourse ?? null;
       if (selectedWord) trackSharing.set(selectedWord.code, course.track);
       const practiceSeed = element('practice-seed');
@@ -357,8 +362,11 @@ async function boot(
           () => dailyArchived
         )
       : {};
+    if (course.daily) trackSharing.setDaily(course.daily.challenge.day);
     scene = initializeGame(course.track, {
       generated: course.generated,
+      shiftAccelerates: true,
+      fullerScenery: true,
       ...(course.daily
         ? {
             rankedGhost: {
@@ -377,9 +385,13 @@ async function boot(
           }
         : {}),
       ...hooks,
+      onAttemptStart: (attempt) => {
+        leaderboard?.onAttemptStart(attempt);
+        trackSharing.onAttemptStart(attempt);
+      },
+      onLapComplete: trackSharing.onLapComplete,
       ...(leaderboard
         ? {
-            onAttemptStart: leaderboard.onAttemptStart,
             onResults: leaderboard.onResults,
           }
         : {}),

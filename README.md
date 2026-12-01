@@ -7,14 +7,19 @@ and grade-separated overpasses.
 
 ## How to play
 
-Open the race post and start the game. Hold the on-screen control or Space to
+Open the race post and start the game. Hold either Shift key, Space, the primary mouse button, or touch to
 accelerate; release to brake. The car follows the course, so speed and braking
 timing are your controls. The countdown gives each attempt a timed start.
 
+Each timed attempt ends after one valid full lap. Only Retry starts another attempt.
 Finish a lap to request a verified result. Ranked results require a Reddit
 account and server acceptance of the recorded driving inputs. Retry to improve
 your personal best and compare today's standings. Practice mode offers other
 courses without ranked results. Sound can be changed in Settings.
+
+After a ranked finish, choose Off (default), Leader or My best for one translucent
+car on the next explicit Retry. A ghost never changes race timing or score; Leader
+is unavailable until the current first-place result has eligible recorded data.
 
 ## For moderators and reviewers
 
@@ -23,6 +28,13 @@ or upgrade prepares the current UTC day's race post, and a five-minute scheduled
 check maintains daily availability. The moderator menu's **Create today's race**
 action opens the existing race or creates a missing one. Daily publication is
 guarded by app/community checks for r/theDailyLap.
+
+The installation setting **Announce daily winners on their race post** defaults
+to off. When explicitly enabled, the app posts one short winner comment on the
+bound race post after that day's rollover grace, first eligible at 00:05 UTC.
+Ties are credited and empty days skipped. Activation never backfills earlier
+days; uncertain comment delivery is reconciled without blind reposting. See the
+[winner and ghost notes](docs/winner-and-ranked-ghost.md) for rollout boundaries.
 
 The maintained app is `the-daily-lap`. Keep the existing live service and records
 in place while review is pending. Any required cutover must preserve that service

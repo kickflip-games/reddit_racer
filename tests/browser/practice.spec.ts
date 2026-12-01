@@ -62,10 +62,10 @@ async function elapsed(page: Page, epoch: number, milliseconds: number) {
   await page.clock.runFor(Math.max(0, epoch + milliseconds - now));
 }
 
-test('one hold drives two procedural practice laps without a stop, countdown or ranked request', async ({
+test('timed practice ends at the first valid lap and only Retry rearms', async ({
   page,
 }) => {
-  // Two actual rendered laps use a compact supported viewport to bound software rendering.
+  // Render the genuine first finish, then hold beyond the old second-lap boundary.
   await page.setViewportSize({ width: 320, height: 320 });
   const errors = errorsOn(page);
   const apiCalls: string[] = [];
@@ -113,7 +113,6 @@ test('one hold drives two procedural practice laps without a stop, countdown or 
     'data-seed',
     seed
   );
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
   await expect(page.locator('#practice-best-lap')).toHaveText('Best —');
   await expect(page.locator('#race')).toHaveAttribute(
     'data-ghost-visible',
@@ -123,140 +122,40 @@ test('one hold drives two procedural practice laps without a stop, countdown or 
     'aria-pressed',
     'true'
   );
-  await expect(page.locator('#practice-last-lap')).toBeVisible();
   await expect(page.locator('#practice-last-lap')).toHaveText('Last —');
   await page.clock.pauseAt(new Date('2026-11-12T00:01:00Z'));
   await page.locator('#start-button').click();
   await page.keyboard.down('Space');
   const epoch = await page.evaluate(() => performance.now());
-  await elapsed(page, epoch, first.time - 64);
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-practice-laps',
-    '0'
-  );
-  expect(
-    Number(
-      await page.locator('#minimap-progress').getAttribute('aria-valuenow')
-    )
-  ).toBeGreaterThanOrEqual(99);
-  expect(
-    Number(
-      await page.locator('#minimap-completed').getAttribute('stroke-dashoffset')
-    )
-  ).toBeLessThan(0.01);
-  const approachingSpeed = Number(await page.locator('#speed').textContent());
-  const cameraTop = await page
-    .locator('#race')
-    .evaluate((e) => e.style.getPropertyValue('--hud-bottom'));
   await elapsed(page, epoch, first.time + 32);
+  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
+  await expect(page.locator('#retry-button')).toBeVisible();
+  await expect(page.locator('#finish-value')).toHaveText(
+    (first.lapTicks / 120).toFixed(3).padStart(6, '0')
+  );
+  const timer = await page.locator('#timer').textContent();
+  const distance = await page
+    .locator('#race')
+    .getAttribute('data-route-distance');
+  await elapsed(page, epoch, second.time + 1000);
+  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
+  await expect(page.locator('#timer')).toHaveText(timer ?? '');
   await expect(page.locator('#race')).toHaveAttribute(
-    'data-practice-laps',
-    '1'
-  );
-  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'racing');
-  await expect(page.locator('#status')).toHaveAttribute('data-held', 'true');
-  await expect(page.locator('#card')).toBeHidden();
-  await expect(page.locator('#race-countdown')).toBeHidden();
-  await expect(page.locator('#practice-last-lap')).toHaveText(
-    `Last ${(first.lapTicks / 120).toFixed(3).padStart(6, '0')}`
-  );
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
-  await expect(page.locator('#practice-best-lap')).toHaveText(
-    `Best ${(first.lapTicks / 120).toFixed(3).padStart(6, '0')} s`
-  );
-  await expect(page.locator('#practice-last-lap')).toBeVisible();
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-ghost-visible',
-    'true'
-  );
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-ghost-best-ticks',
-    String(first.lapTicks)
-  );
-  await expect(page.locator('#practice-lap-notice')).toBeVisible();
-  await expect(page.locator('#practice-lap-notice')).toContainText(
-    'First lap banked'
-  );
-  expect(Number(await page.locator('#timer').textContent())).toBeLessThan(0.06);
-  await expect(page.locator('#circuit-minimap')).toBeVisible();
-  await expect(page.locator('#minimap-progress')).toHaveAttribute(
-    'aria-valuenow',
-    '0'
-  );
-  await expect(page.locator('#minimap-progress')).toHaveAttribute(
-    'aria-valuetext',
-    'Lap 2, 0% complete'
-  );
-  expect(
-    Number(
-      await page.locator('#minimap-completed').getAttribute('stroke-dashoffset')
-    )
-  ).toBeGreaterThan(0.99);
-  expect(Number(await page.locator('#speed').textContent())).toBeGreaterThan(
-    approachingSpeed * 0.8
-  );
-  expect(
-    await page
-      .locator('#race')
-      .evaluate((e) => e.style.getPropertyValue('--hud-bottom'))
-  ).toBe(cameraTop);
-  await elapsed(page, epoch, second.time + 32);
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-practice-laps',
-    '2'
-  );
-  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'racing');
-  await expect(page.locator('#status')).toHaveAttribute('data-held', 'true');
-  await expect(page.locator('#practice-last-lap')).toHaveText(
-    `Last ${(second.lapTicks / 120).toFixed(3).padStart(6, '0')}`
-  );
-  const best = `Best ${(Math.min(first.lapTicks, second.lapTicks) / 120).toFixed(3).padStart(6, '0')} s`;
-  await expect(page.locator('#practice-lap-notice')).toContainText(
-    second.lapTicks < first.lapTicks ? 'Personal best!' : 'Lap complete'
-  );
-  await expect(page.locator('#practice-best-lap')).toHaveText(best);
-  await expect(page.locator('#race')).toHaveAttribute('data-track-hash', hash);
-  await expect(page.locator('#leaderboard')).toBeHidden();
-  await expect(page.locator('#result-summary')).toBeHidden();
-  await page.screenshot({
-    path: `test-results/practice-two-laps-${test.info().project.name}.png`,
-  });
-  await page.keyboard.up('Space');
-  await expect(page.locator('#status')).toHaveAttribute('data-held', 'false');
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-phase',
-    'abandoned'
-  );
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
-  await expect(page.locator('#practice-best-lap')).toHaveText(best);
-  await expect(page.locator('#practice-last-lap')).toBeVisible();
-  await expect(page.locator('#practice-last-lap')).toHaveText(
-    `Last ${(second.lapTicks / 120).toFixed(3).padStart(6, '0')}`
-  );
-  await page.reload();
-  await ready(page);
-  await expect(page.locator('#practice-best-lap')).toBeVisible();
-  await expect(page.locator('#practice-best-lap')).toHaveText(best);
-  await expect(page.locator('#practice-last-lap')).toBeVisible();
-  await expect(page.locator('#practice-last-lap')).toHaveText('Last —');
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-ghost-best-ticks',
-    String(Math.min(first.lapTicks, second.lapTicks))
-  );
-  await setRaceSettingsOpen(page, true);
-  await page.locator('#ghost-toggle').click();
-  await expect(page.locator('#ghost-toggle')).toHaveAttribute(
-    'aria-pressed',
-    'false'
-  );
-  await page.reload();
-  await ready(page);
-  await expect(page.locator('#ghost-toggle')).toHaveAttribute(
-    'aria-pressed',
-    'false'
+    'data-route-distance',
+    distance ?? ''
   );
   expect(apiCalls).toEqual([]);
+  await page.keyboard.up('Space');
+  await page.screenshot({
+    path: `test-results/practice-one-lap-${test.info().project.name}.png`,
+  });
+  await page.locator('#retry-button').click();
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-phase',
+    'countdown'
+  );
+  await page.clock.runFor(3200);
+  await expect(page.locator('#speed')).toHaveText('0');
   expect(errors).toEqual([]);
 });
 
@@ -356,7 +255,7 @@ test('New track changes unranked geometry and returning Daily restores the immut
     'data-practice-laps',
     '0'
   );
-  await expect(page.locator('#timer')).toHaveText('00.000');
+  await expect(page.locator('#timer')).toHaveText('00.0');
   await expect(page.locator('#practice-best-lap')).toHaveText('Best —');
   await expect(page.locator('#practice-last-lap')).toHaveText('Last —');
   await setRaceSettingsOpen(page, true);
@@ -445,7 +344,7 @@ test('practice interruption releases the hold and requires an explicit resume wh
     'data-phase',
     'countdown'
   );
-  await expect(page.locator('#timer')).toHaveText('00.000');
+  await expect(page.locator('#timer')).toHaveText('00.0');
   await expect(page.locator('#race')).toHaveAttribute(
     'data-practice-laps',
     '0'

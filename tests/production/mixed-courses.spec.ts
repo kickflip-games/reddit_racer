@@ -106,7 +106,12 @@ async function launch(page: Page, nearMidnight = false) {
     submits++;
     const input = parseRankedSubmission(r.request().postDataJSON());
     const result = runReplay(course.track, input.replay);
-    expect(input.replay).toEqual(replay);
+    expect(result.finishTicks).toBe(replay.endTick);
+    // Native input is held through the countdown; quality fixtures start at tick zero.
+    expect(input.replay.transitions.slice(1)).toEqual(
+      replay.transitions.slice(1)
+    );
+    expect(input.replay.transitions[0]?.held).toBe(true);
     return r.fulfill({
       json: {
         result: {
@@ -125,6 +130,7 @@ async function launch(page: Page, nearMidnight = false) {
   });
   await page.clock.install({ time: new Date(noon) });
   await page.goto('/splash.html');
+  await page.screenshot({ path: test.info().outputPath('inline-launch.png') });
   await page.locator('#start-button').click();
   await expect(page.locator('html')).toHaveAttribute(
     'data-expanded',
@@ -178,11 +184,16 @@ async function drive(
     String(expectedGhost)
   );
   onRacing?.();
+  let captured = false;
   for (const change of replay.transitions.slice(1)) {
     const now = await page.evaluate(() => performance.now());
     await page.clock.runFor(
       Math.max(0, epoch + (change.tick * 1000) / 120 - now)
     );
+    if (!captured && change.tick > replay.endTick * 0.35) {
+      await page.screenshot({ path: test.info().outputPath('racing.png') });
+      captured = true;
+    }
     await input(change.held);
   }
   const now = await page.evaluate(() => performance.now());

@@ -30,8 +30,16 @@ export type Replay = {
 };
 export type ReplayResult = { state: SimulationState; finishTicks: number };
 
+const replaySchemaForRuntime = (
+  runtime: ScoredRuntime
+): Replay['schemaVersion'] =>
+  runtime.simulationVersion === 'fixed-step-v9' ||
+  runtime.simulationVersion === 'fixed-step-v10'
+    ? 2
+    : 1;
+
 export const replaySchemaForTrack = (track: Track): Replay['schemaVersion'] =>
-  runtimeForTrack(track).simulationVersion === 'fixed-step-v9' ? 2 : 1;
+  replaySchemaForRuntime(runtimeForTrack(track));
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -58,7 +66,7 @@ export function validateReplay(value: unknown): Replay {
     throw new Error('Replay has missing or unknown fields');
   }
   const runtime = scoredRuntime(value.simulationVersion, value.handlingVersion);
-  const expectedSchema = runtime.simulationVersion === 'fixed-step-v9' ? 2 : 1;
+  const expectedSchema = replaySchemaForRuntime(runtime);
   if (
     (value.schemaVersion !== 1 && value.schemaVersion !== 2) ||
     value.schemaVersion !== expectedSchema

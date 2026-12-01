@@ -1,0 +1,53 @@
+{
+  "unchangedLegacySeeds": 30,
+  "rows": [
+    {
+      "day": "2026-12-07",
+      "family": "normal",
+      "version": "linked-circuits-v8",
+      "hash": "8e804c2acea54b059854b61841047c6eae46a7d9a47ec2db4e950171ac298a2f",
+      "ghostPoints": 243,
+      "rollback": "supported"
+    },
+    {
+      "day": "2026-12-08",
+      "family": "cloverleaf",
+      "version": "playground-circuits-v2",
+      "hash": "14181b36f6e967bc8cb2ec2673139dd650d2d9cad0410bab2e81489530e09804",
+      "ghostPoints": 251,
+      "rollback": "Track and scored rules do not match"
+    },
+    {
+      "day": "2026-12-09",
+      "family": "ridge-switchbacks",
+      "version": "playground-hybrid-v3",
+      "hash": "789d8ba5daf3d86aa3500233bbe79df7f0a994b9b149e56449074691e2c74c6d",
+      "ghostPoints": 244,
+      "rollback": "Stored canonical track is malformed"
+    },
+    {
+      "day": "2026-12-10",
+      "family": "accordion",
+      "version": "playground-circuits-v2",
+      "hash": "4e3516efc5638b7965eaa8071c6c035a2c2317d2b26c2fca6dbec750a8305a74",
+      "ghostPoints": 248,
+      "rollback": "Track and scored rules do not match"
+    },
+    {
+      "day": "2026-12-12",
+      "family": "figure-eight",
+      "version": "playground-circuits-v2",
+      "hash": "e7fbbaf6f16e52203c256a0470c4702085ad9ef3b1f897dfcff4610126c7e35a",
+      "ghostPoints": 253,
+      "rollback": "Stored canonical track is malformed"
+    },
+    {
+      "day": "2026-12-13",
+      "family": "lobe-and-hook",
+      "version": "playground-hybrid-v3",
+      "hash": "67f628c7eb550b9d01e361b61799f4a86ecb0e80e7a69fc5db4bd144f22dcf54",
+      "ghostPoints": 252,
+      "rollback": "Stored canonical track is malformed"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "b7ba4ff",
+  "maxIndependentSeedTrialsPerFamily": 12,
+  "rows": [
+    {
+      "family": "cloverleaf",
+      "seed": "safe-current-runtime-cloverleaf-0",
+      "attempt": 3,
+      "hold": 5682,
+      "fast": 5288
+    },
+    {
+      "family": "ridge-switchbacks",
+      "seed": "safe-current-runtime-ridge-switchbacks-0",
+      "attempt": 14,
+      "hold": 5168,
+      "fast": 4747
+    },
+    {
+      "family": "accordion",
+      "seed": "safe-current-runtime-accordion-0",
+      "attempt": 2,
+      "hold": 5640,
+      "fast": 4775
+    },
+    {
+      "family": "folded-eight",
+      "seed": "safe-current-runtime-folded-eight-0",
+      "attempt": 3,
+      "hold": 4772,
+      "fast": 4469
+    },
+    {
+      "family": "spiral-escape",
+      "failed": true
+    },
+    {
+      "family": "lobe-and-hook",
+      "seed": "safe-current-runtime-lobe-and-hook-0",
+      "attempt": 5,
+      "hold": 5119,
+      "fast": 4809
+    },
+    {
+      "family": "figure-eight",
+      "seed": "safe-current-runtime-figure-eight-0",
+      "attempt": 1,
+      "hold": 4717,
+      "fast": 4378
+    },
+    {
+      "family": "trefoil",
+      "seed": "safe-current-runtime-trefoil-9",
+      "attempt": 14,
+      "hold": 5656,
+      "fast": 4790
+    }
+  ]
+}

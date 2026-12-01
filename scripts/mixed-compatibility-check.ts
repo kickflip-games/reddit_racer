@@ -40,9 +40,6 @@ for (const day of [
   '2026-12-10',
   '2026-12-12',
   '2026-12-13',
-  '2026-12-15',
-  '2026-12-16',
-  '2026-12-19',
 ]) {
   const seed = `daily:t5_kyc33w:${day}`;
   let generated;
@@ -93,5 +90,5 @@ await writeFile(
   JSON.stringify({ unchangedLegacySeeds: 30, rows }, null, 2) + '\n'
 );
 console.log(
-  '30 stable seeds/replays unchanged; all 9 families round-trip and match ghosts; old reader rejects new recipes without rewriting.'
+  '30 stable seeds/replays unchanged; all 6 families round-trip and match ghosts; old reader rejects new recipes without rewriting.'
 );

@@ -1,3 +1,4 @@
+import { trackShape, shapeDistance } from './lib/course-evaluation';
 import {
   createDailyChallengeRecord,
   serializeDailyChallengeRecord,
@@ -18,6 +19,7 @@ import {
 const count = Number(process.argv[3] ?? 42);
 assert(Number.isSafeInteger(count) && count >= 14 && count <= 84);
 const rows = [];
+let previousShape: ReturnType<typeof trackShape> | undefined;
 for (let index = 0; index < count; index++) {
   const day = new Date(Date.UTC(2026, 11, 7 + index))
     .toISOString()
@@ -48,9 +50,17 @@ for (let index = 0; index < count; index++) {
   assert.equal(replay.finishTicks, quality.metrics.fast.finishTicks);
   const crossings = findTrackCrossings(track);
   if (crossings.length) assert(crossingHeadroom(track) >= 7);
+  const shape = trackShape(track);
+  const neighborDistance = previousShape
+    ? shapeDistance(previousShape, shape)
+    : null;
+  previousShape = shape;
+  if (neighborDistance !== null)
+    assert(neighborDistance > 0.1, `Adjacent silhouette too similar on ${day}`);
   const row = {
     day,
     family: mixedDailyFamily(day),
+    neighborShapeDistance: neighborDistance,
     version: track.generatorVersion,
     hash: await hashTrack(track),
     fallback,

@@ -19,37 +19,27 @@ import {
 import type { ValidatedCircuit } from './circuit-quality';
 
 export const MIXED_DAILY_RECIPE_VERSION = 'mixed-daily-v1';
-// Two full UTC weeks, anchored on Monday. No neighboring recipes repeat, even at the seam.
+// A complete UTC week: two familiar days, three technical silhouettes, two flowing hybrids.
 export const MIXED_DAILY_CALENDAR = Object.freeze([
   'normal',
   'cloverleaf',
   'ridge-switchbacks',
   'accordion',
   'normal',
-  'folded-eight',
-  'spiral-escape',
-  'normal',
-  'lobe-and-hook',
   'figure-eight',
-  'ridge-switchbacks',
-  'normal',
-  'trefoil',
   'lobe-and-hook',
 ] satisfies readonly MixedDailyFamily[]);
 export type MixedDailyFamily =
   | 'normal'
   | 'cloverleaf'
   | 'accordion'
-  | 'spiral-escape'
   | 'figure-eight'
-  | 'trefoil'
   | 'ridge-switchbacks'
-  | 'lobe-and-hook'
-  | 'folded-eight';
+  | 'lobe-and-hook';
 const anchor = Date.parse('2026-12-07T00:00:00Z');
 export function mixedDailyFamily(day: string): MixedDailyFamily {
   const offset = (utcDayWindow(day).startsAtMs - anchor) / DAY_MILLISECONDS;
-  return MIXED_DAILY_CALENDAR[((offset % 14) + 14) % 14]!;
+  return MIXED_DAILY_CALENDAR[((offset % 7) + 7) % 7]!;
 }
 export function generateMixedDailyCourse(
   seed: string,
@@ -62,11 +52,7 @@ export function generateMixedDailyCourse(
       reserve ? CURRENT_COURSE_RESERVE_SEED : seed
     );
   const generate = (scopedSeed: string): ValidatedCircuit => {
-    if (
-      family === 'ridge-switchbacks' ||
-      family === 'lobe-and-hook' ||
-      family === 'folded-eight'
-    ) {
+    if (family === 'ridge-switchbacks' || family === 'lobe-and-hook') {
       return validatePlaygroundCandidates(scopedSeed, {
         config: { ...HYBRID_COURSE_CONFIG },
         version: SCHEDULED_HYBRID_VERSION,
@@ -92,6 +78,6 @@ export function generateMixedDailyCourse(
   try {
     return generate(`${MIXED_DAILY_RECIPE_VERSION}:safety:${family}:${day}`);
   } catch {
-    return generate(`${MIXED_DAILY_RECIPE_VERSION}:safety:${family}`);
+    return generate(`safe-current-runtime-${family}-0|mix-v1|${family}`);
   }
 }

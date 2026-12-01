@@ -202,8 +202,18 @@ export async function generateRandomWordPracticeCourse(
       value.toString(16).padStart(2, '0')
     ).join('');
     const word = `${colors[bytes[0]! % colors.length]}-${places[bytes[1]! % places.length]}-${suffix}-${wordCourseCounter.toString(36)}`;
-    const result = await generateWordPracticeCourse(word);
-    if (result.trackHash !== avoidTrackHash) return result;
+    try {
+      const result = await generateWordPracticeCourse(word);
+      if (result.trackHash !== avoidTrackHash) return result;
+    } catch (error) {
+      // Random words may exhaust the unchanged quality search. Try the next
+      // generated word; an explicitly entered word still fails transparently.
+      if (
+        !(error instanceof Error) ||
+        error.message !== 'This seed course did not pass the driving checks.'
+      )
+        throw error;
+    }
   }
   throw new Error(
     'A different seed course could not be created. Try another seed.'

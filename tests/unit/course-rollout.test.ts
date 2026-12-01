@@ -5,9 +5,9 @@ import {
   MIXED_DAILY_CALENDAR,
   mixedDailyFamily,
 } from '../../src/shared/mixed-daily-course';
-test('full UTC weeks retain two normal days; every family appears in each fortnight and neighbors differ', () => {
-  assert.equal(MIXED_DAILY_CALENDAR.length, 14);
-  assert.equal(new Set(MIXED_DAILY_CALENDAR).size, 9);
+test('full UTC weeks retain two normal days; every family appears in each week and neighbors differ', () => {
+  assert.equal(MIXED_DAILY_CALENDAR.length, 7);
+  assert.equal(new Set(MIXED_DAILY_CALENDAR).size, 6);
   for (let week = 0; week < 52; week++) {
     const days = Array.from({ length: 7 }, (_, i) =>
       new Date(Date.UTC(2026, 11, 7 + week * 7 + i)).toISOString().slice(0, 10)

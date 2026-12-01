@@ -17,6 +17,8 @@ let replay: Replay;
 let fixture: Promise<DailyChallengeRecord>;
 async function launch(page: Page, nearMidnight = false) {
   const course = await fixture;
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   const serverNow = nearMidnight ? course.endsAtMs - 60000 : noon;
   let starts = 0,
     submits = 0,
@@ -129,6 +131,12 @@ async function launch(page: Page, nearMidnight = false) {
     });
   });
   await page.clock.install({ time: new Date(noon) });
+  // Emulated 20 Hz presentation; inputs still drive the unchanged 120 Hz simulation.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 50);
+    window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+  });
   await page.goto('/splash.html');
   await page.screenshot({ path: test.info().outputPath('inline-launch.png') });
   await page.locator('#start-button').click();
@@ -143,6 +151,7 @@ async function launch(page: Page, nearMidnight = false) {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   return {
     course,
+    errors,
     starts: () => starts,
     submits: () => submits,
     ghostReads: () => ghostReads,
@@ -219,9 +228,6 @@ for (const day of [
   '2026-12-10',
   '2026-12-12',
   '2026-12-13',
-  '2026-12-15',
-  '2026-12-16',
-  '2026-12-19',
 ]) {
   test(`mixed daily native Play and one verified lap: ${day} ${mixedDailyFamily(day)}`, async ({
     page,
@@ -253,6 +259,7 @@ for (const day of [
     await page.screenshot({ path: info.outputPath('start.png') });
     await drive(page, mobile);
     expect(f.submits()).toBe(1);
+    expect(f.errors).toEqual([]);
     await page.keyboard.down('Space');
     await page.clock.runFor(2000);
     await expect(page.locator('#race')).toHaveAttribute(

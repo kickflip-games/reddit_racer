@@ -115,7 +115,11 @@ export function createDevvitDailyPublicationService(): {
         getSubreddit: (id) => reddit.getSubredditById(id),
       });
       // Observe the moderator switch on install/upgrade and scheduled checks, even when today is already bound.
-      await readMixedCourseStartDay();
+      const mixedFromDay = await readMixedCourseStartDay();
+      console.info(
+        'DAILY_COURSE_RECIPE',
+        JSON.stringify({ mixedFromDay: mixedFromDay ?? null })
+      );
       const posts = new Map<string, Post>();
       async function sdkPost(id: `t3_${string}`): Promise<Post> {
         const cached = posts.get(id);

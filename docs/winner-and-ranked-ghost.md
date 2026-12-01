@@ -1,8 +1,10 @@
-# Winner comments and ranked daily ghosts — review only
+# Winner comments and ranked daily ghosts
 
-Base: verified GitHub `main` d35bdd6b2cad41e95f369c87dd3167246d9594a7.
-This work intentionally excludes other local main commits, itch/LootLocker,
-release-branch changes, deployment, existing posts and live scores.
+The feature was reviewed in PR #130 and merged into GitHub main at
+`660c9d5169feac8d3d78716f9903cb17c45223df`. The release integration is based on
+`release/daily-lap` `acc88faf640a8cd99b51210a1a2199bb2fb51c70`, retaining its controls,
+scenery, one-lap results, native track shares and post-bound preview. It excludes
+the unpushed experimental generators, itch and LootLocker.
 
 ## Daily winner
 
@@ -13,14 +15,22 @@ registered and permanently bound post, and consumes existing receipt-checked
 standings. Empty is terminal; missing posts are skipped; storage/API failures
 remain retryable instead of being marked empty. It never creates a post.
 
-The live gate is absent/off by default. There is no browser endpoint or automatic
-enablement. A separate explicitly approved operator action would create the
-`winnerGateKey(subredditId)` Redis value `{schemaVersion:1, enabled:true,
-subredditId:<exact trusted installation ID>, enabledAtMs:<activation UTC time>}`.
-The activation UTC date is the earliest eligible race day; enabling this today
-cannot announce yesterday or backfill older days. The adapter additionally checks
-the existing app/community allowlist and live subreddit identity. Disabling is
-`enabled:false`; no gate writes are part of this PR or its tests.
+The installation setting **Announce daily winners on their race post**
+(`dailyWinnerComments`) defaults to false. Only an explicitly authorized operator
+should enable it, for the intended subreddit installation only. The pinned
+Devvit 0.15.4 config loader supports this standard boolean moderator setting;
+there is no public browser activation endpoint or global secret to change.
+The adapter first checks the existing app/community allowlist and live subreddit
+identity, then reads the setting and atomically records the first observed
+activation timestamp in `winnerGateKey(subredditId)`. Concurrent jobs preserve
+that timestamp. The activation UTC date is the earliest eligible race day, so
+turning it on today cannot announce yesterday or backfill old posts. The first
+possible comment is after today's grace closes tomorrow, at 00:05 UTC. If no
+scheduler observation occurs before midnight, eligibility starts with that later
+observation date instead. Turning the setting off stops submission; a subsequent
+observed re-enable establishes a fresh activation date. A second setting read
+before submission prevents a previously active job from deliberately submitting
+after observing an off switch. Setting/API/storage failures remain retryable.
 
 A watched CAS journal reserves the frozen post/copy/unique operation before the
 single external comment request (`runAs: APP`). Concurrent workers cannot submit
@@ -84,9 +94,11 @@ checks load the actual built splash, click native Play through an emulated Reddi
 host and load its requested expanded game entry. Keyboard and Chromium touch
 inputs drive real local races; screenshots cover desktop and phone dimensions.
 No public Devvit installation, live comment, live score or physical phone is
-used or changed. Native cross-account Reddit delivery and hosted Redis/Reddit
-reconciliation cannot be established without a separately authorized private
-fixture/deployment. This branch must not be merged or released in this pass.
+used or changed by these fixtures. Native cross-account delivery and hosted
+Redis/Reddit comment reconciliation remain untested. Release submission and
+installation are separate operations: an uploaded version is not live until
+approved and installed explicitly. The production announcement switch remains
+off until the approved build is installed and its rollout checks complete.
 
 Official API references:
 
@@ -119,3 +131,15 @@ Logs are saved in ignored `dist/feature-evidence/`; viewport images are in ignor
 These are local/emulated results, not claims about a public or physical-device
 release. Uncertain external comment delivery intentionally requires reconciliation
 rather than another submit; hosted API delivery was not exercised here.
+
+## Release integration validation
+
+The combined finish card puts Retry beside the ghost selector and keeps Share
+below, with compact spacing on short landscape screens and 44px touch targets.
+This affects outer results UI only. The race simulation, runtime identity,
+track generator and replay acceptance remain identical to the release base.
+Additional fixtures exercise the moderator gate's default-off behavior, stable
+concurrent activation, disable/re-enable cutoff and strict boolean handling.
+
+Official settings reference:
+https://developers.reddit.com/docs/capabilities/server/settings-and-secrets

@@ -363,3 +363,42 @@
   font-size: 12px;
   line-height: 1.2;
 }
+
+@media (max-height: 400px) and (min-width: 481px) {
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden])) {
+    --panel-space: 10px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .finish-time {
+    font-size: 40px;
+    margin: 2px 0 6px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .eyebrow {
+    margin-bottom: 4px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .challenge-heading {
+    margin-bottom: 6px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .result-summary {
+    margin: 6px 0 8px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .start-actions
+    button {
+    min-height: 44px;
+  }
+  #race
+    .race-card[data-result='true']:has(#ranked-ghost-choices:not([hidden]))
+    .home-secondary {
+    margin-top: 2px;
+  }
+}

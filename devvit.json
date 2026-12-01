@@ -56,5 +56,14 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
+  },
+  "settings": {
+    "subreddit": {
+      "dailyWinnerComments": {
+        "type": "boolean",
+        "label": "Announce daily winners on their race post",
+        "defaultValue": false
+      }
+    }
   }
 }

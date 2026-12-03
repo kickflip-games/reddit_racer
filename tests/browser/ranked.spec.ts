@@ -347,9 +347,10 @@ test(
       'data-state',
       'verified'
     );
-    await expect(page.locator('#card-kicker')).toHaveText('Time saved');
-    await expect(page.locator('#card-title')).toHaveText(
-      `${(replay.endTick / 120).toFixed(3)} seconds`
+    await expect(page.locator('#card-kicker')).toHaveText('Lap complete');
+    await expect(page.locator('#card-title')).toHaveText('Lap complete');
+    await expect(page.locator('#finish-value')).toHaveText(
+      (replay.endTick / 120).toFixed(3)
     );
     await page.screenshot({
       path: `test-results/ranked-verified-mock-${test.info().project.name}.png`,

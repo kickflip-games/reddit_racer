@@ -125,8 +125,9 @@ for (const day of ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26']) {
       'data-phase',
       'finished'
     );
-    await expect(page.locator('#card-title')).toHaveText(
-      `${(replay.endTick / 120).toFixed(3).padStart(6, '0')} seconds`
+    await expect(page.locator('#card-title')).toHaveText('Lap complete');
+    await expect(page.locator('#finish-value')).toHaveText(
+      (replay.endTick / 120).toFixed(3)
     );
     expect(errors).toEqual([]);
     await page.keyboard.up('Space');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-edition="reddit">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -87,9 +87,24 @@
         <p id="card-kicker" class="eyebrow"></p>
         <p id="challenge-heading" class="challenge-heading" hidden></p>
         <h2 id="card-title" tabindex="-1"></h2>
-        <output id="finish-time" class="finish-time" hidden
-          ><span id="finish-value"></span><small>s</small></output
-        >
+        <div class="result-numbers">
+          <output
+            id="finish-time"
+            class="finish-time"
+            aria-label="Lap time in seconds"
+            hidden
+            ><span id="finish-value"></span><small>s</small></output
+          >
+          <div
+            id="result-position"
+            class="result-position"
+            hidden
+            aria-live="polite"
+          >
+            <strong id="result-rank"></strong
+            ><span id="result-rank-label"></span>
+          </div>
+        </div>
         <p id="practice-result" class="practice-result" hidden></p>
         <p id="card-copy">Hold to accelerate. Release to brake.</p>
         <div
@@ -114,8 +129,13 @@
             class="ranked-ghost-choices"
             hidden
           >
-            <label for="ranked-ghost-choice">Ghost on next attempt</label>
-            <select id="ranked-ghost-choice">
+            <label for="ranked-ghost-choice"
+              >Ghost<span class="results-sr-only"> on next attempt</span></label
+            >
+            <select
+              id="ranked-ghost-choice"
+              aria-describedby="ranked-ghost-status"
+            >
               <option value="off" selected>Off</option>
               <option value="leader">Leader</option>
               <option value="mine">My best</option>

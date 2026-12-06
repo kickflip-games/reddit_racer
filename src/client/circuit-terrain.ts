@@ -4,8 +4,49 @@ import {
   sceneryHash,
 } from './scenery-profile';
 import * as THREE from 'three';
-import type { Track } from '../shared/track';
+import { sampleTrack, type Track } from '../shared/track';
+import { findTrackCrossings } from '../shared/track-crossings';
+import { SCHEDULED_HYBRID_VERSION } from '../shared/experimental-course-version';
 import { getTrackBounds } from './track-renderer';
+
+type Mound = { x: number; z: number; r: number };
+const mounds = new WeakMap<Track, Mound | null>();
+
+export function corkscrewMound(track: Track): Mound | null {
+  if (mounds.has(track)) return mounds.get(track) ?? null;
+  if (
+    track.generatorVersion !== SCHEDULED_HYBRID_VERSION ||
+    !(
+      /\|month-v2\|corkscrew-hill$/.test(track.seed) ||
+      /^month-v2:safety:\d{4}-\d{2}-\d{2}:corkscrew-hill:[12]$/.test(track.seed)
+    )
+  ) {
+    mounds.set(track, null);
+    return null;
+  }
+  const crossing = findTrackCrossings(track)[0];
+  if (!crossing) return null;
+  const a = Math.min(crossing.lowerS, crossing.upperS);
+  const b = Math.max(crossing.lowerS, crossing.upperS);
+  const shorterArc = b - a < 0.5 * track.totalLength;
+  const start = shorterArc ? b : a;
+  const length = shorterArc ? track.totalLength - (b - a) : b - a;
+  const points = Array.from({ length: 24 }, (_, i) =>
+    sampleTrack(track, start + ((i + 0.5) / 24) * length)
+  );
+  const x = points.reduce((v, p) => v + p.x, 0) / points.length;
+  const z = points.reduce((v, p) => v + p.z, 0) / points.length;
+  const r = Math.min(
+    82,
+    Math.sqrt(
+      points.reduce((v, p) => v + (p.x - x) ** 2 + (p.z - z) ** 2, 0) /
+        points.length
+    )
+  );
+  const mound = { x, z, r };
+  mounds.set(track, mound);
+  return mound;
+}
 
 /** Runoff remains level through the entire recoverable driving envelope. */
 export function circuitTerrainHeight(
@@ -57,7 +98,11 @@ export function circuitTerrainHeight(
       (bounds.maxZ - z) / 20
     )
   );
-  return Math.max(0, waves) * envelope * envelope * edge * edge;
+  const hill = corkscrewMound(track);
+  const mound = hill
+    ? 7 * Math.max(0, 1 - Math.hypot(x - hill.x, z - hill.z) / hill.r) ** 2
+    : 0;
+  return (Math.max(0, waves) + mound) * envelope * envelope * edge * edge;
 }
 
 /** A single small faceted mesh; flat ground uses the scene background. */

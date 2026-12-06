@@ -1,4 +1,4 @@
-import { readMixedCourseStartDay } from './devvit-course-rollout';
+import { readDailyCourseCutoffs } from './devvit-course-rollout';
 import { randomUUID } from 'node:crypto';
 import { context, reddit, type Post } from '@devvit/web/server';
 import { isRacePostId } from '../shared/today-race-post';
@@ -114,12 +114,9 @@ export function createDevvitDailyPublicationService(): {
         subredditName: context.subredditName,
         getSubreddit: (id) => reddit.getSubredditById(id),
       });
-      // Observe the moderator switch on install/upgrade and scheduled checks, even when today is already bound.
-      const mixedFromDay = await readMixedCourseStartDay();
-      console.info(
-        'DAILY_COURSE_RECIPE',
-        JSON.stringify({ mixedFromDay: mixedFromDay ?? null })
-      );
+      // Establish the first new UTC date even if today's race is already bound.
+      const courseCutoffs = await readDailyCourseCutoffs();
+      console.info('DAILY_COURSE_RECIPE', JSON.stringify(courseCutoffs));
       const posts = new Map<string, Post>();
       async function sdkPost(id: `t3_${string}`): Promise<Post> {
         const cached = posts.get(id);

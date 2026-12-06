@@ -1,18 +1,20 @@
-import { context, settings } from '@devvit/web/server';
+import { context } from '@devvit/web/server';
 import {
-  mixedCourseStartDay,
   mixedCourseGateKey,
-  MIXED_COURSE_SETTING,
+  monthlyCourseGateKey,
+  monthlyCourseCutoffs,
+  type DailyCourseCutoffs,
 } from './core/course-rollout';
 import { createRedisJournalStore } from './daily-publication-store';
-/** Installation-local moderator setting. Never inferred from an untrusted player query. */
-export function readMixedCourseStartDay(): Promise<string | undefined> {
+
+/** A new UTC day adopts the monthly rotation automatically; never a client setting. */
+export function readDailyCourseCutoffs(): Promise<DailyCourseCutoffs> {
   const subredditId = context.subredditId;
   if (typeof subredditId !== 'string') throw Error('Missing installation');
-  return mixedCourseStartDay({
+  return monthlyCourseCutoffs({
     subredditId,
     now: Date.now,
-    readEnabled: () => settings.get(MIXED_COURSE_SETTING),
-    store: createRedisJournalStore(mixedCourseGateKey(subredditId)),
+    previousStore: createRedisJournalStore(mixedCourseGateKey(subredditId)),
+    store: createRedisJournalStore(monthlyCourseGateKey(subredditId)),
   });
 }

@@ -1,4 +1,4 @@
-import { readMixedCourseStartDay } from './devvit-course-rollout';
+import { readDailyCourseCutoffs } from './devvit-course-rollout';
 import { context, reddit, redis, type Post } from '@devvit/web/server';
 import { createDailyChallengeService } from './core/daily-challenges';
 import {
@@ -8,8 +8,8 @@ import {
 
 /** Capture trusted request context; never accept a post ID or date from the browser. */
 export function createDevvitDailyService(createdPost?: Post) {
-  let recipe: Promise<string | undefined> | undefined;
-  const readRecipe = () => (recipe ??= readMixedCourseStartDay());
+  let recipe: ReturnType<typeof readDailyCourseCutoffs> | undefined;
+  const readRecipe = () => (recipe ??= readDailyCourseCutoffs());
   const trustedPostId = createdPost?.id ?? context.postId;
   return createDailyChallengeService({
     store: redis,

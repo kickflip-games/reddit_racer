@@ -1,3 +1,8 @@
+import { paperclipRoute, paperclipCrest } from './paperclip-route';
+import { pretzelRoute } from './pretzel-route';
+import { lightningBolt } from './lightning-bolt-route';
+import { braidedBridges } from './braided-bridges-route';
+import { boomerangGapRoute, boomerangApproach } from './boomerang-gap-route';
 import type {
   CircuitCandidate,
   GeneratorConfig,
@@ -10,6 +15,7 @@ import {
 } from './circuit-validation';
 import { courseRandomFor } from './course-families';
 import { geometryCos, geometrySin } from './canonical-geometry';
+import { corkscrewHill } from './corkscrew-hill-route';
 import { curveHybridLayout } from './curved-hybrid-layout';
 import {
   placeBridges,
@@ -202,10 +208,46 @@ function foldedEight(random: Random): Route {
   };
 }
 
+/** A narrow approach, a full turnaround, and a grade-separated return. */
+function stemLoop(random: Random): Route {
+  const reach = between(random, 130, 162);
+  const depth = between(random, 47, 63);
+  const opening = between(random, 1.3, 1.52);
+  const side = random() < 0.5 ? -1 : 1;
+  const vertices: CourseControlPoint[] = [];
+  const point = (x: number, z: number, radius: number) =>
+    vertices.push({ x: x * reach, z: z * depth * side, radius });
+  point(-1.45, -opening, 19);
+  point(-0.7, -0.82, 62);
+  point(0.75, 0.96, 36);
+  point(1.12, 1.08, 21);
+  point(between(random, 1.34, 1.53), 0.66, 18);
+  point(1.39, -0.22, 20);
+  point(1.05, -0.48, 32);
+  point(0.57, -0.6, 52);
+  point(-0.77, 0.5, 48);
+  point(-1.43, 0.61, 42);
+  point(-1.87, 0.12, 44);
+  point(-1.92, -0.56, 37);
+  return {
+    vertices,
+    motifs: ['straight', 'sweeper', 'overpass', 'hairpin', 'decreasing-radius'],
+    crossings: 1,
+    length: between(random, 849, 961),
+  };
+}
+
 const ROUTES = {
   'ridge-switchbacks': ridgeSwitchbacks,
   'lobe-and-hook': lobeAndHook,
   'folded-eight': foldedEight,
+  'stem-loop': stemLoop,
+  'boomerang-gap': boomerangGapRoute,
+  'corkscrew-hill': corkscrewHill,
+  'lightning-bolt': lightningBolt,
+  paperclip: paperclipRoute,
+  pretzel: pretzelRoute,
+  'braided-bridges': braidedBridges,
 };
 export type HybridCourseFamily = keyof typeof ROUTES;
 export const HYBRID_COURSE_FAMILIES: readonly HybridCourseFamily[] =
@@ -259,7 +301,8 @@ function placeGap(
   flat: Track,
   crossings: TrackCrossing[],
   random: Random,
-  curved: boolean
+  curved: boolean,
+  afterTurn = false
 ) {
   const span = curved ? between(random, 40, 43) : between(random, 41, 45);
   const length = between(random, 7.5, 9.8);
@@ -285,6 +328,9 @@ function placeGap(
       )
     )
       continue;
+    const approach = afterTurn ? boomerangApproach(flat, from) : null;
+    if (approach && (approach.sharpness < 0.031 || approach.turnAngle < 0.8))
+      continue;
     const takeoff = quantize(from + rampOffset);
     const ramp = {
       center: from + span / 2,
@@ -303,7 +349,9 @@ function placeGap(
         height: 0,
       },
       ramp,
-      score: random() + (from < 48 ? 0.68 : 0),
+      score:
+        random() +
+        (approach ? approach.turnAngle * 0.45 : from < 48 ? 0.68 : 0),
     });
   }
   return candidates.sort((a, b) => b.score - a.score)[0];
@@ -434,12 +482,12 @@ export function generateHybridCourseCandidate(
   )
     throw new Error('Unsupported hybrid course seed or attempt');
   const requiresGap =
-    attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES &&
-    (!scheduledFamily || scheduledFamily === 'ridge-switchbacks') &&
-    hybridCourseWantsGap(seed);
+    scheduledFamily === 'boomerang-gap' ||
+    (attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES &&
+      (!scheduledFamily || scheduledFamily === 'ridge-switchbacks') &&
+      hybridCourseWantsGap(seed));
   const family = scheduledFamily ?? hybridCourseFamilyForSeed(seed, attempt);
-  if (!HYBRID_COURSE_FAMILIES.includes(family))
-    throw Error('Unknown hybrid family');
+  if (!Object.hasOwn(ROUTES, family)) throw Error('Unknown hybrid family');
   const curved = isCurvedHybridVersion(version);
   const candidateSeed = `${seed}:attempt:${attempt}`;
   const layout = courseRandomFor(`${version}|layout|${candidateSeed}`);
@@ -467,7 +515,12 @@ export function generateHybridCourseCandidate(
   });
   let points: typeof dense;
   if (curved) {
-    const layoutResult = curveHybridLayout(rounded, requiresGap, layout);
+    const layoutResult = curveHybridLayout(
+      rounded,
+      requiresGap,
+      layout,
+      family === 'corkscrew-hill'
+    );
     if (!layoutResult.runway) return reject('gap-runway');
     if (!layoutResult.points.length) return reject('start-straight');
     points = layoutResult.points;
@@ -523,10 +576,24 @@ export function generateHybridCourseCandidate(
     crossings.some(({ angle }) => angle < EXPERIMENTAL_CROSSING_ANGLE)
   )
     return reject('crossing-layout');
-  const bridges = placeBridges(flat, crossings, elevation);
+  const summitExit =
+    family === 'corkscrew-hill'
+      ? (upper: number) =>
+          crossings.every(({ lowerS, upperS }) => {
+            const under = lowerS === upper ? upperS : lowerS;
+            return lapDistance(under, 0, flat.totalLength) >= 26;
+          }) &&
+          flat.samples.some(
+            ({ s, curvature }) =>
+              s - upper >= 66 &&
+              s - upper <= 138 &&
+              Math.abs(curvature) >= 0.045
+          )
+      : undefined;
+  const bridges = placeBridges(flat, crossings, elevation, summitExit);
   if (!bridges) return reject('bridge-approach');
   const gap = requiresGap
-    ? placeGap(flat, crossings, elevation, curved)
+    ? placeGap(flat, crossings, elevation, curved, family === 'boomerang-gap')
     : undefined;
   if (requiresGap && !gap) return reject('gap-runway');
   const exclusions = bridges.map(bridgeWindow);
@@ -539,6 +606,8 @@ export function generateHybridCourseCandidate(
   if (!ridge) return reject('ridge-layout');
   const crests = placeCrests(flat, exclusions, elevation, curved);
   if (crests.length < 2) return reject('crest-layout');
+  if (family === 'paperclip' && !paperclipCrest(flat, crests))
+    return reject('paperclip-crest-between-returns');
   const track = raiseRoad(flat, bridges, [
     ...crests,
     ridge,
@@ -563,5 +632,10 @@ export function generateHybridCourseCandidate(
     crossingHeadroom(track) < EXPERIMENTAL_CROSSING_HEADROOM
   )
     codes.push('crossing-headroom');
+  if (family === 'braided-bridges') {
+    const crossing = findTrackCrossings(track)[0];
+    if (!crossing || crossing.lowerS >= crossing.upperS)
+      codes.push('bridge-pass-order');
+  }
   return { track, diagnostics: { ...structure.metrics, ...details, codes } };
 }

@@ -41,11 +41,11 @@ in place while review is pending. Any required cutover must preserve that servic
 and ensure only one daily publisher is active. Review submission alone neither
 installs the app nor creates a race post.
 
-The optional **Use the varied daily course calendar from the next UTC day**
-installation setting defaults to off. Once enabled and observed, it introduces
-normal, cloverleaf, ridge-switchbacks, accordion, figure-eight and lobe-and-hook
-days on a balanced UTC week. Existing dates are never regenerated. See the
-[mixed rotation and rollout notes](docs/mixed-daily-rotation.md).
+The daily course rotation is always on. It uses a deterministic mix of circuit
+families in 30-day packs, with different layouts by date and occasional guest
+courses. The rotation begins on the next UTC day after activation; any course
+already saved, including today's, keeps its geometry and standings. See the
+[monthly rotation and rollout notes](docs/monthly-daily-rotation.md).
 
 ## Data and permissions
 

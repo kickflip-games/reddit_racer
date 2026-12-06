@@ -731,3 +731,43 @@ void test('the playground reserve is approved through the production gates and c
     /matching quality policy/
   );
 });
+
+void test('monthly recipe keeps a precreated future race and uses month seeds only for new dates', async () => {
+  const { generateDailyCourse, generateDailyCourseReserve } =
+    await import('../../src/server/core/daily-course-recipe');
+  const store = new AtomicHashStore();
+  const frozenDay = '2026-12-19';
+  const before = createDailyChallengeService(dependencies(store));
+  const frozen = await before.getOrCreate({
+    subredditId: home,
+    day: frozenDay,
+  });
+  const frozenBytes = await store.hGet(
+    dailyChallengeKey(home, frozenDay),
+    'record'
+  );
+  const cutoffs = { monthlyFromDay: '2026-12-18' };
+  let generatorCalls = 0;
+  const after = createDailyChallengeService(
+    dependencies(store, {
+      generate: (seed, day) => {
+        generatorCalls++;
+        return generateDailyCourse(seed, day, cutoffs);
+      },
+      reserve: (day) => generateDailyCourseReserve(day, cutoffs),
+    })
+  );
+  const record = await after.getOrCreate({ subredditId: home, day: frozenDay });
+  assert.equal(record.challengeHash, frozen.challengeHash);
+  assert.equal(
+    await store.hGet(dailyChallengeKey(home, frozenDay), 'record'),
+    frozenBytes
+  );
+  assert.equal(generatorCalls, 0);
+  const monthly = await after.getOrCreate({
+    subredditId: home,
+    day: '2026-12-18',
+  });
+  assert.match(monthly.track.seed, /\|month-v2\|classic$/);
+  assert.equal(generatorCalls, 1);
+});

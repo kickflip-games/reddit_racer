@@ -76,11 +76,33 @@ function along(line: Straight, distance: number): Point {
   };
 }
 
+function straightCrossings(straights: Straight[]): Point[] {
+  const contacts: Point[] = [];
+  for (const [i, a] of straights.entries()) {
+    const ux = a.to.x - a.from.x,
+      uz = a.to.z - a.from.z;
+    for (const b of straights.slice(i + 1)) {
+      const vx = b.to.x - b.from.x,
+        vz = b.to.z - b.from.z;
+      const d = ux * vz - uz * vx;
+      if (Math.abs(d) < 0.001) continue;
+      const x = b.from.x - a.from.x,
+        z = b.from.z - a.from.z;
+      const t = (x * vz - z * vx) / d,
+        u = (x * uz - z * ux) / d;
+      if (t > 0 && t < 1 && u > 0 && u < 1)
+        contacts.push({ x: a.from.x + t * ux, z: a.from.z + t * uz });
+    }
+  }
+  return contacts;
+}
+
 /** Keep small staging and jump runways. Bow long connectors into broad turns or S bends. */
 export function curveHybridLayout(
   rounded: RoundedRoute,
   requiresGap: boolean,
-  random: Random
+  random: Random,
+  avoidCrossingStart = false
 ): CurvedLayout {
   const { dense, straights } = rounded;
   const jumpLine = requiresGap
@@ -93,8 +115,15 @@ export function curveHybridLayout(
         .sort((a, b) => b.score - a.score)[0]?.line
     : undefined;
   if (requiresGap && !jumpLine) return { points: [], runway: false };
+  const crossings = avoidCrossingStart ? straightCrossings(straights) : [];
   const startLine = straights
-    .filter((line) => line !== jumpLine && line.length >= 37)
+    .filter((line) => {
+      if (line === jumpLine || line.length < 37) return false;
+      const midpoint = along(line, line.length / 2);
+      return crossings.every(
+        ({ x, z }) => Math.hypot(x - midpoint.x, z - midpoint.z) >= 44
+      );
+    })
     .map((line) => ({ line, score: Math.min(line.length, 58) + random() * 23 }))
     .sort((a, b) => b.score - a.score)[0]?.line;
   if (!startLine) return { points: [], runway: true };

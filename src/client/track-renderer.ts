@@ -541,6 +541,11 @@ function createRoadStructure(track: Track): THREE.Group {
     colors: number[] = [];
   const rampColor = new THREE.Color('#a78456');
   const bridgeColor = new THREE.Color('#a9b5b1');
+  // Monthly Braided Bridges has a red landmark on the raised crossing only.
+  const braided =
+    track.seed.endsWith('|month-v2|braided-bridges') ||
+    /^month-v2:safety:\d{4}-\d{2}-\d{2}:braided-bridges:[12]$/.test(track.seed);
+  const braidedColor = new THREE.Color('#df5241');
   const footings: { x: number; y: number; z: number; heading: number }[] = [];
   for (let i = 0; i < track.samples.length; i++) {
     const a = track.samples[i],
@@ -563,7 +568,12 @@ function createRoadStructure(track: Track): THREE.Group {
         (a.s >= j.rampStart - 0.00001 && endS <= j.takeoff + 0.00001) ||
         (a.s >= j.landing - 0.00001 && endS <= j.rampEnd + 0.00001)
     );
-    const color = ramp ? rampColor : bridgeColor;
+    const redSpan =
+      braided &&
+      crossings.some(
+        ({ upperS }) => crossingArcDistance(a.s, upperS, track.totalLength) < 28
+      );
+    const color = ramp ? rampColor : redSpan ? braidedColor : bridgeColor;
     for (const side of [-1, 1]) {
       const base = positions.length / 3;
       for (const sample of [a, b]) {
@@ -575,7 +585,10 @@ function createRoadStructure(track: Track): THREE.Group {
             sample.x - sample.tz * lateral,
             bottom && ramp
               ? -0.04
-              : Math.max(0, y - (bottom ? BRIDGE_FASCIA_DEPTH : 0.02)),
+              : Math.max(
+                  0,
+                  y + (bottom ? -BRIDGE_FASCIA_DEPTH : redSpan ? 0.3 : -0.02)
+                ),
             sample.z + sample.tx * lateral
           );
         }

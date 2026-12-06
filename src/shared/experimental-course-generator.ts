@@ -489,7 +489,8 @@ function hillElevation(s: number, hill: CourseHill): Elevation {
 export function placeBridges(
   track: Track,
   crossings: TrackCrossing[],
-  random: Random
+  random: Random,
+  acceptsUpper?: (upper: number) => boolean
 ): CourseBridge[] | null {
   if (!crossings.length) return [];
   const rise = between(random, 62, 67);
@@ -504,6 +505,7 @@ export function placeBridges(
     const lower = crossings.map((crossing, i) =>
       mask & (1 << i) ? crossing.lowerS : crossing.upperS
     );
+    if (acceptsUpper && !upper.every(acceptsUpper)) continue;
     const margin = Math.min(
       ...upper.flatMap((center, i) => [
         center - 20 - reach,

@@ -352,6 +352,15 @@ test('private workflow is manual, immutable/protected and secret-scoped, sharing
     'source_sha',
     'version',
   ]);
+  assert.equal(
+    w.on.workflow_dispatch.inputs.confirm_private_upload.default,
+    false
+  );
+  assert.deepEqual(w.permissions, { contents: 'read' });
+  assert.equal(w.concurrency.group, 'the-daily-lap-release');
+  assert.equal(w.concurrency['cancel-in-progress'], false);
+  assert.deepEqual(Object.keys(w.jobs), ['upload']);
+  const j = w.jobs.upload;
   const workshop = w.on.workflow_dispatch.inputs.include_track_workshop;
   assert.equal(workshop.type, 'boolean');
   assert.equal(workshop.default, false);
@@ -368,15 +377,6 @@ test('private workflow is manual, immutable/protected and secret-scoped, sharing
     ).length,
     1
   );
-  assert.equal(
-    w.on.workflow_dispatch.inputs.confirm_private_upload.default,
-    false
-  );
-  assert.deepEqual(w.permissions, { contents: 'read' });
-  assert.equal(w.concurrency.group, 'the-daily-lap-release');
-  assert.equal(w.concurrency['cancel-in-progress'], false);
-  assert.deepEqual(Object.keys(w.jobs), ['upload']);
-  const j = w.jobs.upload;
   assert.equal(j.environment, undefined);
   for (const part of [
     "github.event_name == 'workflow_dispatch'",

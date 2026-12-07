@@ -261,7 +261,7 @@ test('built daily home and verified results show compact account streak and orde
   await page.screenshot({ path: info.outputPath('daily-home-streak.png') });
   await drive(page, mobile);
   await expect(page.locator('#daily-streak-value')).toHaveText('4');
-  await expect(page.locator('#leaderboard-me')).toContainText('#1');
+  await expect(page.locator('#result-rank')).toHaveText('#1');
   await expect(page.locator('#daily-streak')).toHaveAttribute(
     'data-extended',
     'true'

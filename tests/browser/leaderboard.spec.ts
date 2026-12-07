@@ -70,8 +70,7 @@ function startResponse(
 
 function personalBestBoard(record: DailyChallengeRecord): LeaderboardView {
   const view = board(record);
-  // A later run on another device can improve the current PB after this outcome.
-  const currentBestTicks = replay.endTick - 60;
+  const currentBestTicks = replay.endTick;
   const self = {
     username: 'DailyDriver',
     finishTicks: currentBestTicks,
@@ -146,7 +145,6 @@ test('a real verified lap displays server PB and tied ranks, survives a board fa
 }) => {
   const record = await dailyRecord();
   const view = personalBestBoard(record);
-  const currentBestTicks = replay.endTick - 60;
   let starts = 0;
   let boardCalls = 0;
   let releaseVerification = (): void => {};
@@ -232,10 +230,11 @@ test('a real verified lap displays server PB and tied ranks, survives a board fa
   await expect(page.locator('#card-title')).toBeFocused();
   await page.keyboard.press('Space');
   expect(starts).toBe(1);
-  await expect(page.locator('#leaderboard-outcome')).toContainText('−1.00s');
-  await expect(page.locator('#leaderboard-me')).toHaveText(
-    `Best ${(currentBestTicks / 120).toFixed(2)}s · #3`
+  await expect(page.locator('#leaderboard-outcome')).toContainText(
+    '1.000s faster'
   );
+  await expect(page.locator('#result-rank')).toHaveText('#3');
+  await expect(page.locator('#leaderboard-me')).toBeEmpty();
   await expect(page.locator('#leaderboard-details')).not.toHaveAttribute(
     'open'
   );
@@ -262,7 +261,7 @@ test('a real verified lap displays server PB and tied ranks, survives a board fa
   );
   await expect(page.locator('#leaderboard-outcome')).toBeHidden();
   await expect(page.locator('#leaderboard-me')).toHaveText(
-    'Time saved · daily position unavailable.'
+    'Saved · position unavailable.'
   );
   await page.locator('#leaderboard-refresh').click();
   await expect.poll(() => boardCalls).toBe(3);
@@ -335,9 +334,15 @@ test('presentation fixture keeps responsive results and native standings accessi
         throw new Error('Missing source result presentation');
       start.hidden = true;
       retry.hidden = false;
-      title.textContent = `${(finishTicks / 120).toFixed(3)} seconds`;
+      title.textContent = 'Lap complete';
+      const card = document.getElementById('card');
+      const finish = document.getElementById('finish-time');
+      const value = document.getElementById('finish-value');
+      if (card) card.dataset.result = 'true';
+      if (finish) finish.hidden = false;
+      if (value) value.textContent = (finishTicks / 120).toFixed(3);
       kicker.textContent = 'PRESENTATION FIXTURE';
-      copy.textContent = 'Time saved.';
+      copy.textContent = '';
       mode.textContent = 'UI FIXTURE · MOCKED';
       controller.onAttemptStart({ attemptId: 1 });
       controller.recordVerified(1, {
@@ -393,14 +398,11 @@ test('presentation fixture keeps responsive results and native standings accessi
   await expect(page.locator('#leaderboard-day')).toHaveText(
     '12 Nov 2026 · UTC'
   );
-  const dateBox = await page.locator('#leaderboard-day').boundingBox();
+  await expect(page.locator('#leaderboard-day')).toBeHidden();
   const refreshBox = await page.locator('#leaderboard-refresh').boundingBox();
-  expect(dateBox).not.toBeNull();
   expect(refreshBox).not.toBeNull();
-  expect(dateBox!.height).toBeLessThan(25);
   expect(refreshBox!.height).toBeGreaterThanOrEqual(44);
   expect(refreshBox!.width).toBeLessThan(100);
-  expect(dateBox!.x + dateBox!.width).toBeLessThanOrEqual(refreshBox!.x);
   await page.locator('#leaderboard-refresh').scrollIntoViewIfNeeded();
   await page.screenshot({
     path: `test-results/standings-320-${test.info().project.name}.png`,
@@ -424,25 +426,22 @@ test('presentation fixture keeps responsive results and native standings accessi
       right: cardBounds.left + card.clientLeft + card.clientWidth,
       bottom: cardBounds.top + card.clientTop + card.clientHeight,
     };
-    const content = [
-      'card-title',
-      'card-copy',
-      'result-summary',
-      'retry-button',
-    ].map((id) => {
-      const element = document.getElementById(id);
-      if (!element) throw new Error(`Missing compact result content: ${id}`);
-      const bounds = element.getBoundingClientRect();
-      return {
-        id,
-        bounds: {
-          left: bounds.left,
-          right: bounds.right,
-          top: bounds.top,
-          bottom: bounds.bottom,
-        },
-      };
-    });
+    const content = ['finish-time', 'result-summary', 'retry-button'].map(
+      (id) => {
+        const element = document.getElementById(id);
+        if (!element) throw new Error(`Missing compact result content: ${id}`);
+        const bounds = element.getBoundingClientRect();
+        return {
+          id,
+          bounds: {
+            left: bounds.left,
+            right: bounds.right,
+            top: bounds.top,
+            bottom: bounds.bottom,
+          },
+        };
+      }
+    );
     const summary = document.getElementById('result-summary');
     const retry = document.getElementById('retry-button');
     if (!summary || !retry) throw new Error('Missing compact result actions');
@@ -544,7 +543,7 @@ test('the standalone results controller honestly renders empty, signed-out, expi
   await expect(page.locator('#leaderboard-status')).toContainText(
     'No saved times yet'
   );
-  await expect(page.locator('#leaderboard-me')).toContainText('Sign in');
+  await expect(page.locator('#leaderboard-me')).toContainText('sign in');
   await expect(page.locator('#leaderboard-outcome')).toBeHidden();
   await page.locator('#leaderboard-title').click();
   await page.waitForTimeout(1100);
@@ -567,9 +566,7 @@ test('the standalone results controller honestly renders empty, signed-out, expi
     'error'
   );
   await expect(page.locator('#leaderboard-top')).toBeHidden();
-  await expect(page.locator('#leaderboard-me')).toHaveText(
-    'Local time · not ranked.'
-  );
+  await expect(page.locator('#leaderboard-me')).toHaveText('Not ranked.');
 });
 
 test('a stored slower-run outcome never claims a new best from a newer current PB', async ({
@@ -622,12 +619,10 @@ test('a stored slower-run outcome never claims a new best from a newer current P
     'data-state',
     'ready'
   );
-  await expect(page.locator('#leaderboard-outcome')).toHaveText('+1.00s');
-  await expect(page.locator('#leaderboard-outcome')).not.toContainText(
-    'improved'
-  );
+  await expect(page.locator('#leaderboard-outcome')).toBeHidden();
+  await expect(page.locator('#result-position')).toBeHidden();
   await expect(page.locator('#leaderboard-me')).toHaveText(
-    `Best ${((personalBestTicks - 60) / 120).toFixed(2)}s · #1`
+    'Saved · position unavailable.'
   );
 });
 
@@ -707,25 +702,14 @@ for (const joint of [false, true]) {
         serverNowMs: view.serverNowMs,
       }
     );
-    await expect(page.locator('#verified-leader')).toHaveText(
-      joint ? 'Joint daily leader!' : 'Daily leader!'
+    await expect(page.locator('#result-rank')).toHaveText('#1');
+    await expect(page.locator('#result-rank-label')).toHaveText(
+      joint ? 'today · tied' : 'today'
     );
-    await expect(page.locator('#verified-leader')).toBeVisible();
-    await expect(page.locator('#verified-leader')).toHaveCSS(
-      'border-radius',
-      '0px'
-    );
-    await expect(page.locator('#verified-leader')).toHaveCSS(
+    await expect(page.locator('#result-position')).toBeVisible();
+    await expect(page.locator('#result-position')).toHaveCSS(
       'background-color',
       'rgba(0, 0, 0, 0)'
-    );
-    await expect(page.locator('#verified-leader')).toHaveCSS(
-      'animation-name',
-      'none'
-    );
-    await expect(page.locator('#verified-leader')).toHaveCSS(
-      'font-style',
-      'normal'
     );
     await expect(page.locator('html')).toHaveAttribute(
       'data-celebrations',
@@ -747,7 +731,7 @@ for (const joint of [false, true]) {
         .outputPath(`verified-${joint ? 'joint' : 'solo'}-leader.png`),
     });
     await page.locator('#retry-button').click();
-    await expect(page.locator('#verified-leader')).toBeHidden();
+    await expect(page.locator('#result-position')).toBeHidden();
   });
 }
 

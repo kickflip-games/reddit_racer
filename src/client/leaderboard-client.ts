@@ -1,4 +1,4 @@
-import { formatStandingTime } from './standing-time';
+import { formatResultTicks, resultPosition } from './result-presentation';
 import { api } from './api';
 import { verifiedLeaderLabel } from './verified-leader';
 import type { DailyChallenge } from '../shared/daily-challenge';
@@ -29,7 +29,7 @@ function element(id: string): HTMLElement {
 }
 
 function seconds(ticks: number): string {
-  return `${formatStandingTime(ticks)}s`;
+  return `${formatResultTicks(ticks)}s`;
 }
 
 function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {
@@ -52,19 +52,6 @@ function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {
   }
 }
 
-function outcomeText(
-  view: LeaderboardView,
-  receipt: VerifiedRunResponse | undefined
-): string {
-  const outcome = view.outcome;
-  if (!outcome || !receipt) return '';
-  if (outcome.previousBestTicks === null) return '';
-  if (outcome.isPersonalBest)
-    return `−${seconds(outcome.improvementTicks ?? 0)}`;
-  const delta = receipt.finishTicks - outcome.previousBestTicks;
-  return delta === 0 ? 'Tied best' : `+${seconds(delta)}`;
-}
-
 /** Only post-bound board queries leave this controller. Session tokens stay in memory. */
 export function createLeaderboardController(
   challenge: DailyChallenge,
@@ -78,11 +65,9 @@ export function createLeaderboardController(
   const me = element('leaderboard-me');
   const outcome = element('leaderboard-outcome');
   const summary = element('result-summary');
-  document.getElementById('verified-leader')?.remove();
-  const leaderBadge = document.createElement('p');
-  leaderBadge.id = 'verified-leader';
-  leaderBadge.hidden = true;
-  summary.prepend(leaderBadge);
+  const position = element('result-position');
+  const rank = element('result-rank');
+  const rankLabel = element('result-rank-label');
   let celebratedAttempt: number | undefined;
   const target = element('result-target');
   const detailsElement = element('leaderboard-details');
@@ -120,8 +105,9 @@ export function createLeaderboardController(
   }
 
   function clearRows(): void {
-    leaderBadge.hidden = true;
-    leaderBadge.textContent = '';
+    position.hidden = true;
+    rank.textContent = '';
+    rankLabel.textContent = '';
     card.dataset.leader = 'false';
     fillRows(top, []);
     fillRows(nearby, []);
@@ -136,10 +122,10 @@ export function createLeaderboardController(
 
   function unrankedExplanation(): string {
     return receipt
-      ? 'Time saved · daily position unavailable.'
+      ? 'Saved · position unavailable.'
       : resultMode === 'practice'
-        ? 'Local time · not ranked.'
-        : 'This result is not confirmed on the daily standings.';
+        ? 'Not ranked.'
+        : '';
   }
 
   function render(view: LeaderboardView): void {
@@ -157,9 +143,14 @@ export function createLeaderboardController(
     fillRows(top, view.top);
     top.hidden = !view.top.length;
     if (view.viewer === 'signed-out') {
-      me.textContent = 'Sign in to save a daily best and see your position.';
+      me.textContent =
+        resultMode === 'practice'
+          ? 'Not ranked · sign in to save a daily time.'
+          : 'Sign in to save a daily time.';
     } else if (view.me) {
-      me.textContent = `Best ${seconds(view.me.finishTicks)} · #${view.me.rank}`;
+      me.textContent = receipt
+        ? 'Saved · position unavailable.'
+        : unrankedExplanation();
       const additional = view.nearby.filter(
         (row) =>
           !view.top.some(
@@ -183,26 +174,26 @@ export function createLeaderboardController(
         ? 'Time saved · your daily position is not available yet.'
         : 'You have no saved daily time yet.';
     }
-    if (receipt && view.outcome) {
-      card.dataset.best = String(view.outcome.isPersonalBest);
+    const presentation = resultPosition(view, receipt);
+    if (presentation) {
+      card.dataset.best = String(view.outcome?.isPersonalBest);
+      position.hidden = false;
+      rank.textContent = presentation.rank;
+      rankLabel.textContent = presentation.label;
+      me.textContent = '';
       const kicker = document.getElementById('card-kicker');
-      if (kicker)
-        kicker.textContent = view.outcome.isPersonalBest
-          ? 'Personal best'
-          : 'Time saved';
+      if (kicker) kicker.textContent = presentation.kicker;
+      outcome.textContent = presentation.delta;
+      outcome.hidden = !presentation.delta;
     }
     const leaderLabel = verifiedLeaderLabel(view, receipt);
     if (leaderLabel) {
-      leaderBadge.textContent = leaderLabel;
-      leaderBadge.hidden = false;
       card.dataset.leader = 'true';
       if (celebratedAttempt !== currentAttempt) {
         celebratedAttempt = currentAttempt;
         onVerifiedLeader?.(currentAttempt);
       }
     }
-    outcome.textContent = outcomeText(view, receipt);
-    outcome.hidden = !outcome.textContent;
   }
 
   async function load(): Promise<void> {
@@ -217,9 +208,7 @@ export function createLeaderboardController(
     status.textContent = 'Loading daily standings…';
     refresh.disabled = true;
     clearRows();
-    me.textContent = receipt
-      ? 'Time saved · loading your daily position…'
-      : unrankedExplanation();
+    me.textContent = receipt ? 'Updating standings…' : unrankedExplanation();
     try {
       const value = await withRequestDeadline(
         (signal) =>

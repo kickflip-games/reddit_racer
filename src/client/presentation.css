@@ -403,6 +403,274 @@
   }
 }
 
+/* Reddit finish presentation only. The race viewport and other editions are unchanged. */
+html[data-edition='reddit']
+  #race[data-phase='finished']
+  :is(#restart-button, .timing, #verification-status) {
+  display: none;
+}
+html[data-edition='reddit'] .results-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] {
+  width: min(336px, calc(100% - 32px));
+  max-height: calc(100% - var(--footer-clearance) - 14px);
+  padding: 14px;
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  margin: 0 0 4px;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .challenge-heading {
+  margin: 0;
+  font-size: 11px;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .result-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] .finish-time {
+  font-size: clamp(38px, 11vw, 48px);
+  line-height: 1;
+  margin: 0;
+  gap: 6px;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .finish-time
+  small {
+  font-size: 14px;
+}
+html[data-edition='reddit'] .result-position {
+  text-align: right;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+html[data-edition='reddit'] .result-position[hidden] {
+  display: none;
+}
+html[data-edition='reddit'] .result-position strong {
+  display: block;
+  font-family: var(--time-font);
+  font-size: 30px;
+  font-weight: 800;
+}
+html[data-edition='reddit'] .result-position span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  margin-top: 4px;
+  color: var(--muted);
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  :is(#card-copy, .result-summary, .practice-result) {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  :is(#card-copy:empty, #leaderboard-me:empty, #leaderboard-outcome:empty) {
+  display: none;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .result-summary
+  p {
+  margin: 0;
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] .start-actions,
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .start-actions:has(#ranked-ghost-choices:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] #retry-button {
+  min-height: 48px;
+  width: 100%;
+  font-size: 16px;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  #ranked-ghost-choices {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+  gap: 0 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  #ranked-ghost-choices[hidden] {
+  display: none;
+}
+html[data-edition='reddit'] #ranked-ghost-choices label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+html[data-edition='reddit'] #ranked-ghost-choice {
+  appearance: auto;
+  width: auto;
+  min-width: 105px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-edition='reddit'] #ranked-ghost-status {
+  grid-column: 1 / -1;
+  max-width: 250px;
+  margin: 0 0 4px;
+  line-height: 1.3;
+  font-size: 11px;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .home-secondary {
+  gap: 0 20px;
+  margin-top: 0;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .home-secondary
+  button.secondary-button {
+  min-height: 44px;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+html[data-edition='reddit'] #race .race-card[data-result='true'] .leaderboard {
+  margin: 0;
+  padding-top: 0;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  #leaderboard-title {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+}
+html[data-edition='reddit'] #leaderboard-title::-webkit-details-marker {
+  display: none;
+}
+html[data-edition='reddit'] #leaderboard-title::after {
+  content: '⌄';
+  font-size: 18px;
+}
+html[data-edition='reddit']
+  #leaderboard-details[open]
+  #leaderboard-title::after {
+  transform: rotate(180deg);
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  .leaderboard-rows {
+  max-height: min(24dvh, 144px);
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  #leaderboard-day {
+  display: none;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  :is(button, select, summary):focus:not(:focus-visible) {
+  outline: none;
+}
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  :is(button, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-height: 480px) and (min-width: 481px) {
+  html[data-edition='reddit'] #race .race-card[data-result='true'] {
+    width: 360px;
+    padding: 10px;
+  }
+  html[data-edition='reddit']
+    #race
+    .race-card[data-result='true']
+    .finish-time {
+    font-size: 38px;
+  }
+  html[data-edition='reddit']
+    #race
+    .race-card[data-result='true']
+    .result-numbers {
+    margin: 6px 0;
+  }
+  html[data-edition='reddit']
+    #race
+    .race-card[data-result='true']
+    .start-actions:has(#ranked-ghost-choices:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+  }
+  html[data-edition='reddit'] #ranked-ghost-choice {
+    min-width: 88px;
+  }
+}
+
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true']
+  #result-summary:not(:has(p:not([hidden]):not(:empty))) {
+  display: none;
+}
+
+html[data-edition='reddit']
+  #race
+  .race-card[data-result='true'][data-best='false']
+  #leaderboard-outcome {
+  color: var(--muted);
+  font-weight: 500;
+}
+
 /* Small account detail, shared by home and verified results. */
 .daily-streak {
   float: right;

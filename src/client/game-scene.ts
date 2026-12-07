@@ -105,6 +105,22 @@ export function initializeGame(
 ): GameSceneController {
   const lifetime = new AbortController();
   const eventOptions = { signal: lifetime.signal };
+  const redditResults = document.documentElement.dataset.edition === 'reddit';
+  let keyboardInteraction = false;
+  window.addEventListener(
+    'keydown',
+    () => {
+      keyboardInteraction = true;
+    },
+    eventOptions
+  );
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      keyboardInteraction = false;
+    },
+    eventOptions
+  );
   const sceneAssets = createSceneAssetCache();
   function element(id: string): HTMLElement {
     const found = document.getElementById(id);
@@ -126,6 +142,31 @@ export function initializeGame(
   const lapProgress = progressElement;
   const lapProgressLabel = element('lap-progress-label');
   const card = element('card');
+  let resultPointerArmed = false;
+  card.addEventListener(
+    'pointerdown',
+    () => {
+      resultPointerArmed = true;
+    },
+    eventOptions
+  );
+  card.addEventListener(
+    'click',
+    (event) => {
+      // A race touch may end over a newly appeared result action. Only a fresh
+      // press on the card may activate pointer actions; keyboard clicks stay valid.
+      if (
+        redditResults &&
+        card.dataset.result === 'true' &&
+        event.detail > 0 &&
+        !resultPointerArmed
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    { ...eventOptions, capture: true }
+  );
   const cardTitle = element('card-title');
   const cardCopy = element('card-copy');
   const viewportMessage = element('viewport-message');
@@ -273,6 +314,12 @@ export function initializeGame(
   }
   function localResultText(result: LocalBestResult, ticks: number): string {
     const delta = ticks - result.bestTicks;
+    if (redditResults)
+      return result.isNewBest
+        ? 'Local best'
+        : delta === 0
+          ? 'Local best'
+          : `+${formatTime(delta / SIMULATION_HZ)}s from local best`;
     return `Best ${formatTime(result.bestTicks / SIMULATION_HZ)} s${delta > 0 ? ` · +${formatTime(delta / SIMULATION_HZ)} s` : ''}`;
   }
   function showFinishTime(ticks: number): void {
@@ -1054,8 +1101,12 @@ export function initializeGame(
     cardCopy.textContent = result.status === 'verified' ? '' : result.message;
     if (result.status === 'verified' && result.finishTicks !== undefined) {
       showFinishTime(result.finishTicks);
-      cardTitle.textContent = `${formatTime(result.finishTicks / SIMULATION_HZ)} seconds`;
-      element('card-kicker').textContent = 'Time saved';
+      cardTitle.textContent = redditResults
+        ? 'Lap complete'
+        : `${formatTime(result.finishTicks / SIMULATION_HZ)} seconds`;
+      element('card-kicker').textContent = redditResults
+        ? 'Lap complete'
+        : 'Time saved';
     } else {
       element('card-kicker').textContent =
         result.status === 'unavailable'
@@ -1066,6 +1117,7 @@ export function initializeGame(
   }
   function showOutcome(): void {
     if (!racing || driver.active) return;
+    resultPointerArmed = false;
     racing = false;
     release();
     const state = driver.state;
@@ -1110,7 +1162,9 @@ export function initializeGame(
         ]
       );
       showFinishTime(finishTicks);
-      cardTitle.textContent = `${formatTime(finishTicks / SIMULATION_HZ)} seconds`;
+      cardTitle.textContent = redditResults
+        ? 'Lap complete'
+        : `${formatTime(finishTicks / SIMULATION_HZ)} seconds`;
       cardCopy.textContent = '';
       element('card-kicker').textContent = '';
       if (attemptMode === 'ranked' && options.onFinish) {
@@ -1118,7 +1172,9 @@ export function initializeGame(
         verificationStatus('pending', 'Saving your time…');
         card.dataset.outcome = 'pending';
         cardCopy.textContent = 'Saving your time…';
-        element('card-kicker').textContent = 'Saving time';
+        element('card-kicker').textContent = redditResults
+          ? 'Lap complete'
+          : 'Saving time';
         const result = {
           attemptId: id,
           replay: rankedDriver.replay,
@@ -1151,7 +1207,8 @@ export function initializeGame(
     retry.hidden = false;
     card.hidden = false;
     card.scrollTop = 0;
-    cardTitle.focus({ preventScroll: true });
+    if (!redditResults || keyboardInteraction)
+      cardTitle.focus({ preventScroll: true });
   }
   function startCountdown(): void {
     closeSettings();
@@ -1200,7 +1257,8 @@ export function initializeGame(
     retry.hidden = false;
     card.hidden = false;
     card.scrollTop = 0;
-    cardTitle.focus({ preventScroll: true });
+    if (!redditResults || keyboardInteraction)
+      cardTitle.focus({ preventScroll: true });
   }
   function beginRace(): void {
     if (
@@ -1473,7 +1531,8 @@ export function initializeGame(
       viewportMessage.focus({ preventScroll: true });
     }
     raceRoot.inert = !usable;
-    if (restoreFocus && !card.hidden) cardTitle.focus({ preventScroll: true });
+    if (restoreFocus && !card.hidden && (!redditResults || keyboardInteraction))
+      cardTitle.focus({ preventScroll: true });
     viewportDirty = true;
     if (!next.drawable) {
       refreshCameraViewport();

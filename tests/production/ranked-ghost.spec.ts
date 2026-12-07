@@ -126,6 +126,13 @@ async function launch(page: Page, nearMidnight = false) {
     });
   });
   await page.clock.install({ time: new Date(noon) });
+  // Bound presentation work in UI fixtures; the actual simulation/replay stays
+  // at 120 Hz. Input, finish ticks and ghost timing are still asserted exactly.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 50);
+    window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+  });
   await page.goto('/splash.html');
   await page.locator('#start-button').click();
   await expect(page.locator('html')).toHaveAttribute(

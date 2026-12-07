@@ -168,7 +168,11 @@ async function drive(
       });
       await session.send('Input.dispatchTouchEvent', {
         type: held ? 'touchStart' : 'touchEnd',
-        touchPoints: held ? [{ x: 180, y: 240, id: 1 }] : [],
+        // Finish can reveal the results card before touchEnd. Keep the final
+        // synthetic tap away from its Practice/Retry buttons in landscape.
+        touchPoints: held
+          ? [{ x: (page.viewportSize()?.width ?? 393) - 60, y: 90, id: 1 }]
+          : [],
       });
     } else if (held) await page.keyboard.down('Space');
     else await page.keyboard.up('Space');

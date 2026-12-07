@@ -64,12 +64,10 @@ for (const { width, height } of [
       await page
         .locator('.track-secondary button')
         .evaluateAll((nodes) => nodes.map((node) => node.id))
-    ).toEqual([
-      'next-practice-button',
-      'daily-mode-button',
-      'share-track-button',
-      'copy-seed-button',
-    ]);
+    ).toEqual(['next-practice-button', 'daily-mode-button']);
+    // Sharing is on the race card on release/daily-lap, outside Settings.
+    await expect(page.locator('#card #share-track-button')).toHaveCount(1);
+    await expect(page.locator('#card #copy-seed-button')).toHaveCount(1);
     await page.screenshot({
       path: info.outputPath('settings-presentation.png'),
     });

@@ -1,3 +1,7 @@
+import {
+  compareCornerBraking,
+  type CornerEvidence,
+} from './preview-corner-braking';
 import { playableJumpFlight } from './jump-flight';
 import { findTrackCrossings, crossingHeadroom } from './track-crossings';
 import {
@@ -152,10 +156,12 @@ export type QualityAssessment = {
   structure: StructuralAssessment;
   metrics: QualityMetrics | null;
   fastReplay: Replay | null;
+  cornerEvidence?: CornerEvidence[];
   work: QualityWork;
   search: { peaks: BrakingPeak[]; widths: number[] };
 };
 export type QualityOptions = {
+  previewCornerBraking?: boolean;
   thresholds?: Partial<QualityThresholds>;
   structure?: StructuralOptions;
 };
@@ -256,12 +262,14 @@ function experimentalFastCodes(
   run: BotRun,
   thresholds: QualityThresholds,
   hold: BotRunSummary,
-  hybridGapCount: number
+  hybridGapCount: number,
+  previewCornerBraking = false
 ): string[] {
   const summary = run.summary;
   const codes: string[] = [];
   if (unsafeCrestRun(summary)) codes.push('unsafe-crest-flight');
   if (
+    !previewCornerBraking &&
     (summary.airborneEvents?.filter(
       (flight) =>
         !flight.crossesGap &&
@@ -283,7 +291,8 @@ function experimentalFastCodes(
     if (typeof holdTicks === 'number' && fastTicks !== null)
       cleanGain += holdTicks - fastTicks;
   }
-  if (cleanGain < 60) codes.push('no-recovery-free-braking-gain');
+  if (!previewCornerBraking && cleanGain < 60)
+    codes.push('no-recovery-free-braking-gain');
   return codes;
 }
 function smoothness(track: Track): {
@@ -325,12 +334,14 @@ export function assessTrackQuality(
 ): QualityAssessment {
   if (
     Object.keys(options).some(
-      (key) => !['thresholds', 'structure'].includes(key)
+      (key) =>
+        !['thresholds', 'structure', 'previewCornerBraking'].includes(key)
     )
   )
     throw new Error('Unknown track quality option');
   const hybrid = isHybridCourseVersion(track.generatorVersion);
   const experimental = isPlaygroundCourseVersion(track.generatorVersion);
+  const cornerBraking = hybrid && options.previewCornerBraking === true;
   const hybridGapCount = hybrid ? (track.jumps?.length ?? 0) : 0;
   const limits = hybrid
     ? { ...EXPERIMENTAL_RHYTHM_LIMITS, longestStraight: 170, minElevation: 6 }
@@ -458,8 +469,13 @@ export function assessTrackQuality(
               summary.elapsedTicks * thresholds.maxFastOffRoadFraction &&
             summary.meaningfulLifts >= thresholds.minMeaningfulLifts &&
             summary.meaningfulLifts <= thresholds.maxMeaningfulLifts &&
-            experimentalFastCodes(run, thresholds, hold, hybridGapCount)
-              .length === 0
+            experimentalFastCodes(
+              run,
+              thresholds,
+              hold,
+              hybridGapCount,
+              cornerBraking
+            ).length === 0
           );
         }
       )
@@ -484,7 +500,13 @@ export function assessTrackQuality(
   };
   if (experimental) {
     codes.push(
-      ...experimentalFastCodes(search.fast, thresholds, hold, hybridGapCount)
+      ...experimentalFastCodes(
+        search.fast,
+        thresholds,
+        hold,
+        hybridGapCount,
+        cornerBraking
+      )
     );
     if (cautious.recoveryCount || unsafeCrestRun(cautious))
       codes.push('unsafe-cautious-line');
@@ -522,7 +544,7 @@ export function assessTrackQuality(
     if ((fast.airborneCornerTicks ?? 0) > 0 || (fast.maxAirHeight ?? 0) > 6)
       codes.push('unsafe-jump-landing');
   }
-  if (!hold.finished) codes.push('hold-unfinished');
+  if (!cornerBraking && !hold.finished) codes.push('hold-unfinished');
   if (!cautious.finished) codes.push('cautious-unfinished');
   if (!fast.finished || fast.seconds === null) codes.push('fast-unfinished');
   else if (
@@ -530,7 +552,8 @@ export function assessTrackQuality(
     fast.seconds > thresholds.maxFastSeconds
   )
     codes.push('fast-duration');
-  if (gainTicks < thresholds.minGainTicks) codes.push('no-braking-benefit');
+  if (!cornerBraking && gainTicks < thresholds.minGainTicks)
+    codes.push('no-braking-benefit');
   if (
     fast.meaningfulLifts < thresholds.minMeaningfulLifts ||
     fast.meaningfulLifts > thresholds.maxMeaningfulLifts
@@ -558,6 +581,11 @@ export function assessTrackQuality(
     }
   }
   result.fastReplay = fast.finished ? search.fast.replay : null;
+  if (cornerBraking && !codes.length && result.fastReplay) {
+    result.cornerEvidence = compareCornerBraking(track, result.fastReplay);
+    if (result.cornerEvidence.length < 2)
+      codes.push('insufficient-corner-braking');
+  }
   if (
     (isVarietyCourseVersion(track.generatorVersion) ||
       track.generatorVersion === 'linked-circuits-v5' ||

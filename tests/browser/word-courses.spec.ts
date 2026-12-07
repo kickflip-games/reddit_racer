@@ -7,6 +7,8 @@ test('Other tracks accepts a word, uses plain words and mobile settings usabilit
   page.on('pageerror', (e) => errors.push(e.message));
   const calls: string[] = [];
   await page.route('**/api/trpc/**', (route) => {
+    if (route.request().url().includes('/dailyStreak'))
+      return route.fulfill({ json: { result: { data: null } } });
     calls.push(route.request().url());
     return route.fulfill({
       status: 500,
@@ -27,7 +29,7 @@ test('Other tracks accepts a word, uses plain words and mobile settings usabilit
   await page.locator('#course-word').fill('v1:  ＢＡＮＡＮＡ  ');
   await page.locator('#word-course-submit').click();
   await waitForSceneAssets(page);
-  await expect(page.locator('#settings-dialog')).not.toBeVisible();
+  await expect(page.locator('#practice-dialog')).not.toBeVisible();
   await expect(page.locator('#race')).toHaveAttribute(
     'data-track-hash',
     banana!

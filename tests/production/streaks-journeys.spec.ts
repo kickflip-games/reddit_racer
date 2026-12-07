@@ -278,6 +278,9 @@ test('built daily home and verified results show compact account streak and orde
   await page.clock.runFor(300);
   await expect(page.locator('#card')).toHaveCSS('opacity', '1');
   await assertFit();
+  await expect(
+    page.getByRole('heading', { name: 'The Daily Lap', exact: true })
+  ).toBeHidden();
   await page.screenshot({ path: info.outputPath('daily-results-streak.png') });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('#daily-streak svg')).toHaveCSS(

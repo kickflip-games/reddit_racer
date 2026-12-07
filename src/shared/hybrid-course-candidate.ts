@@ -1,3 +1,12 @@
+import { buildFunkyRoute, type FunkyPiece } from './funky-component-preview';
+import { footprintFromJoinedBays } from './freeform-footprint-preview';
+import {
+  findDoubleApex,
+  hullCoverage,
+  sequenceBends,
+} from './sequence-preview';
+import { lightningBolt as previewLightning } from './preview-lightning-route';
+import { joinedComponentRoute } from './section-join-preview';
 import { paperclipRoute, paperclipCrest } from './paperclip-route';
 import { pretzelRoute } from './pretzel-route';
 import { lightningBolt } from './lightning-bolt-route';
@@ -302,14 +311,24 @@ function placeGap(
   crossings: TrackCrossing[],
   random: Random,
   curved: boolean,
-  afterTurn = false
+  afterTurn = false,
+  reservedRunway?: Window
 ) {
   const span = curved ? between(random, 40, 43) : between(random, 41, 45);
   const length = between(random, 7.5, 9.8);
   const rampOffset = between(random, 0.4, 0.43) * span;
   const candidates: { ramp: CourseHill; jump: TrackJump; score: number }[] = [];
-  for (let from = 24; from + span + 12 < flat.totalLength - 20; from += 4) {
+  for (
+    let from = 24;
+    from + span + 12 < flat.totalLength - 20;
+    from += reservedRunway ? 2 : 4
+  ) {
     const end = from + span;
+    if (
+      reservedRunway &&
+      (from - 14 < reservedRunway.from || end + 35 > reservedRunway.to)
+    )
+      continue;
     if (
       crossings.some(({ lowerS, upperS }) =>
         [lowerS, upperS].some(
@@ -467,11 +486,21 @@ function placeCrests(
   return hills;
 }
 
+export type WorkshopOptions = {
+  piece?: FunkyPiece;
+  composition?: 'footprint' | 'fold' | 'double' | 'under';
+  jump?: boolean;
+  tuned: boolean;
+  featureFirst?: boolean;
+};
+
+/** Workshop options are supplied only by offline tooling, never inferred from a public seed. */
 export function generateHybridCourseCandidate(
   seed: string,
   attempt: number,
   version: HybridCourseVersion = HYBRID_COURSE_VERSION,
-  scheduledFamily?: HybridCourseFamily
+  scheduledFamily?: HybridCourseFamily,
+  preview?: WorkshopOptions
 ): CircuitCandidate {
   if (
     !seed ||
@@ -481,7 +510,12 @@ export function generateHybridCourseCandidate(
     attempt > HYBRID_COURSE_CONFIG.maxAttempts
   )
     throw new Error('Unsupported hybrid course seed or attempt');
+  const footprint = preview?.composition === 'footprint';
+  const folded = preview?.composition === 'fold';
+  const doubleApex = preview?.composition === 'double';
+  const underOver = preview?.composition === 'under';
   const requiresGap =
+    preview?.jump === true ||
     scheduledFamily === 'boomerang-gap' ||
     (attempt <= EXPERIMENTAL_PRIMARY_CANDIDATES &&
       (!scheduledFamily || scheduledFamily === 'ridge-switchbacks') &&
@@ -492,7 +526,22 @@ export function generateHybridCourseCandidate(
   const candidateSeed = `${seed}:attempt:${attempt}`;
   const layout = courseRandomFor(`${version}|layout|${candidateSeed}`);
   const elevation = courseRandomFor(`${version}|elevation|${candidateSeed}`);
-  const route = ROUTES[family](layout, curved);
+  const route = preview?.piece
+    ? buildFunkyRoute(preview.piece, layout, preview.tuned)
+    : footprint
+      ? (footprintFromJoinedBays(
+          layout,
+          preview?.featureFirst && requiresGap
+        ) ?? previewLightning(layout, curved, 'fold'))
+      : folded
+        ? previewLightning(layout, curved, 'fold')
+        : doubleApex
+          ? previewLightning(layout, curved, 'double')
+          : underOver
+            ? attempt % 3 === 0
+              ? joinedComponentRoute(layout, 'loop-two')
+              : previewLightning(layout, curved, 'under')
+            : ROUTES[family](layout, curved);
   const rounded = roundedRoute(
     { ...route, length: route.length - (curved ? 15 : 0) },
     layout
@@ -514,16 +563,22 @@ export function generateHybridCourseCandidate(
     },
   });
   let points: typeof dense;
+  let jumpWindow:
+    readonly [{ x: number; z: number }, { x: number; z: number }] | undefined;
   if (curved) {
     const layoutResult = curveHybridLayout(
       rounded,
       requiresGap,
       layout,
-      family === 'corkscrew-hill'
+      family === 'corkscrew-hill' ||
+        preview?.piece === 'boomerang' ||
+        Boolean(preview?.featureFirst && route.crossings),
+      preview?.featureFirst
     );
     if (!layoutResult.runway) return reject('gap-runway');
     if (!layoutResult.points.length) return reject('start-straight');
     points = layoutResult.points;
+    jumpWindow = layoutResult.jumpWindow;
   } else {
     const startLine = straights
       .filter((line) => line.length >= 38)
@@ -569,13 +624,22 @@ export function generateHybridCourseCandidate(
     )
   )
     return reject('corner-radius');
-  if (longestHybridSweeper(flat) < 28) return reject('missing-sweeper');
+  if (!preview?.featureFirst && longestHybridSweeper(flat) < 28)
+    return reject('missing-sweeper');
   const crossings = findTrackCrossings(flat);
   if (
     crossings.length !== route.crossings ||
     crossings.some(({ angle }) => angle < EXPERIMENTAL_CROSSING_ANGLE)
   )
     return reject('crossing-layout');
+  if (
+    (folded || footprint) &&
+    (crossings.length !== 0 || hullCoverage(flat) > (footprint ? 0.83 : 0.78))
+  )
+    return reject('fold-still-oval');
+  if (doubleApex && (!findDoubleApex(flat) || hullCoverage(flat) > 0.815))
+    return reject('oval-or-missing-double');
+  if (underOver && crossings.length !== 1) return reject('no-crossover');
   const summitExit =
     family === 'corkscrew-hill'
       ? (upper: number) =>
@@ -590,10 +654,46 @@ export function generateHybridCourseCandidate(
               Math.abs(curvature) >= 0.045
           )
       : undefined;
-  const bridges = placeBridges(flat, crossings, elevation, summitExit);
+  const bridgeApproach =
+    preview?.piece === 'boomerang'
+      ? (upper: number) =>
+          crossings.every((c) => {
+            const lower = Math.min(c.lowerS, c.upperS);
+            return (
+              upper === Math.max(c.lowerS, c.upperS) &&
+              upper - lower >= flat.totalLength * 0.16 &&
+              sequenceBends(flat).some(
+                (b) =>
+                  b.apex > lower + 15 && b.apex < upper - 15 && b.angle >= 2.35
+              )
+            );
+          })
+      : underOver
+        ? (upper: number) =>
+            crossings.every(
+              (c) =>
+                upper === Math.max(c.lowerS, c.upperS) &&
+                upper - Math.min(c.lowerS, c.upperS) >= flat.totalLength * 0.2
+            )
+        : summitExit;
+  const bridges = placeBridges(flat, crossings, elevation, bridgeApproach);
   if (!bridges) return reject('bridge-approach');
+  const nearbyS = ({ x, z }: { x: number; z: number }) =>
+    flat.samples.reduce((a, b) =>
+      (a.x - x) ** 2 + (a.z - z) ** 2 < (b.x - x) ** 2 + (b.z - z) ** 2 ? a : b
+    ).s;
+  const runway = jumpWindow
+    ? { from: nearbyS(jumpWindow[0]), to: nearbyS(jumpWindow[1]) }
+    : undefined;
   const gap = requiresGap
-    ? placeGap(flat, crossings, elevation, curved, family === 'boomerang-gap')
+    ? placeGap(
+        flat,
+        crossings,
+        elevation,
+        curved,
+        family === 'boomerang-gap',
+        runway
+      )
     : undefined;
   if (requiresGap && !gap) return reject('gap-runway');
   const exclusions = bridges.map(bridgeWindow);
@@ -604,13 +704,20 @@ export function generateHybridCourseCandidate(
     });
   const ridge = placeRidge(flat, exclusions, crossings, elevation);
   if (!ridge) return reject('ridge-layout');
-  const crests = placeCrests(flat, exclusions, elevation, curved);
-  if (crests.length < 2) return reject('crest-layout');
+  // Let a bridge or jump stand alone. On technical flat sections the broad
+  // ridge supplies elevation without surprise takeoffs at hairpin entries.
+  const crests = preview?.featureFirst
+    ? bridges.length || gap
+      ? []
+      : placeCrests(flat, exclusions, elevation, curved).slice(0, 1)
+    : placeCrests(flat, exclusions, elevation, curved);
+  if (!preview?.featureFirst && crests.length < 2)
+    return reject('crest-layout');
   if (family === 'paperclip' && !paperclipCrest(flat, crests))
     return reject('paperclip-crest-between-returns');
   const track = raiseRoad(flat, bridges, [
     ...crests,
-    ridge,
+    ...(ridge ? [ridge] : []),
     ...(gap ? [gap.ramp] : []),
   ]);
   if (gap) {

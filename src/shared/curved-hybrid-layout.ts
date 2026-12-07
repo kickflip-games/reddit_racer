@@ -6,7 +6,11 @@ type Straight = RoundedRoute['straights'][number];
 type Point = RoundedRoute['dense'][number];
 type Runway = { from: number; to: number };
 type Random = () => number;
-type CurvedLayout = { points: Point[]; runway: boolean };
+type CurvedLayout = {
+  points: Point[];
+  runway: boolean;
+  jumpWindow?: readonly [Point, Point];
+};
 const range = (random: Random, min: number, max: number) =>
   min + (max - min) * random();
 
@@ -102,15 +106,19 @@ export function curveHybridLayout(
   rounded: RoundedRoute,
   requiresGap: boolean,
   random: Random,
-  avoidCrossingStart = false
+  avoidCrossingStart = false,
+  reserveFeatureFirst = false
 ): CurvedLayout {
   const { dense, straights } = rounded;
+  const runwayMinimum = reserveFeatureFirst ? 98 : 78;
   const jumpLine = requiresGap
     ? straights
-        .filter((line) => line.length >= 78)
+        .filter((line) => line.length >= runwayMinimum)
         .map((line) => ({
           line,
-          score: Math.min(line.length, 102) + random() * 19,
+          score:
+            Math.min(line.length, reserveFeatureFirst ? 140 : 102) +
+            random() * 19,
         }))
         .sort((a, b) => b.score - a.score)[0]?.line
     : undefined;
@@ -131,15 +139,22 @@ export function curveHybridLayout(
   const points: Point[] = [];
   let cursor = 0;
   let seam = 0;
+  let jumpWindow: readonly [Point, Point] | undefined;
   for (const line of straights) {
     points.push(...dense.slice(cursor, line.index));
     cursor = line.index;
     if (line === jumpLine || line === startLine) {
       const runway = reserveRunway(
         line.length,
-        line === jumpLine ? range(random, 77, 81) : range(random, 39, 45),
+        line === jumpLine
+          ? reserveFeatureFirst
+            ? range(random, 97, 102)
+            : range(random, 77, 81)
+          : range(random, 39, 45),
         random
       );
+      if (line === jumpLine && reserveFeatureFirst)
+        jumpWindow = [along(line, runway.from), along(line, runway.to)];
       bow(points, line, 0, runway.from, random);
       if (line === startLine) {
         seam = points.length;
@@ -147,11 +162,38 @@ export function curveHybridLayout(
       }
       bow(points, line, runway.to, line.length, random);
     } else if (line.length >= 39) {
-      bow(points, line, 0, line.length, random);
+      // Protect the two local bridge spans from decorative corridor bows.
+      const contact = reserveFeatureFirst
+        ? crossings
+            .map(({ x, z }) => {
+              const dx = line.to.x - line.from.x,
+                dz = line.to.z - line.from.z;
+              const s =
+                ((x - line.from.x) * dx + (z - line.from.z) * dz) / line.length;
+              const normal =
+                Math.abs((x - line.from.x) * dz - (z - line.from.z) * dx) /
+                line.length;
+              return { s, normal };
+            })
+            .find(
+              ({ s, normal }) => s > 10 && s < line.length - 10 && normal < 0.01
+            )
+        : undefined;
+      if (contact) {
+        bow(points, line, 0, Math.max(0, contact.s - 17), random);
+        bow(
+          points,
+          line,
+          Math.min(line.length, contact.s + 17),
+          line.length,
+          random
+        );
+      } else bow(points, line, 0, line.length, random);
     }
   }
   return {
     points: [...points.slice(seam), ...points.slice(0, seam)],
     runway: true,
+    ...(jumpWindow ? { jumpWindow } : {}),
   };
 }

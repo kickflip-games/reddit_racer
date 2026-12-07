@@ -12,7 +12,6 @@ import {
   generateWordPracticeCourse,
   generatePracticeCourse,
   generateRandomWordPracticeCourse,
-  generateLayoutPracticeCourse,
 } from './practice-course';
 import {
   DailyCourseIntegrityError,
@@ -28,13 +27,7 @@ import { createLeaderboardController } from './leaderboard-client';
 import { createTodayRaceController } from './today-race-client';
 import { createDailyHistoryController } from './daily-history-client';
 import { dailyJourney } from './devvit-journey';
-import {
-  courseNames,
-  dailyCourseName,
-  practiceLayouts,
-  renderCoursePreview,
-  type PracticeLayout,
-} from './course-preview';
+import { renderCoursePreview } from './course-preview';
 
 function element(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -169,9 +162,9 @@ function renderDailyMode(): void {
           : "Today's race";
   element('retry-label').textContent =
     attemptPresentation === 'preparing' ? 'Preparing…' : 'Try again';
-  element('home-mode').textContent = dailyArchived
-    ? 'Archive practice'
-    : "Today's race";
+  const homeMode = element('home-mode');
+  homeMode.hidden = !dailyArchived && attemptPresentation !== 'practice';
+  homeMode.textContent = dailyArchived ? 'Archive practice' : 'Unranked';
   element('track-note').textContent = '';
 }
 function showDailyCourse(view: DailyChallengeView): () => void {
@@ -251,6 +244,7 @@ function prepareCourse(mode: PlayMode): void {
   element('card').dataset.best = 'false';
   element('card').dataset.result = 'false';
   element('card').dataset.outcome = '';
+  element('home-mode').hidden = false;
   element('home-mode').textContent = 'Loading circuit';
   element('finish-time').hidden = true;
   element('practice-result').hidden = true;
@@ -286,8 +280,7 @@ async function boot(
   mode: PlayMode,
   seed?: string,
   wordRequest?: { input: string },
-  shareRaw?: string,
-  layout?: PracticeLayout
+  shareRaw?: string
 ): Promise<void> {
   const focusWhenReady = courseGeneration > 0;
   const version = ++courseGeneration;
@@ -297,9 +290,17 @@ async function boot(
       const shared =
         shareRaw === undefined ? undefined : parseTrackShare(shareRaw);
       if (shared) wordRequest = { input: shared.seed };
-      const course = layout
-        ? await generateLayoutPracticeCourse(layout)
-        : wordRequest
+      const workshop =
+        import.meta.env.VITE_DAILY_LAP_WORKSHOP === '1' &&
+        !shared &&
+        wordRequest
+          ? await (
+              await import('./track-workshop')
+            ).loadWorkshopPractice(wordRequest.input)
+          : null;
+      const course =
+        workshop ??
+        (wordRequest
           ? await generateWordPracticeCourse(
               wordRequest.input,
               shared?.generator
@@ -310,7 +311,7 @@ async function boot(
               ? await (
                   await import('./legacy-practice-fixture')
                 ).generateLegacyPracticeFixture(seed)
-              : await generateWordPracticeCourse(seed);
+              : await generateWordPracticeCourse(seed));
       if (version !== courseGeneration) return;
       if (shared) await verifySharedTrack(shared, course.track);
       if (version !== courseGeneration) return;
@@ -332,12 +333,7 @@ async function boot(
       element('home-mode').textContent = 'Practice';
       element('retry-label').textContent = 'Retry';
       const selectedWord = course.wordCourse ?? null;
-      renderCoursePreview(
-        course.track,
-        layout
-          ? courseNames[layout]
-          : (selectedWord?.word ?? 'Practice circuit')
-      );
+      renderCoursePreview(course.track);
       if (selectedWord) trackSharing.set(selectedWord.code, course.track);
       const practiceSeed = element('practice-seed');
       practiceSeed.dataset.seed = course.seed;
@@ -365,10 +361,16 @@ async function boot(
     const course = await loadCourse();
     if (version !== courseGeneration) return;
     const leaderboard = course.daily
-      ? createLeaderboardController(course.daily.challenge, (attemptId) => {
-          if (version === courseGeneration)
-            scene?.celebrateVerifiedLeader(attemptId);
-        })
+      ? createLeaderboardController(
+          course.daily.challenge,
+          (attemptId) => {
+            if (version === courseGeneration)
+              scene?.celebrateVerifiedLeader(attemptId);
+          },
+          import.meta.env.VITE_DAILY_LAP_PACE_CAR === '1'
+            ? course.track
+            : undefined
+        )
       : null;
     cleanupLeaderboard = leaderboard?.dispose;
     const hooks = course.daily
@@ -430,7 +432,7 @@ async function boot(
     source.dataset.fallback = String(course.fallbackUsed);
     if (course.daily) {
       cleanupDaily = showDailyCourse(course.daily);
-      renderCoursePreview(course.track, dailyCourseName(course.track));
+      renderCoursePreview(course.track);
     } else if (course.dailyUnavailable) {
       element('start-label').textContent = 'Start practice';
       element('home-mode').textContent = 'Practice · daily unavailable';
@@ -496,17 +498,10 @@ async function boot(
 }
 
 const practiceDialog = element('practice-dialog');
-const layoutSelect = element('practice-layout');
-if (
-  !(practiceDialog instanceof HTMLDialogElement) ||
-  !(layoutSelect instanceof HTMLSelectElement)
-)
+if (!(practiceDialog instanceof HTMLDialogElement))
   throw new Error('Missing practice picker');
-for (const layout of practiceLayouts)
-  layoutSelect.add(new Option(courseNames[layout], layout));
 element('practice-button').addEventListener('click', () => {
   if (practiceDialog.open) return;
-  layoutSelect.value = '';
   const seedOptions = element('practice-seed-options');
   if (seedOptions instanceof HTMLDetailsElement) seedOptions.open = false;
   practiceDialog.showModal();
@@ -514,13 +509,6 @@ element('practice-button').addEventListener('click', () => {
 element('practice-close').addEventListener('click', () =>
   practiceDialog.close()
 );
-element('practice-layout-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const layout = practiceLayouts.find(
-    (candidate) => candidate === layoutSelect.value
-  );
-  if (layout) void boot('practice', undefined, undefined, undefined, layout);
-});
 element('next-practice-button').addEventListener(
   'click',
   () => void boot('practice')

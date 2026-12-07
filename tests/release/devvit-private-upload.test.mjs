@@ -348,9 +348,26 @@ test('private workflow is manual, immutable/protected and secret-scoped, sharing
   assert.deepEqual(Object.keys(w.on), ['workflow_dispatch']);
   assert.deepEqual(Object.keys(w.on.workflow_dispatch.inputs).sort(), [
     'confirm_private_upload',
+    'include_track_workshop',
     'source_sha',
     'version',
   ]);
+  const workshop = w.on.workflow_dispatch.inputs.include_track_workshop;
+  assert.equal(workshop.type, 'boolean');
+  assert.equal(workshop.default, false);
+  assert.equal(workshop.required, false);
+  const build = j.steps.find((step) => step.run === 'npm run build');
+  const workshopEnv = "${{ inputs.include_track_workshop && '1' || '0' }}";
+  assert.deepEqual(build.env, {
+    VITE_DAILY_LAP_WORKSHOP: workshopEnv,
+    VITE_DAILY_LAP_PACE_CAR: workshopEnv,
+  });
+  assert.equal(
+    j.steps.filter((step) =>
+      JSON.stringify(step.env ?? {}).includes('VITE_DAILY_LAP_WORKSHOP')
+    ).length,
+    1
+  );
   assert.equal(
     w.on.workflow_dispatch.inputs.confirm_private_upload.default,
     false

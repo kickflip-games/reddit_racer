@@ -49,14 +49,16 @@ for (const archived of [false, true]) {
     await page.goto('/game.html?daily=1');
     await waitForSceneAssets(page);
     await setRaceSettingsOpen(page, true);
-    await expect(page.locator('#ghost-toggle')).toBeVisible();
-    await expect(page.locator('#course-word')).toBeVisible();
+    await expect(page.locator('#ghost-toggle')).toBeHidden();
+    await expect(page.locator('#settings-dialog #course-word')).toHaveCount(0);
     await expect(page.locator('#daily-mode-button')).toBeHidden();
     await expect(page.locator('#daily-reset')).toContainText(
       archived ? 'Archived course' : 'UTC reset'
     );
     await page.locator('#sound-toggle').click();
-    await page.locator('#ghost-toggle').click();
+    await setRaceSettingsOpen(page, false);
+    await page.locator('#practice-button').click();
+    await page.locator('#word-course-open').click();
     await page.locator('#course-word').fill('banana');
     await page.locator('#word-course-submit').click();
     await expect(page.locator('#race')).toHaveAttribute(
@@ -74,10 +76,14 @@ for (const archived of [false, true]) {
       'aria-pressed',
       'false'
     );
+    await expect(page.locator('#ghost-toggle')).toBeVisible();
+    await page.locator('#ghost-toggle').click();
     await expect(page.locator('#ghost-toggle')).toHaveAttribute(
       'aria-pressed',
       'false'
     );
+    await setRaceSettingsOpen(page, false);
+    await page.locator('#practice-button').click();
     await page.locator('#daily-mode-button').click();
     await waitForSceneAssets(page);
     await expect(page.locator('#race')).toHaveAttribute(
@@ -111,8 +117,9 @@ test('practice settings keep only essential copy and preserve seed errors', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/game.html?practice=1&word=banana');
   await waitForSceneAssets(page);
-  await setRaceSettingsOpen(page, true);
-  const dialog = page.locator('#settings-dialog');
+  await page.locator('#practice-button').click();
+  await page.locator('#word-course-open').click();
+  const dialog = page.locator('#practice-dialog');
   await expect(page.locator('#course-word')).toHaveValue('banana');
   await expect(dialog).not.toContainText('Current seed:');
   await expect(dialog).not.toContainText('Seeds recreate');
@@ -136,9 +143,10 @@ test('practice settings keep only essential copy and preserve seed errors', asyn
   await page.locator('#word-course-submit').click();
   await waitForSceneAssets(page);
   await expect(dialog).toBeHidden();
-  await setRaceSettingsOpen(page, true);
+  await page.locator('#practice-button').click();
+  await page.locator('#word-course-open').click();
   await expect(page.locator('#course-word')).toHaveValue('apple');
   await expect(page.locator('#word-course-message')).toBeHidden();
-  await page.locator('#settings-close').click();
+  await page.locator('#practice-close').click();
   await expect(dialog).toBeHidden();
 });

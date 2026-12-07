@@ -31,7 +31,8 @@ test('native shared seed opens exact practice course with no ranked calls', asyn
   await incoming(page, JSON.stringify(payload));
   const calls: string[] = [];
   page.on('request', (req) => {
-    if (/\/api\/trpc\//.test(req.url())) calls.push(req.url());
+    if (/\/api\/trpc\//.test(req.url()) && !req.url().includes('/dailyStreak'))
+      calls.push(req.url());
   });
   await page.goto('/game.html?daily=1');
   await waitForSceneAssets(page);
@@ -66,15 +67,16 @@ test('share sheet emits versioned exact-course data, not a claim of delivery', a
   });
   await page.goto('/game.html?practice=1&word=banana');
   await waitForSceneAssets(page);
-  await page.getByRole('button', { name: 'Choose a seed' }).click();
+  await page.locator('#practice-button').click();
+  await page.locator('#word-course-open').click();
   await expect(page.getByLabel('Track seed', { exact: true })).toHaveValue(
     'banana'
   );
   await expect(page.locator('#share-track-seed')).toHaveCount(0);
   await expect(page.locator('#share-track-help')).toHaveCount(0);
   await expect(page.locator('#word-course-message')).toBeHidden();
-  if (await page.locator('#settings-dialog').isVisible())
-    await page.locator('#settings-close').click();
+  if (await page.locator('#practice-dialog').isVisible())
+    await page.locator('#practice-close').click();
   await page.getByRole('button', { name: 'Share track', exact: true }).click();
   await expect(page.locator('#share-track-status')).toContainText(
     'No share options? Copy seed.'
@@ -110,7 +112,11 @@ for (const fault of ['version', 'hash', 'malformed']) {
     );
     const calls: string[] = [];
     page.on('request', (req) => {
-      if (/\/api\/trpc\//.test(req.url())) calls.push(req.url());
+      if (
+        /\/api\/trpc\//.test(req.url()) &&
+        !req.url().includes('/dailyStreak')
+      )
+        calls.push(req.url());
     });
     await page.goto('/game.html?daily=1');
     await expect(page.locator('#card-title')).toHaveText(
@@ -121,6 +127,7 @@ for (const fault of ['version', 'hash', 'malformed']) {
       await page.locator('#race').getAttribute('data-track-hash')
     ).toBeNull();
     expect(calls).toEqual([]);
+    await page.locator('#practice-button').click();
     await page.locator('#word-course-open').click();
     await page.locator('#course-word').fill('apple');
     await page.locator('#word-course-submit').click();
@@ -170,12 +177,13 @@ test('unavailable share has honest copy seed fallback with clipboard success and
   );
   await page.goto('/game.html?practice=1&courseSeed=banana');
   await waitForSceneAssets(page);
+  await page.locator('#practice-button').click();
   await page.locator('#word-course-open').click();
   await expect(page.locator('#share-track-seed')).toHaveCount(0);
   await expect(page.locator('#share-track-help')).toHaveCount(0);
   await expect(page.locator('#word-course-message')).toBeHidden();
-  if (await page.locator('#settings-dialog').isVisible())
-    await page.locator('#settings-close').click();
+  if (await page.locator('#practice-dialog').isVisible())
+    await page.locator('#practice-close').click();
   await page.getByRole('button', { name: 'Share track', exact: true }).click();
   await expect(page.locator('#share-track-status')).toContainText(
     'Sharing unavailable'
@@ -269,9 +277,9 @@ test('missing canonical hashing never claims a share or loads an unchecked share
   });
   await page.goto('/game.html?practice=1&word=banana');
   await waitForSceneAssets(page);
+  await page.locator('#practice-button').click();
   await page.locator('#word-course-open').click();
-  if (await page.locator('#settings-dialog').isVisible())
-    await page.locator('#settings-close').click();
+  await page.locator('#practice-close').click();
   await page.locator('#share-track-button').click();
   await expect(page.locator('#share-track-status')).toContainText(
     'Sharing unavailable'

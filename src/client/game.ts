@@ -12,6 +12,7 @@ import {
   generateWordPracticeCourse,
   generatePracticeCourse,
   generateRandomWordPracticeCourse,
+  generateLayoutPracticeCourse,
 } from './practice-course';
 import {
   DailyCourseIntegrityError,
@@ -27,6 +28,13 @@ import { createLeaderboardController } from './leaderboard-client';
 import { createTodayRaceController } from './today-race-client';
 import { createDailyHistoryController } from './daily-history-client';
 import { dailyJourney } from './devvit-journey';
+import {
+  courseNames,
+  dailyCourseName,
+  practiceLayouts,
+  renderCoursePreview,
+  type PracticeLayout,
+} from './course-preview';
 
 function element(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -229,10 +237,13 @@ function prepareCourse(mode: PlayMode): void {
     'result-summary',
     'today-race',
     'race-countdown',
+    'course-preview',
   ])
     element(id).hidden = true;
   const dialog = element('settings-dialog');
   if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close();
+  if (practiceDialog instanceof HTMLDialogElement && practiceDialog.open)
+    practiceDialog.close();
   const settings = element('race-settings');
   if (settings instanceof HTMLDetailsElement) settings.open = false;
   element('challenge-heading').hidden = true;
@@ -245,10 +256,6 @@ function prepareCourse(mode: PlayMode): void {
   element('practice-result').hidden = true;
   element('card').hidden = false;
   element('card').scrollTop = 0;
-  element('practice-button').hidden = mode === 'practice';
-  element('word-course-open').hidden = mode !== 'practice';
-  element('practice-settings').hidden = false;
-  element('practice-seed').hidden = mode === 'daily';
   element('daily-mode-button').hidden = mode === 'daily';
   element('verification-status').hidden = true;
   element('verification-status').textContent = '';
@@ -279,7 +286,8 @@ async function boot(
   mode: PlayMode,
   seed?: string,
   wordRequest?: { input: string },
-  shareRaw?: string
+  shareRaw?: string,
+  layout?: PracticeLayout
 ): Promise<void> {
   const focusWhenReady = courseGeneration > 0;
   const version = ++courseGeneration;
@@ -289,15 +297,20 @@ async function boot(
       const shared =
         shareRaw === undefined ? undefined : parseTrackShare(shareRaw);
       if (shared) wordRequest = { input: shared.seed };
-      const course = wordRequest
-        ? await generateWordPracticeCourse(wordRequest.input, shared?.generator)
-        : seed === undefined
-          ? await generateRandomWordPracticeCourse(lastPracticeTrackHash)
-          : import.meta.env.DEV
-            ? await (
-                await import('./legacy-practice-fixture')
-              ).generateLegacyPracticeFixture(seed)
-            : await generateWordPracticeCourse(seed);
+      const course = layout
+        ? await generateLayoutPracticeCourse(layout)
+        : wordRequest
+          ? await generateWordPracticeCourse(
+              wordRequest.input,
+              shared?.generator
+            )
+          : seed === undefined
+            ? await generateRandomWordPracticeCourse(lastPracticeTrackHash)
+            : import.meta.env.DEV
+              ? await (
+                  await import('./legacy-practice-fixture')
+                ).generateLegacyPracticeFixture(seed)
+              : await generateWordPracticeCourse(seed);
       if (version !== courseGeneration) return;
       if (shared) await verifySharedTrack(shared, course.track);
       if (version !== courseGeneration) return;
@@ -319,6 +332,12 @@ async function boot(
       element('home-mode').textContent = 'Practice';
       element('retry-label').textContent = 'Retry';
       const selectedWord = course.wordCourse ?? null;
+      renderCoursePreview(
+        course.track,
+        layout
+          ? courseNames[layout]
+          : (selectedWord?.word ?? 'Practice circuit')
+      );
       if (selectedWord) trackSharing.set(selectedWord.code, course.track);
       const practiceSeed = element('practice-seed');
       practiceSeed.dataset.seed = course.seed;
@@ -411,6 +430,7 @@ async function boot(
     source.dataset.fallback = String(course.fallbackUsed);
     if (course.daily) {
       cleanupDaily = showDailyCourse(course.daily);
+      renderCoursePreview(course.track, dailyCourseName(course.track));
     } else if (course.dailyUnavailable) {
       element('start-label').textContent = 'Start practice';
       element('home-mode').textContent = 'Practice · daily unavailable';
@@ -457,7 +477,7 @@ async function boot(
       shareRaw !== undefined
         ? 'Ask for a new share, or choose another seed.'
         : mode !== 'daily'
-          ? 'Try Random track in Settings, or return to the daily race.'
+          ? 'Open Practice tracks to try again, or return to the daily race.'
           : 'The race could not start. Please reload and try again.';
     element('status').textContent = 'CIRCUIT UNAVAILABLE';
     const notice = element('error');
@@ -475,10 +495,32 @@ async function boot(
   }
 }
 
-element('practice-button').addEventListener(
-  'click',
-  () => void boot('practice')
+const practiceDialog = element('practice-dialog');
+const layoutSelect = element('practice-layout');
+if (
+  !(practiceDialog instanceof HTMLDialogElement) ||
+  !(layoutSelect instanceof HTMLSelectElement)
+)
+  throw new Error('Missing practice picker');
+for (const layout of practiceLayouts)
+  layoutSelect.add(new Option(courseNames[layout], layout));
+element('practice-button').addEventListener('click', () => {
+  if (practiceDialog.open) return;
+  layoutSelect.value = '';
+  const seedOptions = element('practice-seed-options');
+  if (seedOptions instanceof HTMLDetailsElement) seedOptions.open = false;
+  practiceDialog.showModal();
+});
+element('practice-close').addEventListener('click', () =>
+  practiceDialog.close()
 );
+element('practice-layout-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const layout = practiceLayouts.find(
+    (candidate) => candidate === layoutSelect.value
+  );
+  if (layout) void boot('practice', undefined, undefined, undefined, layout);
+});
 element('next-practice-button').addEventListener(
   'click',
   () => void boot('practice')
@@ -487,13 +529,12 @@ element('daily-mode-button').addEventListener(
   'click',
   () => void boot('daily')
 );
-element('word-course-open').addEventListener('click', () => {
-  const summary = document.querySelector('#race-settings summary');
-  if (summary instanceof HTMLElement) summary.click();
-  const dialog = element('settings-dialog');
-  if (!scene && dialog instanceof HTMLDialogElement && !dialog.open)
-    dialog.showModal();
-  element('course-word').focus();
+element('word-course-open').addEventListener('click', (event) => {
+  const details = element('practice-seed-options');
+  if (!(details instanceof HTMLDetailsElement)) return;
+  event.preventDefault();
+  details.open = !details.open;
+  if (details.open) element('course-word').focus();
 });
 element('settings-close').addEventListener('click', () => {
   if (scene) return;

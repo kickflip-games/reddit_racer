@@ -138,7 +138,7 @@ export function createLeaderboardController(
     }
     panel.dataset.state = view.top.length ? 'ready' : 'empty';
     status.textContent = view.top.length
-      ? 'Fastest saved times for this circuit.'
+      ? ''
       : 'No saved times yet for this circuit.';
     fillRows(top, view.top);
     top.hidden = !view.top.length;
@@ -305,6 +305,7 @@ export function createLeaderboardController(
       if (attemptId !== currentAttempt) return;
       showingResults = true;
       resultMode = mode;
+      details.open = false;
       panel.hidden = false;
       summary.hidden = false;
       card.dataset.leaderboard = 'true';

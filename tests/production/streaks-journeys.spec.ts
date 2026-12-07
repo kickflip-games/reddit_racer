@@ -331,6 +331,7 @@ test('archived and practice courses never open daily journeys', async ({
   expect(h.telemetry.filter((e) => e.event === 'start')).toHaveLength(0);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await page.locator('#practice-button').click();
+  await page.locator('#next-practice-button').click();
   await expect(page.locator('#race')).toHaveAttribute(
     'data-play-mode',
     'practice'

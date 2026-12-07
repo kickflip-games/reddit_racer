@@ -290,15 +290,28 @@ async function boot(
       const shared =
         shareRaw === undefined ? undefined : parseTrackShare(shareRaw);
       if (shared) wordRequest = { input: shared.seed };
-      const course = wordRequest
-        ? await generateWordPracticeCourse(wordRequest.input, shared?.generator)
-        : seed === undefined
-          ? await generateRandomWordPracticeCourse(lastPracticeTrackHash)
-          : import.meta.env.DEV
-            ? await (
-                await import('./legacy-practice-fixture')
-              ).generateLegacyPracticeFixture(seed)
-            : await generateWordPracticeCourse(seed);
+      const workshop =
+        import.meta.env.VITE_DAILY_LAP_WORKSHOP === '1' &&
+        !shared &&
+        wordRequest
+          ? await (
+              await import('./track-workshop')
+            ).loadWorkshopPractice(wordRequest.input)
+          : null;
+      const course =
+        workshop ??
+        (wordRequest
+          ? await generateWordPracticeCourse(
+              wordRequest.input,
+              shared?.generator
+            )
+          : seed === undefined
+            ? await generateRandomWordPracticeCourse(lastPracticeTrackHash)
+            : import.meta.env.DEV
+              ? await (
+                  await import('./legacy-practice-fixture')
+                ).generateLegacyPracticeFixture(seed)
+              : await generateWordPracticeCourse(seed));
       if (version !== courseGeneration) return;
       if (shared) await verifySharedTrack(shared, course.track);
       if (version !== courseGeneration) return;

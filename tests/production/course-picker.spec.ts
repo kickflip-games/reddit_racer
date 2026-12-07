@@ -5,7 +5,7 @@ import {
 } from '../../src/shared/daily-challenge';
 import { generateMonthlyDailyCourse } from '../../src/shared/monthly-daily-course';
 
-test('practice layouts and seed entry stay separate from Settings and ranked play', async ({
+test('random and seeded practice stay separate from Settings and ranked play', async ({
   page,
 }, info) => {
   const rankedRequests: string[] = [];
@@ -16,7 +16,10 @@ test('practice layouts and seed entry stay separate from Settings and ranked pla
   });
   await page.goto('/game.html?practice=1&word=banana');
   await expect(page.locator('#start-button')).toBeEnabled();
-  await expect(page.locator('#course-preview-name')).toHaveText('banana');
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-word-code',
+    'banana'
+  );
   await expect(page.locator('#course-preview-route')).toHaveAttribute(
     'd',
     /^M.+Z$/
@@ -32,26 +35,35 @@ test('practice layouts and seed entry stay separate from Settings and ranked pla
   await expect(dialog).toBeVisible();
   await expect(page.locator('#course-word')).toBeHidden();
   await page.screenshot({ path: info.outputPath('practice-picker.png') });
-  await page.getByLabel('Track layout').selectOption('braided-bridges');
-  await page.getByRole('button', { name: 'Load layout' }).click();
+  await expect(dialog.locator('select')).toHaveCount(0);
+  await expect(
+    dialog.getByRole('button', { name: 'Random track' })
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(/Track layout|Load layout|Choose a layout/)
+  ).toHaveCount(0);
+  await dialog.getByText('Use a seed', { exact: true }).click();
+  await page.getByLabel('Track seed').fill('mango');
+  await dialog.getByRole('button', { name: 'Load track' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('#start-button')).toBeEnabled();
-  await expect(page.locator('#course-preview-name')).toHaveText(
-    'Braided Bridges'
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-word-code',
+    'mango'
   );
-  await expect(page.locator('#course-preview-bridges path')).not.toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Track outline' })).toBeVisible();
   await expect(page.locator('#race')).toHaveAttribute(
     'data-play-mode',
     'practice'
   );
   await expect(page.locator('#race')).not.toHaveAttribute('data-challenge-id');
   expect(rankedRequests).toEqual([]);
-  await page.screenshot({ path: info.outputPath('braided-bridges-home.png') });
+  await page.screenshot({ path: info.outputPath('seeded-practice-home.png') });
 });
 
 test('the home preview uses the posted daily course and survives a trip to practice', async ({
   page,
-}) => {
+}, info) => {
   const day = '2026-12-08';
   const requestedSeed = 'daily:t5_kyc33w:2026-12-08';
   const createdAtMs = Date.parse(day + 'T00:05:00Z');
@@ -70,9 +82,24 @@ test('the home preview uses the posted daily course and survives a trip to pract
   );
   await page.goto('/game.html');
   await expect(page.locator('#start-button')).toBeEnabled();
-  await expect(page.locator('#course-preview-name')).toHaveText(
-    'Ridge Switchbacks'
-  );
+  await expect(page.getByRole('img', { name: 'Track outline' })).toBeVisible();
+  await expect(page.locator('#home-mode')).toBeHidden();
+  const outline = page.getByRole('img', { name: 'Track outline' });
+  const wordmark = page.getByRole('heading', {
+    name: 'The Daily Lap',
+    exact: true,
+  });
+  const [outlineBox, wordmarkBox] = await Promise.all([
+    outline.boundingBox(),
+    wordmark.boundingBox(),
+  ]);
+  expect(outlineBox).not.toBeNull();
+  expect(wordmarkBox).not.toBeNull();
+  expect(outlineBox!.x).toBeGreaterThan(wordmarkBox!.x);
+  expect(outlineBox!.y).toBeLessThan(wordmarkBox!.y + wordmarkBox!.height);
+  await expect(page.locator('#start-button')).toBeInViewport();
+  await expect(page.getByText('Ridge Switchbacks')).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('daily-outline-home.png') });
   const originalMap = await page
     .locator('#course-preview-route')
     .getAttribute('d');

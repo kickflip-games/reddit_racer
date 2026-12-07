@@ -26,6 +26,9 @@
 #race .race-card .start-identity {
   margin: 0 0 10px;
 }
+#home-mode[hidden] {
+  display: none;
+}
 #home-mode {
   color: var(--accent);
   font-family: var(--display-font);
@@ -661,21 +664,22 @@ html[data-edition='reddit']
   display: none;
 }
 
-#race .course-preview:not([hidden]) {
+#race .race-card:has(#start-button:not([hidden])) .start-identity {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-weight: 800;
-  line-height: 1.15;
+  gap: 9px;
 }
-#race .race-card[data-result='true'] .course-preview {
-  display: none;
+#race .race-card .start-lockup {
+  min-width: 0;
+  flex: 1;
+}
+#race .course-preview:not([hidden]) {
+  flex: none;
 }
 .course-preview > svg {
-  width: 56px;
-  height: 48px;
-  flex: none;
+  display: block;
+  width: clamp(58px, 18vw, 76px);
+  height: clamp(54px, 16vw, 70px);
 }
 #course-preview-route,
 #course-preview-bridges path {
@@ -752,18 +756,6 @@ html[data-edition='reddit']
   background: var(--accent);
   color: var(--paper);
 }
-#practice-layout-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 6px 8px;
-}
-#practice-layout-form label {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  font-weight: 700;
-}
-#practice-layout,
 #practice-dialog #course-word {
   width: 100%;
   min-width: 0;
@@ -775,7 +767,6 @@ html[data-edition='reddit']
   color: var(--ink);
   font-size: 16px;
 }
-#practice-dialog #practice-layout-form button,
 #practice-dialog #word-course-submit {
   margin: 0;
   border-radius: 0;
@@ -793,30 +784,11 @@ html[data-edition='reddit']
 }
 @media (max-height: 480px) {
   .course-preview > svg {
-    height: 34px;
-    width: 42px;
+    width: 61px;
+    height: 47px;
   }
 }
-
 @media (max-height: 480px) and (min-width: 481px) {
-  #race .race-card:has(.course-preview:not([hidden])) .start-identity {
-    padding-right: 88px;
-  }
-  #race .race-card .course-preview:not([hidden]) {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    width: 78px;
-    flex-direction: column;
-    gap: 2px;
-    text-align: center;
-    font-size: 11px;
-  }
-  #race
-    .race-card:has(#daily-streak:not([hidden]))
-    .course-preview:not([hidden]) {
-    top: 35px;
-  }
   #race .race-card .home-secondary {
     gap: 0 16px;
   }

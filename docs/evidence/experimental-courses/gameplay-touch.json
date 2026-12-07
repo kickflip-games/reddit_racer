@@ -1,0 +1,69 @@
+[
+  {
+    "day": "2026-12-07",
+    "seed": "daily:t5_kyc33w:2026-12-07",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.03333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "touch",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1644,
+        "filename": "gameplay-trefoil-flight.png",
+        "phase": "racing",
+        "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 2796,
+        "distance": 271.03756312,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0.6658959992951563,
+        "carHeight": 1.141785,
+        "speedKmh": 101,
+        "drawCalls": 112,
+        "triangles": 47760,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 3817,
+        "filename": "gameplay-trefoil-underpass.png",
+        "phase": "racing",
+        "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 2796,
+        "distance": 661.50528212,
+        "airborne": false,
+        "landings": 3,
+        "deck": "lower",
+        "roadHeight": 0.16552474151855032,
+        "carHeight": 0.176329,
+        "speedKmh": 74,
+        "drawCalls": 115,
+        "triangles": 57574,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "finished",
+      "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 2796,
+      "distance": 853.5304,
+      "airborne": false,
+      "landings": 4,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 108,
+      "drawCalls": 113,
+      "triangles": 50286,
+      "horizontalOverflow": false
+    },
+    "lapTime": "40.033 seconds"
+  }
+]

@@ -11,6 +11,11 @@ on:
         description: Full reviewed release/daily-lap commit SHA; must match the dispatched source
         type: string
         required: true
+      include_track_workshop:
+        description: Include the unranked dated workshop and Pace Car comparison in the reviewed build
+        type: boolean
+        required: false
+        default: false
       confirm_review_submission:
         description: Upload source and submit the-daily-lap for unlisted Reddit review; no installation
         type: boolean
@@ -50,6 +55,9 @@ jobs:
         run: node scripts/release/devvit-release.mjs source
       - run: npm ci --ignore-scripts --no-fund
       - run: npm run build
+        env:
+          VITE_DAILY_LAP_WORKSHOP: ${{ inputs.include_track_workshop && '1' || '0' }}
+          VITE_DAILY_LAP_PACE_CAR: ${{ inputs.include_track_workshop && '1' || '0' }}
       - name: Guard app, source, pinned publish contract and launch README
         run: node scripts/release/devvit-release.mjs preflight
       - name: Submit exact version and source for unlisted review only

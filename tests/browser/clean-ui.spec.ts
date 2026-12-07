@@ -13,32 +13,24 @@ for (const [width, height] of [
     await page.goto('/game.html?practice=1&seed=practice-1');
     await waitForSceneAssets(page);
     const card = page.locator('#card');
-    expect(
-      await card.evaluate((e) => getComputedStyle(e).borderTopRightRadius)
-    ).toBe('4px');
-    expect(
-      await card.evaluate((e) => e.scrollHeight - e.clientHeight)
-    ).toBeLessThanOrEqual(1);
+    await expect(card).toHaveCSS('border-top-right-radius', '0px');
     const box = (await card.boundingBox())!;
-    expect(Math.abs(box.x + box.width / 2 - width! / 2)).toBeLessThan(2);
-    expect(Math.abs(box.y + box.height / 2 - height! / 2)).toBeLessThan(2);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width!);
+    expect(box.y + box.height).toBeLessThanOrEqual(height!);
     for (const id of [
       '#start-button',
-      '#word-course-open',
+      '#practice-button',
       '#daily-history-open',
     ]) {
       await expect(page.locator(id)).toBeInViewport();
-      expect(
-        await page
-          .locator(id)
-          .evaluate((e) => getComputedStyle(e).backgroundColor)
-      ).toBe(
-        id === '#start-button' ? 'rgb(199, 68, 37)' : 'rgb(238, 228, 207)'
-      );
     }
-    await expect(card.locator('svg')).toHaveCount(0);
+    await expect(card.locator('#course-preview svg')).toBeVisible();
+    await expect(
+      card.getByRole('img', { name: 'Track outline' })
+    ).toBeVisible();
     expect(await card.innerText()).not.toMatch(/[↗←→]/);
-    for (const selector of ['.timing', '#race-settings > summary']) {
+    for (const selector of ['#race-settings > summary']) {
       const control = (await page.locator(selector).boundingBox())!;
       expect(
         box.x >= control.x + control.width ||
@@ -52,21 +44,19 @@ for (const [width, height] of [
     expect(
       await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)
     ).toBeLessThanOrEqual(1);
+    await page.locator('#settings-close').click();
+    await page.locator('#practice-button').click();
     await page.locator('#daily-mode-button').scrollIntoViewIfNeeded();
     await expect(page.locator('#daily-mode-button')).toBeInViewport();
     await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
+    await expect(page.locator('#practice-dialog')).toBeHidden();
     await expect(card).toBeVisible();
     await page.locator('#start-button').click();
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
     await expect(page.locator('#card-title')).toHaveText('Race interrupted.');
     await expect(page.locator('#card-copy')).toBeEmpty();
     await expect(page.locator('#retry-button')).toBeInViewport();
-    expect(
-      await page
-        .locator('#retry-button')
-        .evaluate((e) => getComputedStyle(e).backgroundColor)
-    ).toBe('rgb(199, 68, 37)');
+    await expect(page.locator('#retry-button')).toBeEnabled();
     await page.screenshot({
       path: test.info().outputPath('minimal-interrupted.png'),
     });

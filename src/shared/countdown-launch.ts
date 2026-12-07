@@ -1,4 +1,9 @@
+import {
+  isVarietyCourseVersion,
+  QUICK_RECOVERY_COURSE_VERSION,
+} from './course-rhythm';
 import { stepElevatedSimulationV7 } from './elevated-simulation-v7.ts';
+import { isPlaygroundCourseVersion } from './experimental-course-version.ts';
 import type { SimulationState } from './simulation.ts';
 import type { Track } from './track.ts';
 
@@ -9,7 +14,8 @@ export const supportsCountdownLaunch = (track: Track): boolean =>
   track.schemaVersion === 2 &&
   (track.generatorVersion === 'linked-circuits-v4' ||
     track.generatorVersion === 'linked-circuits-v5' ||
-    track.generatorVersion === 'linked-circuits-v6');
+    isVarietyCourseVersion(track.generatorVersion) ||
+    isPlaygroundCourseVersion(track.generatorVersion));
 
 export type CountdownLaunchInput = {
   held: boolean;
@@ -49,7 +55,8 @@ export function stepCountdownLaunchSimulation(
     track,
     award ? { ...state, speed: state.speed + COUNTDOWN_LAUNCH_SPEED } : state,
     held,
-    practiceDriftSeconds
+    practiceDriftSeconds,
+    track.generatorVersion === QUICK_RECOVERY_COURSE_VERSION
   );
   return {
     ...next,

@@ -2,10 +2,12 @@ import { jumpRoadHeight, type GapJump } from '../shared/stunt-course';
 import * as THREE from 'three';
 import { roadPointAt, sampleTrack, type Track } from '../shared/track';
 import {
+  crossingArcDistance,
   findTrackCrossings,
   CROSSING_CLEAR_RADIUS,
   BRIDGE_FASCIA_DEPTH,
 } from '../shared/track-crossings';
+import { isPlaygroundCourse } from './scenery-profile';
 
 export type StripEdge = { side: -1 | 1; offset: number };
 export type TrackBounds = {
@@ -486,6 +488,7 @@ function prepareBridgeCutaways(group: THREE.Group, track: Track) {
 }
 
 export function createBridgeVisibility(group: THREE.Group, track: Track) {
+  const playground = isPlaygroundCourse(track);
   const bridges = findTrackCrossings(track).map((crossing, index) => {
     const materials: THREE.Material[] = [];
     group.getObjectByName(`bridge-cutaway-${index}`)?.traverse((object) => {
@@ -499,14 +502,22 @@ export function createBridgeVisibility(group: THREE.Group, track: Track) {
       ((distance % track.totalLength) + track.totalLength) % track.totalLength;
     let deck = 'none',
       changed = false;
+    let closest = 48;
+    const distanceTo = (crossingS: number) =>
+      playground
+        ? crossingArcDistance(s, crossingS, track.totalLength)
+        : Math.abs(s - crossingS);
     for (const bridge of bridges) {
-      const lower = Math.abs(s - bridge.crossing.lowerS),
-        upper = Math.abs(s - bridge.crossing.upperS);
+      const lower = distanceTo(bridge.crossing.lowerS),
+        upper = distanceTo(bridge.crossing.upperS);
       // Full cutaway while the car and its forward view can be covered. Fade at
       // the ends; this is selected by route progress, not proximity in XZ.
       const opacity = 0.14 + 0.86 * THREE.MathUtils.smoothstep(lower, 28, 48);
-      if (lower < 48) deck = 'lower';
-      else if (upper < 48) deck = 'upper';
+      const nearer = Math.min(lower, upper);
+      if (nearer < closest) {
+        deck = lower <= upper ? 'lower' : 'upper';
+        closest = nearer;
+      }
       if (opacity !== bridge.opacity) {
         changed = true;
         bridge.opacity = opacity;
@@ -530,6 +541,11 @@ function createRoadStructure(track: Track): THREE.Group {
     colors: number[] = [];
   const rampColor = new THREE.Color('#a78456');
   const bridgeColor = new THREE.Color('#a9b5b1');
+  // Monthly Braided Bridges has a red landmark on the raised crossing only.
+  const braided =
+    track.seed.endsWith('|month-v2|braided-bridges') ||
+    /^month-v2:safety:\d{4}-\d{2}-\d{2}:braided-bridges:[12]$/.test(track.seed);
+  const braidedColor = new THREE.Color('#df5241');
   const footings: { x: number; y: number; z: number; heading: number }[] = [];
   for (let i = 0; i < track.samples.length; i++) {
     const a = track.samples[i],
@@ -552,7 +568,12 @@ function createRoadStructure(track: Track): THREE.Group {
         (a.s >= j.rampStart - 0.00001 && endS <= j.takeoff + 0.00001) ||
         (a.s >= j.landing - 0.00001 && endS <= j.rampEnd + 0.00001)
     );
-    const color = ramp ? rampColor : bridgeColor;
+    const redSpan =
+      braided &&
+      crossings.some(
+        ({ upperS }) => crossingArcDistance(a.s, upperS, track.totalLength) < 28
+      );
+    const color = ramp ? rampColor : redSpan ? braidedColor : bridgeColor;
     for (const side of [-1, 1]) {
       const base = positions.length / 3;
       for (const sample of [a, b]) {
@@ -564,7 +585,10 @@ function createRoadStructure(track: Track): THREE.Group {
             sample.x - sample.tz * lateral,
             bottom && ramp
               ? -0.04
-              : Math.max(0, y - (bottom ? BRIDGE_FASCIA_DEPTH : 0.02)),
+              : Math.max(
+                  0,
+                  y + (bottom ? -BRIDGE_FASCIA_DEPTH : redSpan ? 0.3 : -0.02)
+                ),
             sample.z + sample.tx * lateral
           );
         }

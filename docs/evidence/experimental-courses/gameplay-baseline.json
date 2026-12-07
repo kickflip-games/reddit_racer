@@ -1,0 +1,1292 @@
+[
+  {
+    "day": "2026-12-02",
+    "seed": "daily:t5_kyc33w:2026-12-02",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.4,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1206,
+        "filename": "baseline-2026-12-02.png",
+        "phase": "racing",
+        "hash": "f46434821e88953197d97848baf84bc8e6f362cde3b56024e0308b21e72cfc03",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3958,
+        "distance": 254.533191,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 16.075131520697433,
+        "carHeight": 16.055899,
+        "speedKmh": 77,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "f46434821e88953197d97848baf84bc8e6f362cde3b56024e0308b21e72cfc03",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3958,
+      "distance": 254.533191,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 16.075131520697433,
+      "carHeight": 16.055899,
+      "speedKmh": 77,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-03",
+    "seed": "daily:t5_kyc33w:2026-12-03",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.575,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 846,
+        "filename": "baseline-2026-12-03.png",
+        "phase": "racing",
+        "hash": "928e01f64c76ce7b23bc150ae3b1c5661b0e0776f623f396922dc7383d628d0b",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3645,
+        "distance": 164.999674,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 3.344261300006005,
+        "carHeight": 3.353446,
+        "speedKmh": 80,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "928e01f64c76ce7b23bc150ae3b1c5661b0e0776f623f396922dc7383d628d0b",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3645,
+      "distance": 164.999674,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 3.344261300006005,
+      "carHeight": 3.353446,
+      "speedKmh": 80,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-04",
+    "seed": "daily:t5_kyc33w:2026-12-04",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 38.45,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1512,
+        "filename": "baseline-2026-12-04.png",
+        "phase": "racing",
+        "hash": "edf458df0b09d6b19bc888290c33d1507e52a33db1a516f36b4878fec53eff20",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3265,
+        "distance": 282.31317,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 11.11154468849426,
+        "carHeight": 11.123508,
+        "speedKmh": 49,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "edf458df0b09d6b19bc888290c33d1507e52a33db1a516f36b4878fec53eff20",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3265,
+      "distance": 282.31317,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 11.11154468849426,
+      "carHeight": 11.123508,
+      "speedKmh": 49,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-05",
+    "seed": "daily:t5_kyc33w:2026-12-05",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.4,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1427,
+        "filename": "baseline-2026-12-05.png",
+        "phase": "racing",
+        "hash": "57b50462ee83fe66e09ed29a2ca950b278b87bf5e0a668c35d73b6bba6bee6a6",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3747,
+        "distance": 299.982647,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 8.35342179755704,
+        "carHeight": 8.321247,
+        "speedKmh": 70,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "57b50462ee83fe66e09ed29a2ca950b278b87bf5e0a668c35d73b6bba6bee6a6",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3747,
+      "distance": 299.982647,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 8.35342179755704,
+      "carHeight": 8.321247,
+      "speedKmh": 70,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-06",
+    "seed": "daily:t5_kyc33w:2026-12-06",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 29.233333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1290,
+        "filename": "baseline-2026-12-06.png",
+        "phase": "racing",
+        "hash": "48ae9b2518eeff95414c7e087f01fae463afcf26caf6a1ec9042e176a54081f9",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3800,
+        "distance": 274.490103,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 13.634344800647131,
+        "carHeight": 13.60483,
+        "speedKmh": 72,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "48ae9b2518eeff95414c7e087f01fae463afcf26caf6a1ec9042e176a54081f9",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3800,
+      "distance": 274.490103,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 13.634344800647131,
+      "carHeight": 13.60483,
+      "speedKmh": 72,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-07",
+    "seed": "daily:t5_kyc33w:2026-12-07",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 26.416666666666668,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1170,
+        "filename": "baseline-2026-12-07.png",
+        "phase": "racing",
+        "hash": "210c1b4b8d5f51c9953deb2f70a381280b0fe24a856d69786e6ed524e9369df4",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3846,
+        "distance": 245.790779,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 8.678748907175873,
+        "carHeight": 8.688677,
+        "speedKmh": 78,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "210c1b4b8d5f51c9953deb2f70a381280b0fe24a856d69786e6ed524e9369df4",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3846,
+      "distance": 245.790779,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 8.678748907175873,
+      "carHeight": 8.688677,
+      "speedKmh": 78,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-08",
+    "seed": "daily:t5_kyc33w:2026-12-08",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 26.483333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1158,
+        "filename": "baseline-2026-12-08.png",
+        "phase": "racing",
+        "hash": "d1ccdf18e64bd447113fba08819a84d5c69d0fb6456610de95ea5da4e9eec531",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4306,
+        "distance": 241.383664,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 8.148315440000003,
+        "carHeight": 8.157439,
+        "speedKmh": 76,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "d1ccdf18e64bd447113fba08819a84d5c69d0fb6456610de95ea5da4e9eec531",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4306,
+      "distance": 241.383664,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 8.148315440000003,
+      "carHeight": 8.157439,
+      "speedKmh": 76,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-09",
+    "seed": "daily:t5_kyc33w:2026-12-09",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.675,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 956,
+        "filename": "baseline-2026-12-09.png",
+        "phase": "racing",
+        "hash": "70b9b0945be4bfd378538f6e79b061dc253f62245074fb0d9f31c504082bce15",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4008,
+        "distance": 191.769924,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 6.705240013455995,
+        "carHeight": 6.71848,
+        "speedKmh": 77,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "70b9b0945be4bfd378538f6e79b061dc253f62245074fb0d9f31c504082bce15",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4008,
+      "distance": 191.769924,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 6.705240013455995,
+      "carHeight": 6.71848,
+      "speedKmh": 77,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-10",
+    "seed": "daily:t5_kyc33w:2026-12-10",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 24.575,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 984,
+        "filename": "baseline-2026-12-10.png",
+        "phase": "racing",
+        "hash": "77ff464d3d0baa0b00eddd1e744a59a744235a38f8321d126fd383ca491c8994",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3594,
+        "distance": 180.099097,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 6.749029165686277,
+        "carHeight": 6.759629,
+        "speedKmh": 61,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "77ff464d3d0baa0b00eddd1e744a59a744235a38f8321d126fd383ca491c8994",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3594,
+      "distance": 180.099097,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 6.749029165686277,
+      "carHeight": 6.759629,
+      "speedKmh": 61,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-11",
+    "seed": "daily:t5_kyc33w:2026-12-11",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 29.591666666666665,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-11.png",
+        "phase": "racing",
+        "hash": "f882691030bc6fe3eb71b36a89d15e8583f2e87a988a3672d44a0ad247b2fd81",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3704,
+        "distance": 54.590452,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.6495606373664122,
+        "carHeight": 4.535878,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "f882691030bc6fe3eb71b36a89d15e8583f2e87a988a3672d44a0ad247b2fd81",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3704,
+      "distance": 54.590452,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.6495606373664122,
+      "carHeight": 4.535878,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-12",
+    "seed": "daily:t5_kyc33w:2026-12-12",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 26.075,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 949,
+        "filename": "baseline-2026-12-12.png",
+        "phase": "racing",
+        "hash": "6d10edf98be4faeba6530f3f5a2129075147cefc0920c0e67720584037f4372e",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4282,
+        "distance": 189.841744,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 5.972831062731917,
+        "carHeight": 5.984615,
+        "speedKmh": 75,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "6d10edf98be4faeba6530f3f5a2129075147cefc0920c0e67720584037f4372e",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4282,
+      "distance": 189.841744,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 5.972831062731917,
+      "carHeight": 5.984615,
+      "speedKmh": 75,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-13",
+    "seed": "daily:t5_kyc33w:2026-12-13",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 38.63333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1551,
+        "filename": "baseline-2026-12-13.png",
+        "phase": "racing",
+        "hash": "692c626b9eb24af60dced40c75086284e5b30a17cad5384cd5c0221b62823c45",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3554,
+        "distance": 293.573423,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 11.09182275361345,
+        "carHeight": 11.104889,
+        "speedKmh": 51,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "692c626b9eb24af60dced40c75086284e5b30a17cad5384cd5c0221b62823c45",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3554,
+      "distance": 293.573423,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 11.09182275361345,
+      "carHeight": 11.104889,
+      "speedKmh": 51,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-14",
+    "seed": "daily:t5_kyc33w:2026-12-14",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.2,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1153,
+        "filename": "baseline-2026-12-14.png",
+        "phase": "racing",
+        "hash": "1b4b7b43133288407bfcbfada3a26adbb9d705774e041b89ed9fec4adcf45865",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3801,
+        "distance": 235.646972,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 17.319869314290862,
+        "carHeight": 17.315553,
+        "speedKmh": 75,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "1b4b7b43133288407bfcbfada3a26adbb9d705774e041b89ed9fec4adcf45865",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3801,
+      "distance": 235.646972,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 17.319869314290862,
+      "carHeight": 17.315553,
+      "speedKmh": 75,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-15",
+    "seed": "daily:t5_kyc33w:2026-12-15",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.975,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1015,
+        "filename": "baseline-2026-12-15.png",
+        "phase": "racing",
+        "hash": "7335971df3a4229499797b248d71e1d70cffca5975780fc0b111b9bb35ba31ef",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4409,
+        "distance": 189.06533,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 5.422718202942943,
+        "carHeight": 5.432043,
+        "speedKmh": 69,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "7335971df3a4229499797b248d71e1d70cffca5975780fc0b111b9bb35ba31ef",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4409,
+      "distance": 189.06533,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 5.422718202942943,
+      "carHeight": 5.432043,
+      "speedKmh": 69,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-16",
+    "seed": "daily:t5_kyc33w:2026-12-16",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.45,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-16.png",
+        "phase": "racing",
+        "hash": "dc7654e6ac3acd697cd7282ad3f17f6262f94a41f87d9065c831003a22e36139",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 5085,
+        "distance": 54.590438,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.649600271277291,
+        "carHeight": 4.535002,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "dc7654e6ac3acd697cd7282ad3f17f6262f94a41f87d9065c831003a22e36139",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 5085,
+      "distance": 54.590438,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.649600271277291,
+      "carHeight": 4.535002,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-17",
+    "seed": "daily:t5_kyc33w:2026-12-17",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.441666666666666,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 932,
+        "filename": "baseline-2026-12-17.png",
+        "phase": "racing",
+        "hash": "a7f9596bf38a933af922ec04be6a0fdc5716aefd769e33ee5431d6a92a5813e1",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4250,
+        "distance": 186.181167,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 4.741473291095093,
+        "carHeight": 4.751925,
+        "speedKmh": 80,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "a7f9596bf38a933af922ec04be6a0fdc5716aefd769e33ee5431d6a92a5813e1",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4250,
+      "distance": 186.181167,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 4.741473291095093,
+      "carHeight": 4.751925,
+      "speedKmh": 80,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-18",
+    "seed": "daily:t5_kyc33w:2026-12-18",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 29.058333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 413,
+        "filename": "baseline-2026-12-18.png",
+        "phase": "racing",
+        "hash": "b1ba029565e729407eade291f7286e117a8b7174caf554455ba659ae98e9c0cd",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3745,
+        "distance": 54.590471,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.6495298059992054,
+        "carHeight": 4.536553,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "b1ba029565e729407eade291f7286e117a8b7174caf554455ba659ae98e9c0cd",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3745,
+      "distance": 54.590471,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.6495298059992054,
+      "carHeight": 4.536553,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-19",
+    "seed": "daily:t5_kyc33w:2026-12-19",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 38.69166666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1374,
+        "filename": "baseline-2026-12-19.png",
+        "phase": "racing",
+        "hash": "8d81d7b3469c01a16779d00c8617e938c17318ebe06fffa9d0384653437baea9",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3642,
+        "distance": 262.722034,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 7.163795087042118,
+        "carHeight": 7.185519,
+        "speedKmh": 43,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "8d81d7b3469c01a16779d00c8617e938c17318ebe06fffa9d0384653437baea9",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3642,
+      "distance": 262.722034,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 7.163795087042118,
+      "carHeight": 7.185519,
+      "speedKmh": 43,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-20",
+    "seed": "daily:t5_kyc33w:2026-12-20",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 38.59166666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1383,
+        "filename": "baseline-2026-12-20.png",
+        "phase": "racing",
+        "hash": "39f1849bd0fd8d21dccb5b75eade8ea69976c24e5339878a58c6e4098b4b9639",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3298,
+        "distance": 260.383391,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 7.0329269722759005,
+        "carHeight": 7.053906,
+        "speedKmh": 41,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "39f1849bd0fd8d21dccb5b75eade8ea69976c24e5339878a58c6e4098b4b9639",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3298,
+      "distance": 260.383391,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 7.0329269722759005,
+      "carHeight": 7.053906,
+      "speedKmh": 41,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-21",
+    "seed": "daily:t5_kyc33w:2026-12-21",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.466666666666665,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1314,
+        "filename": "baseline-2026-12-21.png",
+        "phase": "racing",
+        "hash": "c96ca3a24c363e285a01d290e9d446588dff50c11e018e9712b937df31a120b8",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3750,
+        "distance": 283.572127,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 9.119977842633162,
+        "carHeight": 9.126402,
+        "speedKmh": 108,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "c96ca3a24c363e285a01d290e9d446588dff50c11e018e9712b937df31a120b8",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3750,
+      "distance": 283.572127,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 9.119977842633162,
+      "carHeight": 9.126402,
+      "speedKmh": 108,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-22",
+    "seed": "daily:t5_kyc33w:2026-12-22",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.583333333333332,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-22.png",
+        "phase": "racing",
+        "hash": "bdf472e3c25882a21cc66c5adf101284099e67e053643a9bf6da876176505cd6",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3932,
+        "distance": 54.59045,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.6495648223256194,
+        "carHeight": 4.535768,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "bdf472e3c25882a21cc66c5adf101284099e67e053643a9bf6da876176505cd6",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3932,
+      "distance": 54.59045,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.6495648223256194,
+      "carHeight": 4.535768,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-23",
+    "seed": "daily:t5_kyc33w:2026-12-23",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 24.458333333333332,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 975,
+        "filename": "baseline-2026-12-23.png",
+        "phase": "racing",
+        "hash": "a18a7f0dc5b589f83c748bddd3422fe2a86cd78992c9011038386d5dc000cd58",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3837,
+        "distance": 178.261921,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 5.749286279048289,
+        "carHeight": 5.759293,
+        "speedKmh": 66,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "a18a7f0dc5b589f83c748bddd3422fe2a86cd78992c9011038386d5dc000cd58",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3837,
+      "distance": 178.261921,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 5.749286279048289,
+      "carHeight": 5.759293,
+      "speedKmh": 66,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-24",
+    "seed": "daily:t5_kyc33w:2026-12-24",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.208333333333332,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1300,
+        "filename": "baseline-2026-12-24.png",
+        "phase": "racing",
+        "hash": "e59952f5d006feff901ed789d75d0b2e9c9a7f21171662c1cdcb515a56e09e94",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3921,
+        "distance": 240.415839,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 11.161299820021023,
+        "carHeight": 11.169547,
+        "speedKmh": 66,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "e59952f5d006feff901ed789d75d0b2e9c9a7f21171662c1cdcb515a56e09e94",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3921,
+      "distance": 240.415839,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 11.161299820021023,
+      "carHeight": 11.169547,
+      "speedKmh": 66,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-25",
+    "seed": "daily:t5_kyc33w:2026-12-25",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 29.158333333333335,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1361,
+        "filename": "baseline-2026-12-25.png",
+        "phase": "racing",
+        "hash": "58b2f48b2ba3199cb507bb8943b8fea77e727d3e83c4cda12dd40d4b859673e6",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3186,
+        "distance": 281.645209,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 12.117772929177258,
+        "carHeight": 12.084274,
+        "speedKmh": 76,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "58b2f48b2ba3199cb507bb8943b8fea77e727d3e83c4cda12dd40d4b859673e6",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3186,
+      "distance": 281.645209,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 12.117772929177258,
+      "carHeight": 12.084274,
+      "speedKmh": 76,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-26",
+    "seed": "daily:t5_kyc33w:2026-12-26",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.933333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-26.png",
+        "phase": "racing",
+        "hash": "e2c09ae3f378ff9ca1097d23529301d86772549671b290b3cf7d6c909ebd26da",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4585,
+        "distance": 54.590439,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.649595925003018,
+        "carHeight": 4.535098,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "e2c09ae3f378ff9ca1097d23529301d86772549671b290b3cf7d6c909ebd26da",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4585,
+      "distance": 54.590439,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.649595925003018,
+      "carHeight": 4.535098,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-27",
+    "seed": "daily:t5_kyc33w:2026-12-27",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 40.19166666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1421,
+        "filename": "baseline-2026-12-27.png",
+        "phase": "racing",
+        "hash": "89a3a070580fa4d88e3e3db91a04e47c26f7832f3865c9e859d54107ff3c2406",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3457,
+        "distance": 273.995618,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 6.015286789911877,
+        "carHeight": 6.038599,
+        "speedKmh": 42,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "89a3a070580fa4d88e3e3db91a04e47c26f7832f3865c9e859d54107ff3c2406",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3457,
+      "distance": 273.995618,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 6.015286789911877,
+      "carHeight": 6.038599,
+      "speedKmh": 42,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-28",
+    "seed": "daily:t5_kyc33w:2026-12-28",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 26.075,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 897,
+        "filename": "baseline-2026-12-28.png",
+        "phase": "racing",
+        "hash": "a91687c98dbd45eae7d40e70d14b36e456ede25a7e7239e16c027ef093be4097",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 3379,
+        "distance": 177.679195,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 4.149590286565225,
+        "carHeight": 4.160389,
+        "speedKmh": 85,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "a91687c98dbd45eae7d40e70d14b36e456ede25a7e7239e16c027ef093be4097",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 3379,
+      "distance": 177.679195,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 4.149590286565225,
+      "carHeight": 4.160389,
+      "speedKmh": 85,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-29",
+    "seed": "daily:t5_kyc33w:2026-12-29",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.7,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-29.png",
+        "phase": "racing",
+        "hash": "057a3820fea8bd0b3a2cb47c8ce110d1cc07c1f7d66e29688bdb069dbd75062c",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4377,
+        "distance": 54.590432,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.6496137332412237,
+        "carHeight": 4.534778,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "057a3820fea8bd0b3a2cb47c8ce110d1cc07c1f7d66e29688bdb069dbd75062c",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4377,
+      "distance": 54.590432,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.6496137332412237,
+      "carHeight": 4.534778,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-30",
+    "seed": "daily:t5_kyc33w:2026-12-30",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 25.666666666666668,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 1324,
+        "filename": "baseline-2026-12-30.png",
+        "phase": "racing",
+        "hash": "ac5eae38f83d3043f6cf6037279ec17647e687c2e97e44efd95cf089f35e8e0f",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4184,
+        "distance": 246.636156,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 8.91824862043013,
+        "carHeight": 8.923805,
+        "speedKmh": 59,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "ac5eae38f83d3043f6cf6037279ec17647e687c2e97e44efd95cf089f35e8e0f",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4184,
+      "distance": 246.636156,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 8.91824862043013,
+      "carHeight": 8.923805,
+      "speedKmh": 59,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-31",
+    "seed": "daily:t5_kyc33w:2026-12-31",
+    "version": "linked-circuits-v6",
+    "sourceReplaySeconds": 30.633333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "captures": [
+      {
+        "tick": 409,
+        "filename": "baseline-2026-12-31.png",
+        "phase": "racing",
+        "hash": "9d4da8a7b53d92f1280efbf783a5c6475ddc726d3cc6f87c12a2e8c5d44bfc28",
+        "sceneryVersion": "green-composition-v5",
+        "plants": 4484,
+        "distance": 54.590479,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 2.649520680643011,
+        "carHeight": 4.53627,
+        "speedKmh": 87,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "9d4da8a7b53d92f1280efbf783a5c6475ddc726d3cc6f87c12a2e8c5d44bfc28",
+      "sceneryVersion": "green-composition-v5",
+      "plants": 4484,
+      "distance": 54.590479,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 2.649520680643011,
+      "carHeight": 4.53627,
+      "speedKmh": 87,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  }
+]

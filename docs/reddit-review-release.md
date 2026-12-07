@@ -100,3 +100,14 @@ of that maintenance path.
 The public Developer Portal app page was not accessible through the available
 read-only web tool. Current new-app ownership, approval and live installation
 remain unverified; do not infer any of them from source or green GitHub checks.
+
+## Winner/ghost maintenance update
+
+The winner integration adds a default-off per-subreddit boolean moderator setting.
+The pinned 0.15.4 config loader was verified to accept it and infer the settings
+capability; `tests/release/winner-settings.test.mjs` exercises that exact loader.
+The raw permission guard remains Redis-only; no fetch domains or user-action
+permissions were added. After approval/install, enable announcements only on the
+explicitly authorized r/theDailyLap installation, read back the setting, and let
+the scheduler establish the activation date. Do not manually run a production
+fixture or backfill. See [activation and recovery limits](winner-and-ranked-ghost.md).

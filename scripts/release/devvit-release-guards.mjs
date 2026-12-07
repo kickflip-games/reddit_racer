@@ -104,6 +104,17 @@ export function preflight(root, env) {
       'Devvit CLI pin changed; reverify the authentication, publish-for-review, and exact-version contracts first.'
     );
   }
+  if (config.permissions?.journeys === true) {
+    for (const name of ['@devvit/analytics', '@devvit/web', '@devvit/start']) {
+      if (
+        pkg.dependencies?.[name] !== CLI_VERSION ||
+        lock.packages?.[`node_modules/${name}`]?.version !== CLI_VERSION
+      )
+        throw new Error(
+          'Journeys SDK capability pins changed; reverify native progress and completion contracts first.'
+        );
+    }
+  }
   const head = spawnSync('git', ['rev-parse', 'HEAD'], {
     cwd: root,
     env,

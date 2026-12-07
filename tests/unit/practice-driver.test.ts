@@ -345,3 +345,36 @@ void test('elevated practice preserves authoritative vertical physics through th
     /flat practice course/
   );
 });
+
+void test('one-lap practice preserves every first-lap state and freezes until explicitly restarted', () => {
+  for (const track of [
+    createOvalTrack(),
+    generateElevatedCircuit('practice-1').track,
+  ]) {
+    const flying = createPracticeDriver(track);
+    const timed = createPracticeDriver(track, [], {}, true);
+    flying.start(0);
+    timed.start(0);
+    flying.setInput(true, 0);
+    timed.setInput(true, 0);
+    let ms = 0;
+    for (let tick = 1; timed.active && tick < 20000; tick++) {
+      ms = tick * tickMilliseconds;
+      flying.advance(ms);
+      timed.advance(ms);
+      if (timed.active) assert.deepEqual(timed.state, flying.state);
+    }
+    assert.equal(timed.raceState.phase, 'finished');
+    assert.equal(timed.state.finishedTick, flying.lastLapTicks);
+    assert.equal(timed.raceState.nextCheckpointIndex, track.checkpoints.length);
+    const frozen = structuredClone(timed.raceState);
+    for (let tick = 1; tick <= 1200; tick++) {
+      timed.setInput(true, ms + tick * tickMilliseconds);
+      timed.advance(ms + tick * tickMilliseconds);
+    }
+    assert.deepEqual(timed.raceState, frozen);
+    timed.start(ms + 10001);
+    assert.equal(timed.raceState.phase, 'countdown');
+    assert.equal(timed.state.tick, 0);
+  }
+});

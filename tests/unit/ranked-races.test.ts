@@ -693,3 +693,25 @@ void test('submission parser accepts every retained runtime pair including live 
     );
   }
 });
+
+void test('streak awards follow verified commits and repair from the retained receipt on retry', async () => {
+  const h = setup();
+  let awards = 0;
+  h.deps.afterVerified = async (receipt) => {
+    assert.equal(receipt.session.userId, actor.userId);
+    assert.equal(receipt.session.day, '2026-11-12');
+    if (++awards === 1) throw new Error('Temporary streak outage');
+  };
+  const session = await h.service.start();
+  const input = { sessionId: session.sessionId, replay };
+  await assert.rejects(h.service.submit(input), /Temporary streak outage/);
+  const committed = h.counts.commits;
+  const saved = await h.service.submit(input);
+  assert.equal(saved.sessionId, session.sessionId);
+  assert.equal(awards, 2);
+  assert.equal(h.counts.commits, committed);
+  await assert.rejects(
+    h.service.submit({ ...input, replay: { ...replay, endTick: 1 } })
+  );
+  assert.equal(awards, 2);
+});

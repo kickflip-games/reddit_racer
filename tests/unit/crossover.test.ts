@@ -42,6 +42,7 @@ import {
 } from '../../src/client/scenery-layout';
 import { createRaceCamera } from '../../src/client/race-camera';
 import { Raycaster } from 'three';
+import { EXPERIMENTAL_COURSE_VERSION } from '../../src/shared/experimental-course-version';
 const course = generateCurrentDailyCircuit('daily:t5_kyc33w:2026-11-27');
 const track = course.track;
 const crossing = findTrackCrossings(track)[0]!;
@@ -268,4 +269,46 @@ void test('a crossing cannot skip checkpoint progress or teleport to the coincid
       (tick, i) => i === 0 || tick > race.checkpointTicks[i - 1]!
     )
   );
+});
+
+void test('the camera opens a playground underpass across the lap seam', () => {
+  const pivot = track.samples.findIndex(
+    (sample) => sample.s > crossing.lowerS + 12
+  );
+  assert(pivot >= 0);
+  const start = track.samples[pivot];
+  assert(start);
+  const shifted = {
+    ...track,
+    generatorVersion: EXPERIMENTAL_COURSE_VERSION,
+    samples: [
+      ...track.samples.slice(pivot),
+      ...track.samples.slice(0, pivot),
+    ].map((sample) => ({
+      ...sample,
+      s:
+        sample.s >= start.s
+          ? sample.s - start.s
+          : sample.s + track.totalLength - start.s,
+    })),
+  };
+  const deck = findTrackCrossings(shifted)[0];
+  assert(deck && shifted.totalLength - deck.lowerS < 16);
+  const renderer = createTrackRenderer(shifted);
+  const visibility = createBridgeVisibility(renderer, shifted);
+  const span = renderer.getObjectByName('bridge-cutaway-0');
+  assert(span?.children.length);
+  for (const { s, expected } of [
+    { s: 0, expected: 'lower' },
+    { s: deck.upperS, expected: 'upper' },
+  ]) {
+    assert.equal(visibility(s).deck, expected);
+    span.traverse((part) => {
+      if (part instanceof Mesh && !Array.isArray(part.material))
+        assert.equal(
+          Number(part.material.opacity.toFixed(2)),
+          expected === 'lower' ? 0.14 : 1
+        );
+    });
+  }
 });

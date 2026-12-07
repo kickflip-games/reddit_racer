@@ -1,4 +1,9 @@
 import { runtimeForTrack, scoredRuntime } from './scored-runtime.ts';
+import {
+  isPlaygroundCourseVersion,
+  isHybridCourseVersion,
+} from './experimental-course-version.ts';
+import { LINKED_COURSE_VERSION } from './course-rhythm.ts';
 import { hashTrack, parseTrack, serializeTrack } from './track.ts';
 import type { Track } from './track.ts';
 import type { ValidatedCircuit } from './circuit-quality.ts';
@@ -563,34 +568,52 @@ export async function createDailyChallengeRecord(
   }
   // Bind approval to this copied geometry, never to mutable/stale caller metadata.
   // Only record creation loads the solver; public parsing and stored reads do not.
-  const { assessTrackQuality, qualityVersionForTrack } =
-    await import('./circuit-quality.ts');
-  const { normalizeGeneratorConfig } = await import('./circuit-generator.ts');
-  const normalize =
-    track.generatorVersion === 'linked-circuits-v5' ||
-    track.generatorVersion === 'linked-circuits-v4' ||
-    track.generatorVersion ===
-      (await import('./course-rhythm.ts')).LINKED_COURSE_VERSION
-      ? (await import('./braking-course-generator.ts'))
-          .normalizeCurrentCourseConfig
-      : track.schemaVersion === 2
-        ? (await import('./elevated-generator.ts'))
-            .normalizeElevatedGeneratorConfig
-        : normalizeGeneratorConfig;
+  const {
+    assessTrackQuality,
+    qualityVersionForTrack,
+    EXPERIMENTAL_QUALITY_THRESHOLDS,
+    HYBRID_QUALITY_THRESHOLDS,
+  } = await import('./circuit-quality.ts');
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
+  const playground = isPlaygroundCourseVersion(track.generatorVersion);
+  const normalize = hybrid
+    ? (await import('./hybrid-course-generator.ts')).normalizeHybridCourseConfig
+    : playground
+      ? (await import('./experimental-daily-course.ts'))
+          .normalizeExperimentalCourseConfig
+      : track.generatorVersion === 'linked-circuits-v6' ||
+          track.generatorVersion === 'linked-circuits-v7' ||
+          track.generatorVersion === 'linked-circuits-v5' ||
+          track.generatorVersion === 'linked-circuits-v4' ||
+          track.generatorVersion === LINKED_COURSE_VERSION
+        ? (await import('./braking-course-generator.ts'))
+            .normalizeCurrentCourseConfig
+        : track.schemaVersion === 2
+          ? (await import('./elevated-generator.ts'))
+              .normalizeElevatedGeneratorConfig
+          : (await import('./circuit-generator.ts')).normalizeGeneratorConfig;
   const generatorConfig = normalize(generated.diagnostics.config);
   if (
     JSON.stringify(numericMap(generatorConfig, 'generatorConfig')) !==
       JSON.stringify(
         numericMap(generated.diagnostics.config, 'generatorConfig')
       ) ||
-    track.samples.some((sample) => sample.width !== generatorConfig.width)
+    track.samples.some((sample) => sample.width !== generatorConfig.width) ||
+    (playground &&
+      (track.schemaVersion !== 2 ||
+        track.totalLength < generatorConfig.lengthMin ||
+        track.totalLength > generatorConfig.lengthMax))
   )
     throw new DailyChallengeError(
       'integrity',
       'Generator configuration does not match approved geometry'
     );
   const quality = assessTrackQuality(track, {
-    thresholds: generated.quality.thresholds,
+    thresholds: hybrid
+      ? HYBRID_QUALITY_THRESHOLDS
+      : playground
+        ? EXPERIMENTAL_QUALITY_THRESHOLDS
+        : generated.quality.thresholds,
     structure: {
       minRadius: generated.diagnostics.config.minRadius,
       clearance: generated.diagnostics.config.clearance,

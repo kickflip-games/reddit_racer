@@ -126,6 +126,13 @@ async function launch(page: Page, nearMidnight = false) {
     });
   });
   await page.clock.install({ time: new Date(noon) });
+  // Bound presentation work in UI fixtures; the actual simulation/replay stays
+  // at 120 Hz. Input, finish ticks and ghost timing are still asserted exactly.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 50);
+    window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+  });
   await page.goto('/splash.html');
   await page.locator('#start-button').click();
   await expect(page.locator('html')).toHaveAttribute(
@@ -168,7 +175,11 @@ async function drive(
       });
       await session.send('Input.dispatchTouchEvent', {
         type: held ? 'touchStart' : 'touchEnd',
-        touchPoints: held ? [{ x: 180, y: 240, id: 1 }] : [],
+        // Finish can reveal the results card before touchEnd. Keep the final
+        // synthetic tap away from its Practice/Retry buttons in landscape.
+        touchPoints: held
+          ? [{ x: (page.viewportSize()?.width ?? 393) - 60, y: 90, id: 1 }]
+          : [],
       });
     } else if (held) await page.keyboard.down('Space');
     else await page.keyboard.up('Space');

@@ -60,16 +60,10 @@ for (const { width, height } of [
     await page.screenshot({ path: info.outputPath('home-presentation.png') });
     await page.locator('#race-settings > summary').click();
     await expect(page.locator('#settings-dialog')).toBeVisible();
-    expect(
-      await page
-        .locator('.track-secondary button')
-        .evaluateAll((nodes) => nodes.map((node) => node.id))
-    ).toEqual([
-      'next-practice-button',
-      'daily-mode-button',
-      'share-track-button',
-      'copy-seed-button',
-    ]);
+    await expect(page.locator('#settings-dialog #course-word')).toHaveCount(0);
+    // Sharing is on the race card on release/daily-lap, outside Settings.
+    await expect(page.locator('#card #share-track-button')).toHaveCount(1);
+    await expect(page.locator('#card #copy-seed-button')).toHaveCount(1);
     await page.screenshot({
       path: info.outputPath('settings-presentation.png'),
     });
@@ -91,6 +85,7 @@ for (const { width, height } of [
     );
     await page.locator('#settings-close').click();
     await expect(page.locator('#race-settings > summary')).toBeFocused();
+    await page.locator('#practice-button').click();
     await page.locator('#word-course-open').click();
     await expect(page.locator('#course-word')).toBeFocused();
     await page.locator('#course-word').fill('tui');

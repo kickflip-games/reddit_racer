@@ -1,0 +1,185 @@
+{
+  "engines": ["Node 24.22.2", "chromium 159.0.8154.6", "webkit 27.2"],
+  "rows": [
+    {
+      "seed": "daily:t5_kyc33w:2026-12-02",
+      "hash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e",
+      "acceptedAttempt": 5,
+      "finishTicks": 5260
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-03",
+      "hash": "1da5e165a909bd3a737af5fd6c38f97dc571abae0ef00d58704f10f2142dfeea",
+      "acceptedAttempt": 2,
+      "finishTicks": 4288
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-04",
+      "hash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0",
+      "acceptedAttempt": 1,
+      "finishTicks": 4484
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-05",
+      "hash": "093c5e171c9ef7a6de2e505f3b6aec8da2ee8e80ab2e9be8f668c9604bd43009",
+      "acceptedAttempt": 2,
+      "finishTicks": 5248
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-06",
+      "hash": "e9b189c47f96b71d3065dfb532848fc20cb3c41218655dbf7ec6cc928038cd5c",
+      "acceptedAttempt": 3,
+      "finishTicks": 4295
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-07",
+      "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+      "acceptedAttempt": 3,
+      "finishTicks": 4804
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-08",
+      "hash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5",
+      "acceptedAttempt": 7,
+      "finishTicks": 5038
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-09",
+      "hash": "0a515593b8614f7538e7537f78a8c7e523365a65e92fe093a223f38781540676",
+      "acceptedAttempt": 7,
+      "finishTicks": 4567
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-10",
+      "hash": "3937fc6596f226043bd487fe7c97ac2ed87964f1d1eff0d28aab0f0430e05893",
+      "acceptedAttempt": 25,
+      "finishTicks": 4391
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-11",
+      "hash": "d2d9fdcb9f0293c60776fcb2d3eac882b752a5dd5021e1de6df70d6bef0828be",
+      "acceptedAttempt": 1,
+      "finishTicks": 4223
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-12",
+      "hash": "e72a22f88c237c46369c5b8c691848350c7855ce39c8369befd4542fdbb2780d",
+      "acceptedAttempt": 8,
+      "finishTicks": 5145
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-13",
+      "hash": "a103d67767d1939bf3989ea30e361daecf2f78922fbd1489ec5856c6e205141e",
+      "acceptedAttempt": 2,
+      "finishTicks": 4282
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-14",
+      "hash": "727640671b9a7b6a0342021a677e556d83bc5a715b2967924b43dadbb36583aa",
+      "acceptedAttempt": 28,
+      "finishTicks": 3827
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-15",
+      "hash": "a62c2c179aa406626d397816f8f245456399aa880949cec917842fe0d40d0daf",
+      "acceptedAttempt": 4,
+      "finishTicks": 4959
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-16",
+      "hash": "7b903f1da1dc1364e8e3cab59c428ced42a262f57d847b731e2e913482a45a50",
+      "acceptedAttempt": 2,
+      "finishTicks": 4615
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-17",
+      "hash": "96006ed97805a59cd54908aa3f30bd6cd3a9b37c01ae954a087b48b002a5ee09",
+      "acceptedAttempt": 3,
+      "finishTicks": 4898
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-18",
+      "hash": "1841ce3eb2eeb9207991ab9fc4519e70f00f2d5337134b41379d8dfe1f868492",
+      "acceptedAttempt": 1,
+      "finishTicks": 4542
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-19",
+      "hash": "5fdc865782e49a9f5f21e388eb19527310b51d8f3c2c6bacb8731f844c488ffb",
+      "acceptedAttempt": 11,
+      "finishTicks": 4846
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-20",
+      "hash": "6b489754081db1c216394f5ad65b0c898201ee88433205b3cbb28a3b4be77d4a",
+      "acceptedAttempt": 1,
+      "finishTicks": 4712
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-21",
+      "hash": "78aa0ce15e583b238f9212c18c81c4e953f9a129a2a8f03f7c0ec8bf0f577960",
+      "acceptedAttempt": 4,
+      "finishTicks": 4827
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-22",
+      "hash": "91a964eb7a86f64931c7e0490cdfeea6115b76b02c707b576eaf00aad61a2d56",
+      "acceptedAttempt": 1,
+      "finishTicks": 4161
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-23",
+      "hash": "acbc3145cd01ab483c5373749bdb655a522a30242c987346a77496855c06e79e",
+      "acceptedAttempt": 2,
+      "finishTicks": 5005
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-24",
+      "hash": "fa92c7ddba064666ae81d212392cacdc3167945f97e912953d76ca71de0f861c",
+      "acceptedAttempt": 5,
+      "finishTicks": 4704
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-25",
+      "hash": "661c0df84156b2951139fa5a0818d7ca0a6340081e7d5eb6c72f6f477ef3b56f",
+      "acceptedAttempt": 4,
+      "finishTicks": 5053
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-26",
+      "hash": "1b8c5c99d5b9e067ca7ededdc9c94e0a233b64035f4cd48c8e9330676fa0a4fd",
+      "acceptedAttempt": 1,
+      "finishTicks": 4236
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-27",
+      "hash": "3bd18b4edb2f2487cfe77ca28de954a41da5a1ab15351b7199eaf8453b503016",
+      "acceptedAttempt": 2,
+      "finishTicks": 4389
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-28",
+      "hash": "6284ff90e771a70b9ed61854358451c5582a4484bfdbb4c21f54b6ec43967b63",
+      "acceptedAttempt": 1,
+      "finishTicks": 4532
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-29",
+      "hash": "4e596f7721763d99ad0c7e3014bf0cefed6387a33706058fc95ed20b2bb6773e",
+      "acceptedAttempt": 25,
+      "finishTicks": 4555
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-30",
+      "hash": "f8a968d56e4c6825b9fa6edebd680b585ef14bebed91758b8d4144bb0613dd02",
+      "acceptedAttempt": 3,
+      "finishTicks": 3898
+    },
+    {
+      "seed": "daily:t5_kyc33w:2026-12-31",
+      "hash": "7eba6b5f9c2a2b1ce60bb6667d3c21c8b082446fa5c69bca3b05f69203ad6c71",
+      "acceptedAttempt": 12,
+      "finishTicks": 4885
+    }
+  ]
+}

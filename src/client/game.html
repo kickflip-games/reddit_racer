@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-edition="reddit">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -46,7 +46,7 @@
         </header>
         <div class="timing" aria-label="Lap time">
           <output id="timer" aria-label="Lap time in seconds" aria-live="off"
-            >00.000</output
+            >00.0</output
           >
           <output
             id="practice-best-lap"
@@ -78,18 +78,55 @@
         >3</output
       >
       <div id="card" class="race-card">
+        <span id="daily-streak" class="daily-streak" hidden role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M13 2c1 5-3 6-2 10 2-1 3-3 3-5 4 4 6 7 5 10a7 7 0 0 1-14-1c0-4 3-6 4-9 0 3 1 4 2 4-1-4 3-5 2-9Z"
+            />
+          </svg>
+          <span id="daily-streak-value">0</span>
+        </span>
         <div class="start-identity">
-          <p id="home-mode" class="eyebrow">Loading circuit</p>
-          <h1 class="start-wordmark" aria-label="The Daily Lap">
-            The Daily <span>Lap<i>.</i></span>
-          </h1>
+          <div class="start-lockup">
+            <p id="home-mode" class="eyebrow">Loading circuit</p>
+            <h1 class="start-wordmark" aria-label="The Daily Lap">
+              The Daily <span>Lap<i>.</i></span>
+            </h1>
+          </div>
+          <div id="course-preview" class="course-preview" hidden>
+            <svg
+              viewBox="0 0 160 160"
+              role="img"
+              aria-label="Track outline"
+              focusable="false"
+            >
+              <path id="course-preview-route" />
+              <g id="course-preview-bridges"></g>
+              <circle id="course-preview-start" r="5" />
+            </svg>
+          </div>
         </div>
         <p id="card-kicker" class="eyebrow"></p>
         <p id="challenge-heading" class="challenge-heading" hidden></p>
         <h2 id="card-title" tabindex="-1"></h2>
-        <output id="finish-time" class="finish-time" hidden
-          ><span id="finish-value"></span><small>s</small></output
-        >
+        <div class="result-numbers">
+          <output
+            id="finish-time"
+            class="finish-time"
+            aria-label="Lap time in seconds"
+            hidden
+            ><span id="finish-value"></span><small>s</small></output
+          >
+          <div
+            id="result-position"
+            class="result-position"
+            hidden
+            aria-live="polite"
+          >
+            <strong id="result-rank"></strong
+            ><span id="result-rank-label"></span>
+          </div>
+        </div>
         <p id="practice-result" class="practice-result" hidden></p>
         <p id="card-copy">Hold to accelerate. Release to brake.</p>
         <div
@@ -109,16 +146,69 @@
           <button id="retry-button" type="button" hidden>
             <span id="retry-label">Try again</span>
           </button>
+          <fieldset
+            id="ranked-ghost-choices"
+            class="ranked-ghost-choices"
+            hidden
+          >
+            <label for="ranked-ghost-choice"
+              >Ghost<span class="results-sr-only"> on next attempt</span></label
+            >
+            <select
+              id="ranked-ghost-choice"
+              aria-describedby="ranked-ghost-status"
+            >
+              <option value="off" selected>Off</option>
+              <option value="leader">Leader</option>
+              <option value="mine">My best</option>
+            </select>
+            <p id="ranked-ghost-status" role="status"></p>
+          </fieldset>
         </div>
-        <fieldset id="ranked-ghost-choices" class="ranked-ghost-choices" hidden>
-          <label for="ranked-ghost-choice">Ghost on next attempt</label>
-          <select id="ranked-ghost-choice">
-            <option value="off" selected>Off</option>
-            <option value="leader">Leader</option>
-            <option value="mine">My best</option>
-          </select>
-          <p id="ranked-ghost-status" role="status"></p>
-        </fieldset>
+        <div class="home-secondary">
+          <div id="track-share-controls" class="track-share-controls" hidden>
+            <button
+              id="share-track-button"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Share track
+            </button>
+            <button
+              id="copy-seed-button"
+              class="secondary-button"
+              type="button"
+              hidden
+            >
+              Copy seed
+            </button>
+            <p id="share-track-status" role="status"></p>
+          </div>
+          <button
+            id="practice-button"
+            class="secondary-button"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="practice-dialog"
+          >
+            Practice tracks
+          </button>
+          <section
+            id="daily-history-preview"
+            class="daily-history-preview"
+            aria-label="Leaderboard"
+          >
+            <button
+              id="daily-history-open"
+              type="button"
+              class="secondary-button"
+            >
+              Leaderboard
+            </button>
+          </section>
+        </div>
+
         <p id="track-note" class="card-note"></p>
         <section id="today-race" class="today-race" data-state="idle" hidden>
           <p id="today-race-status" role="status"></p>
@@ -140,7 +230,16 @@
             <summary id="leaderboard-title">Daily standings</summary>
             <div class="leaderboard-heading">
               <p id="leaderboard-day" class="leaderboard-note"></p>
-              <button id="leaderboard-refresh" type="button">Refresh</button>
+              <button
+                id="leaderboard-refresh"
+                type="button"
+                aria-label="Refresh standings"
+                title="Refresh standings"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5" />
+                </svg>
+              </button>
             </div>
             <p id="leaderboard-status" role="status"></p>
             <div
@@ -184,32 +283,6 @@
             </div>
           </details>
         </section>
-        <div class="home-secondary">
-          <button
-            id="word-course-open"
-            class="secondary-button"
-            type="button"
-            hidden
-          >
-            Choose a seed
-          </button>
-          <button id="practice-button" class="secondary-button" type="button">
-            Practice tracks
-          </button>
-          <section
-            id="daily-history-preview"
-            class="daily-history-preview"
-            aria-label="Leaderboard"
-          >
-            <button
-              id="daily-history-open"
-              type="button"
-              class="secondary-button"
-            >
-              Leaderboard
-            </button>
-          </section>
-        </div>
       </div>
       <dialog
         id="daily-history-dialog"
@@ -258,12 +331,12 @@
           </table>
         </div>
         <p id="daily-history-provisional" class="daily-history-note" hidden>
-          Provisional: yesterday’s in-flight verified finishes can still arrive
-          after midnight UTC.
+          Provisional: yesterday’s in-flight finishes can still arrive after
+          midnight UTC.
         </p>
         <p class="daily-history-note">
-          Verified standings can update if a previously accepted finish is
-          reconciled later.
+          Standings can update if a previously accepted finish is reconciled
+          later.
         </p>
         <div class="daily-history-actions">
           <button id="daily-history-back" type="button" hidden>
@@ -329,50 +402,12 @@
               id="ghost-toggle"
               type="button"
               aria-pressed="true"
-              title="Your personal best lap on this device, not a verified ranking."
+              title="Your personal best lap on this device."
             >
               Best lap ghost on
             </button>
             <p id="sound-feedback" class="sound-feedback" role="status"></p>
             <div class="course-info">
-              <div id="practice-settings" hidden>
-                <h3 class="track-settings-title">Practice tracks</h3>
-                <p id="practice-seed"></p>
-                <form id="word-course-form">
-                  <label for="course-word">Track seed</label>
-                  <input
-                    id="course-word"
-                    name="word"
-                    type="text"
-                    maxlength="96"
-                    placeholder="banana"
-                    autocomplete="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    enterkeyhint="go"
-                    aria-describedby="word-course-message"
-                  />
-                  <button id="word-course-submit" type="submit">
-                    Load track
-                  </button>
-                  <p id="word-course-message" role="status"></p>
-                </form>
-                <div class="track-secondary">
-                  <button id="next-practice-button" type="button">
-                    Random track
-                  </button>
-                  <button id="daily-mode-button" type="button">
-                    Daily race
-                  </button>
-                  <button id="share-track-button" type="button" hidden>
-                    Share track
-                  </button>
-                  <button id="copy-seed-button" type="button" hidden>
-                    Copy seed
-                  </button>
-                </div>
-                <p id="share-track-status" role="status"></p>
-              </div>
               <p id="track-source" data-state="loading" hidden></p>
               <div id="daily-details" class="daily-details" hidden>
                 <p id="daily-date"></p>
@@ -382,6 +417,49 @@
           </dialog>
         </details>
       </footer>
+      <dialog
+        id="practice-dialog"
+        class="settings-panel"
+        aria-labelledby="practice-title"
+      >
+        <div class="settings-heading">
+          <h2 id="practice-title">Practice tracks</h2>
+          <button
+            id="practice-close"
+            type="button"
+            aria-label="Close practice tracks"
+          >
+            Close
+          </button>
+        </div>
+        <div id="practice-settings">
+          <p id="practice-seed" hidden>Unranked</p>
+          <button id="next-practice-button" type="button">Random track</button>
+          <details id="practice-seed-options">
+            <summary id="word-course-open">Use a seed</summary>
+            <form id="word-course-form">
+              <label for="course-word">Track seed</label>
+              <input
+                id="course-word"
+                name="word"
+                type="text"
+                maxlength="96"
+                placeholder="banana"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="go"
+                aria-describedby="word-course-message"
+              />
+              <button id="word-course-submit" type="submit">Load track</button>
+              <p id="word-course-message" role="status"></p>
+            </form>
+          </details>
+          <button id="daily-mode-button" type="button" hidden>
+            Back to daily race
+          </button>
+        </div>
+      </dialog>
       <aside
         id="circuit-minimap"
         class="circuit-minimap"

@@ -1,3 +1,9 @@
+import { isVarietyCourseVersion } from './course-rhythm';
+import {
+  isPlaygroundCourseVersion,
+  EXPERIMENTAL_MAX_ELEVATION,
+} from './experimental-course-version.ts';
+
 /** Canonical data only: no renderer, platform, clock, or authoring dependencies. */
 export type TrackSample = {
   x: number;
@@ -192,8 +198,11 @@ export function validateTrack(track: Track): void {
       const y = finite(sample.y, 'sample.y');
       const grade = finite(sample.grade, 'sample.grade');
       const bend = finite(sample.verticalCurvature, 'sample.verticalCurvature');
-      const maxElevation =
-        track.generatorVersion === 'linked-circuits-v6' ? 18 : 8;
+      const maxElevation = isVarietyCourseVersion(track.generatorVersion)
+        ? 18
+        : isPlaygroundCourseVersion(track.generatorVersion)
+          ? EXPERIMENTAL_MAX_ELEVATION
+          : 8;
       if (
         y < 0 ||
         y > maxElevation ||

@@ -1,3 +1,4 @@
+import { formatResultTicks, resultPosition } from './result-presentation';
 import { api } from './api';
 import { verifiedLeaderLabel } from './verified-leader';
 import type { DailyChallenge } from '../shared/daily-challenge';
@@ -7,6 +8,7 @@ import {
   type LeaderboardView,
 } from '../shared/leaderboard';
 import type { VerifiedRunResponse } from '../shared/ranked-race';
+import type { Track } from '../shared/track';
 import { withRequestDeadline } from './request-deadline';
 
 export type LeaderboardController = {
@@ -28,7 +30,7 @@ function element(id: string): HTMLElement {
 }
 
 function seconds(ticks: number): string {
-  return `${(ticks / 120).toFixed(3)}s`;
+  return `${formatResultTicks(ticks)}s`;
 }
 
 function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {
@@ -51,37 +53,28 @@ function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {
   }
 }
 
-function outcomeText(
-  view: LeaderboardView,
-  receipt: VerifiedRunResponse | undefined
-): string {
-  const outcome = view.outcome;
-  if (!outcome || !receipt) return '';
-  if (outcome.previousBestTicks === null) return '';
-  if (outcome.isPersonalBest)
-    return `−${seconds(outcome.improvementTicks ?? 0)}`;
-  const delta = receipt.finishTicks - outcome.previousBestTicks;
-  return delta === 0 ? 'Tied best' : `+${seconds(delta)}`;
-}
-
 /** Only post-bound board queries leave this controller. Session tokens stay in memory. */
 export function createLeaderboardController(
   challenge: DailyChallenge,
-  onVerifiedLeader?: (attemptId: number) => void
+  onVerifiedLeader?: (attemptId: number) => void,
+  paceCarTrack?: Track
 ): LeaderboardController {
   const panel = element('leaderboard');
   const card = element('card');
   const status = element('leaderboard-status');
   const top = element('leaderboard-top');
+  const paceCar = document.createElement('p');
+  paceCar.className = 'pace-car-benchmark';
+  paceCar.hidden = true;
+  top.after(paceCar);
+  let paceCarTime: Promise<number | null> | undefined;
   const nearby = element('leaderboard-nearby');
   const me = element('leaderboard-me');
   const outcome = element('leaderboard-outcome');
   const summary = element('result-summary');
-  document.getElementById('verified-leader')?.remove();
-  const leaderBadge = document.createElement('p');
-  leaderBadge.id = 'verified-leader';
-  leaderBadge.hidden = true;
-  summary.prepend(leaderBadge);
+  const position = element('result-position');
+  const rank = element('result-rank');
+  const rankLabel = element('result-rank-label');
   let celebratedAttempt: number | undefined;
   const target = element('result-target');
   const detailsElement = element('leaderboard-details');
@@ -119,8 +112,10 @@ export function createLeaderboardController(
   }
 
   function clearRows(): void {
-    leaderBadge.hidden = true;
-    leaderBadge.textContent = '';
+    paceCar.hidden = true;
+    position.hidden = true;
+    rank.textContent = '';
+    rankLabel.textContent = '';
     card.dataset.leader = 'false';
     fillRows(top, []);
     fillRows(nearby, []);
@@ -135,10 +130,10 @@ export function createLeaderboardController(
 
   function unrankedExplanation(): string {
     return receipt
-      ? 'Time saved · daily position unavailable.'
+      ? 'Saved · position unavailable.'
       : resultMode === 'practice'
-        ? 'Local time · not ranked.'
-        : 'This result is not confirmed on the daily standings.';
+        ? 'Not ranked.'
+        : '';
   }
 
   function render(view: LeaderboardView): void {
@@ -151,14 +146,19 @@ export function createLeaderboardController(
     }
     panel.dataset.state = view.top.length ? 'ready' : 'empty';
     status.textContent = view.top.length
-      ? 'Fastest saved times for this circuit.'
+      ? ''
       : 'No saved times yet for this circuit.';
     fillRows(top, view.top);
     top.hidden = !view.top.length;
     if (view.viewer === 'signed-out') {
-      me.textContent = 'Sign in to save a daily best and see your position.';
+      me.textContent =
+        resultMode === 'practice'
+          ? 'Not ranked · sign in to save a daily time.'
+          : 'Sign in to save a daily time.';
     } else if (view.me) {
-      me.textContent = `Best ${seconds(view.me.finishTicks)} · #${view.me.rank}`;
+      me.textContent = receipt
+        ? 'Saved · position unavailable.'
+        : unrankedExplanation();
       const additional = view.nearby.filter(
         (row) =>
           !view.top.some(
@@ -182,26 +182,26 @@ export function createLeaderboardController(
         ? 'Time saved · your daily position is not available yet.'
         : 'You have no saved daily time yet.';
     }
-    if (receipt && view.outcome) {
-      card.dataset.best = String(view.outcome.isPersonalBest);
+    const presentation = resultPosition(view, receipt);
+    if (presentation) {
+      card.dataset.best = String(view.outcome?.isPersonalBest);
+      position.hidden = false;
+      rank.textContent = presentation.rank;
+      rankLabel.textContent = presentation.label;
+      me.textContent = '';
       const kicker = document.getElementById('card-kicker');
-      if (kicker)
-        kicker.textContent = view.outcome.isPersonalBest
-          ? 'Personal best'
-          : 'Time saved';
+      if (kicker) kicker.textContent = presentation.kicker;
+      outcome.textContent = presentation.delta;
+      outcome.hidden = !presentation.delta;
     }
     const leaderLabel = verifiedLeaderLabel(view, receipt);
     if (leaderLabel) {
-      leaderBadge.textContent = leaderLabel;
-      leaderBadge.hidden = false;
       card.dataset.leader = 'true';
       if (celebratedAttempt !== currentAttempt) {
         celebratedAttempt = currentAttempt;
         onVerifiedLeader?.(currentAttempt);
       }
     }
-    outcome.textContent = outcomeText(view, receipt);
-    outcome.hidden = !outcome.textContent;
   }
 
   async function load(): Promise<void> {
@@ -216,9 +216,7 @@ export function createLeaderboardController(
     status.textContent = 'Loading daily standings…';
     refresh.disabled = true;
     clearRows();
-    me.textContent = receipt
-      ? 'Time saved · loading your daily position…'
-      : unrankedExplanation();
+    me.textContent = receipt ? 'Updating standings…' : unrankedExplanation();
     try {
       const value = await withRequestDeadline(
         (signal) =>
@@ -248,6 +246,29 @@ export function createLeaderboardController(
       )
         throw new Error('Daily standings do not match this circuit.');
       render(view);
+      if (paceCarTrack && view.status === 'available') {
+        // The read-only rendering stays independent of the official rows.
+        const pending = (paceCarTime ??= import('../shared/pace-car')
+          .then(({ paceCarFinishTicks }) => paceCarFinishTicks(paceCarTrack))
+          .catch(() => null));
+        void pending
+          .then(async (finishTicks) => {
+            if (finishTicks === null) return;
+            const { paceCarTimePosition } = await import('../shared/pace-car');
+            if (!active() || version !== requestVersion || !showingResults)
+              return;
+            const comparison = paceCarTimePosition(finishTicks, view.top);
+            paceCar.textContent =
+              `Pace Car · Bot · ${seconds(finishTicks)} · ` +
+              (comparison === null
+                ? 'Outside top 20'
+                : `#${comparison} by time`);
+            paceCar.hidden = false;
+          })
+          .catch(() => {
+            /* Benchmark failure must not affect the standings. */
+          });
+      }
     } catch {
       if (
         !active() ||
@@ -280,6 +301,7 @@ export function createLeaderboardController(
       currentAttempt = 0;
       showingResults = false;
       receipt = undefined;
+      paceCar.remove();
       if (!ownsPanel()) return;
       panelOwners.delete(panel);
       panel.hidden = true;
@@ -315,6 +337,7 @@ export function createLeaderboardController(
       if (attemptId !== currentAttempt) return;
       showingResults = true;
       resultMode = mode;
+      details.open = false;
       panel.hidden = false;
       summary.hidden = false;
       card.dataset.leaderboard = 'true';

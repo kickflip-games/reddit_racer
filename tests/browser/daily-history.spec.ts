@@ -160,7 +160,7 @@ test('archive distinguishes missing and empty and recovers from unavailable', as
   await expect(page.locator('#daily-history-retry')).toBeVisible();
   await page.locator('#daily-history-date').fill('2026-11-14');
   await expect(page.locator('#daily-history-status')).toContainText(
-    'no verified finishes'
+    'no finishes'
   );
   await page.locator('#daily-history-date').fill('2026-11-13');
   await expect(page.locator('#daily-history-status')).toContainText(
@@ -283,7 +283,7 @@ test('date selection loads times directly without redundant actions', async ({
   );
   expect(queries.at(-1)).toEqual({ day: '2026-11-12', offset: 0 });
   await expect(page.locator('#daily-history-rows tr').first()).toContainText(
-    '30.000s'
+    '30.00s'
   );
   const date = await page.locator('#daily-history-date').boundingBox();
   const times = await page.locator('#daily-history-podium').boundingBox();

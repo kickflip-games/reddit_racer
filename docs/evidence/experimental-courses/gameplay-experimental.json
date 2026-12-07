@@ -1,0 +1,1580 @@
+[
+  {
+    "day": "2026-12-02",
+    "seed": "daily:t5_kyc33w:2026-12-02",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 43.833333333333336,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 432,
+        "filename": "experimental-2026-12-02.png",
+        "phase": "racing",
+        "hash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4322,
+        "distance": 56.06906360000001,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 53,
+        "drawCalls": 38,
+        "triangles": 40116,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 2105,
+        "filename": "experimental-2026-12-02-flight.png",
+        "phase": "racing",
+        "hash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4322,
+        "distance": 350.17737256,
+        "airborne": true,
+        "landings": 2,
+        "deck": "none",
+        "roadHeight": 0.8793372291315692,
+        "carHeight": 1.261086,
+        "speedKmh": 101,
+        "drawCalls": 40,
+        "triangles": 41450,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "finished",
+      "hash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4322,
+      "distance": 870.0841,
+      "airborne": false,
+      "landings": 5,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 106,
+      "drawCalls": 39,
+      "triangles": 35138,
+      "horizontalOverflow": false
+    },
+    "lapTime": "43.833 seconds"
+  },
+  {
+    "day": "2026-12-03",
+    "seed": "daily:t5_kyc33w:2026-12-03",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 35.733333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1663,
+        "filename": "experimental-2026-12-03.png",
+        "phase": "racing",
+        "hash": "1da5e165a909bd3a737af5fd6c38f97dc571abae0ef00d58704f10f2142dfeea",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4168,
+        "distance": 263.658656,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 35,
+        "drawCalls": 34,
+        "triangles": 36920,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 2266,
+        "filename": "experimental-2026-12-03-flight.png",
+        "phase": "racing",
+        "hash": "1da5e165a909bd3a737af5fd6c38f97dc571abae0ef00d58704f10f2142dfeea",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4168,
+        "distance": 378.5425156,
+        "airborne": true,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0.8927503769700974,
+        "carHeight": 1.371782,
+        "speedKmh": 100,
+        "drawCalls": 42,
+        "triangles": 40632,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "finished",
+      "hash": "1da5e165a909bd3a737af5fd6c38f97dc571abae0ef00d58704f10f2142dfeea",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4168,
+      "distance": 748.8639,
+      "airborne": false,
+      "landings": 3,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 102,
+      "drawCalls": 50,
+      "triangles": 40126,
+      "horizontalOverflow": false
+    },
+    "lapTime": "35.733 seconds"
+  },
+  {
+    "day": "2026-12-04",
+    "seed": "daily:t5_kyc33w:2026-12-04",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 37.36666666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 320,
+        "filename": "experimental-2026-12-04-underpass.png",
+        "phase": "racing",
+        "hash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3445,
+        "distance": 36.01796795999999,
+        "airborne": false,
+        "landings": 0,
+        "deck": "lower",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 90,
+        "drawCalls": 53,
+        "triangles": 31278,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 579,
+        "filename": "experimental-2026-12-04.png",
+        "phase": "racing",
+        "hash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3445,
+        "distance": 91.61216556,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 54,
+        "drawCalls": 57,
+        "triangles": 45394,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 1637,
+        "filename": "experimental-2026-12-04-flight.png",
+        "phase": "racing",
+        "hash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3445,
+        "distance": 288.14007236000003,
+        "airborne": true,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0.7089146018077527,
+        "carHeight": 1.217863,
+        "speedKmh": 106,
+        "drawCalls": 56,
+        "triangles": 41316,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "finished",
+      "hash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3445,
+      "distance": 831.4762,
+      "airborne": false,
+      "landings": 3,
+      "deck": "lower",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 99,
+      "drawCalls": 63,
+      "triangles": 37966,
+      "horizontalOverflow": false
+    },
+    "lapTime": "37.367 seconds"
+  },
+  {
+    "day": "2026-12-05",
+    "seed": "daily:t5_kyc33w:2026-12-05",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 43.733333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 449,
+        "filename": "experimental-2026-12-05.png",
+        "phase": "racing",
+        "hash": "093c5e171c9ef7a6de2e505f3b6aec8da2ee8e80ab2e9be8f668c9604bd43009",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3970,
+        "distance": 55.648501800000005,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 35,
+        "drawCalls": 44,
+        "triangles": 44414,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "093c5e171c9ef7a6de2e505f3b6aec8da2ee8e80ab2e9be8f668c9604bd43009",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3970,
+      "distance": 55.648501800000005,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 35,
+      "drawCalls": 44,
+      "triangles": 44414,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-06",
+    "seed": "daily:t5_kyc33w:2026-12-06",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 35.791666666666664,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1840,
+        "filename": "experimental-2026-12-06.png",
+        "phase": "racing",
+        "hash": "e9b189c47f96b71d3065dfb532848fc20cb3c41218655dbf7ec6cc928038cd5c",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4582,
+        "distance": 320.35047232,
+        "airborne": false,
+        "landings": 3,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 36,
+        "drawCalls": 38,
+        "triangles": 29568,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "e9b189c47f96b71d3065dfb532848fc20cb3c41218655dbf7ec6cc928038cd5c",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4582,
+      "distance": 320.35047232,
+      "airborne": false,
+      "landings": 3,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 36,
+      "drawCalls": 38,
+      "triangles": 29568,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-07",
+    "seed": "daily:t5_kyc33w:2026-12-07",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.03333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1277,
+        "filename": "experimental-2026-12-07.png",
+        "phase": "racing",
+        "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 2796,
+        "distance": 207.35915068,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 1.568156369218941,
+        "carHeight": 1.567258,
+        "speedKmh": 51,
+        "drawCalls": 100,
+        "triangles": 42246,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 2796,
+      "distance": 207.35915068,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 1.568156369218941,
+      "carHeight": 1.567258,
+      "speedKmh": 51,
+      "drawCalls": 100,
+      "triangles": 42246,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-08",
+    "seed": "daily:t5_kyc33w:2026-12-08",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 41.983333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1077,
+        "filename": "experimental-2026-12-08-underpass.png",
+        "phase": "racing",
+        "hash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3024,
+        "distance": 161.22250508,
+        "airborne": false,
+        "landings": 0,
+        "deck": "lower",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 30,
+        "drawCalls": 57,
+        "triangles": 39072,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 1436,
+        "filename": "experimental-2026-12-08.png",
+        "phase": "racing",
+        "hash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3024,
+        "distance": 207.57075923999997,
+        "airborne": false,
+        "landings": 0,
+        "deck": "lower",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 57,
+        "drawCalls": 60,
+        "triangles": 46084,
+        "horizontalOverflow": false
+      },
+      {
+        "tick": 3858,
+        "filename": "experimental-2026-12-08-flight.png",
+        "phase": "racing",
+        "hash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3024,
+        "distance": 654.79446932,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 1.006277241666735,
+        "carHeight": 1.456859,
+        "speedKmh": 104,
+        "drawCalls": 67,
+        "triangles": 43350,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "finished",
+      "hash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3024,
+      "distance": 882.7898,
+      "airborne": false,
+      "landings": 3,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 103,
+      "drawCalls": 63,
+      "triangles": 49002,
+      "horizontalOverflow": false
+    },
+    "lapTime": "41.983 seconds"
+  },
+  {
+    "day": "2026-12-09",
+    "seed": "daily:t5_kyc33w:2026-12-09",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 38.05833333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1367,
+        "filename": "experimental-2026-12-09.png",
+        "phase": "racing",
+        "hash": "0a515593b8614f7538e7537f78a8c7e523365a65e92fe093a223f38781540676",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3816,
+        "distance": 228.27867463999996,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 47,
+        "drawCalls": 43,
+        "triangles": 48290,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "0a515593b8614f7538e7537f78a8c7e523365a65e92fe093a223f38781540676",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3816,
+      "distance": 228.27867463999996,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 47,
+      "drawCalls": 43,
+      "triangles": 48290,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-10",
+    "seed": "daily:t5_kyc33w:2026-12-10",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 36.59166666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 959,
+        "filename": "experimental-2026-12-10.png",
+        "phase": "racing",
+        "hash": "3937fc6596f226043bd487fe7c97ac2ed87964f1d1eff0d28aab0f0430e05893",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3664,
+        "distance": 163.6381042,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 56,
+        "drawCalls": 63,
+        "triangles": 39736,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "3937fc6596f226043bd487fe7c97ac2ed87964f1d1eff0d28aab0f0430e05893",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3664,
+      "distance": 163.6381042,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 56,
+      "drawCalls": 63,
+      "triangles": 39736,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-11",
+    "seed": "daily:t5_kyc33w:2026-12-11",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 35.19166666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 655,
+        "filename": "experimental-2026-12-11.png",
+        "phase": "racing",
+        "hash": "d2d9fdcb9f0293c60776fcb2d3eac882b752a5dd5021e1de6df70d6bef0828be",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4021,
+        "distance": 96.088359,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 43,
+        "drawCalls": 69,
+        "triangles": 47630,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "d2d9fdcb9f0293c60776fcb2d3eac882b752a5dd5021e1de6df70d6bef0828be",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4021,
+      "distance": 96.088359,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 43,
+      "drawCalls": 69,
+      "triangles": 47630,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-12",
+    "seed": "daily:t5_kyc33w:2026-12-12",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 42.875,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 2096,
+        "filename": "experimental-2026-12-12.png",
+        "phase": "racing",
+        "hash": "e72a22f88c237c46369c5b8c691848350c7855ce39c8369befd4542fdbb2780d",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 2710,
+        "distance": 338.17677956,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 48,
+        "drawCalls": 101,
+        "triangles": 38580,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "e72a22f88c237c46369c5b8c691848350c7855ce39c8369befd4542fdbb2780d",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 2710,
+      "distance": 338.17677956,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 48,
+      "drawCalls": 101,
+      "triangles": 38580,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-13",
+    "seed": "daily:t5_kyc33w:2026-12-13",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 35.68333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 513,
+        "filename": "experimental-2026-12-13.png",
+        "phase": "racing",
+        "hash": "a103d67767d1939bf3989ea30e361daecf2f78922fbd1489ec5856c6e205141e",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4317,
+        "distance": 73.9233536,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 53,
+        "drawCalls": 34,
+        "triangles": 31144,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "a103d67767d1939bf3989ea30e361daecf2f78922fbd1489ec5856c6e205141e",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4317,
+      "distance": 73.9233536,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 53,
+      "drawCalls": 34,
+      "triangles": 31144,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-14",
+    "seed": "daily:t5_kyc33w:2026-12-14",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 31.891666666666666,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 665,
+        "filename": "experimental-2026-12-14.png",
+        "phase": "racing",
+        "hash": "727640671b9a7b6a0342021a677e556d83bc5a715b2967924b43dadbb36583aa",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4424,
+        "distance": 90.84306659999999,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 62,
+        "drawCalls": 32,
+        "triangles": 25918,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "727640671b9a7b6a0342021a677e556d83bc5a715b2967924b43dadbb36583aa",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4424,
+      "distance": 90.84306659999999,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 62,
+      "drawCalls": 32,
+      "triangles": 25918,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-15",
+    "seed": "daily:t5_kyc33w:2026-12-15",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 41.325,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1084,
+        "filename": "experimental-2026-12-15.png",
+        "phase": "racing",
+        "hash": "a62c2c179aa406626d397816f8f245456399aa880949cec917842fe0d40d0daf",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3887,
+        "distance": 138.60029992,
+        "airborne": false,
+        "landings": 0,
+        "deck": "lower",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 44,
+        "drawCalls": 58,
+        "triangles": 55596,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "a62c2c179aa406626d397816f8f245456399aa880949cec917842fe0d40d0daf",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3887,
+      "distance": 138.60029992,
+      "airborne": false,
+      "landings": 0,
+      "deck": "lower",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 44,
+      "drawCalls": 58,
+      "triangles": 55596,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-16",
+    "seed": "daily:t5_kyc33w:2026-12-16",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 38.458333333333336,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1610,
+        "filename": "experimental-2026-12-16.png",
+        "phase": "racing",
+        "hash": "7b903f1da1dc1364e8e3cab59c428ced42a262f57d847b731e2e913482a45a50",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4346,
+        "distance": 265.69329999999997,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 83,
+        "drawCalls": 59,
+        "triangles": 38154,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "7b903f1da1dc1364e8e3cab59c428ced42a262f57d847b731e2e913482a45a50",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4346,
+      "distance": 265.69329999999997,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 83,
+      "drawCalls": 59,
+      "triangles": 38154,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-17",
+    "seed": "daily:t5_kyc33w:2026-12-17",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.81666666666667,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1354,
+        "filename": "experimental-2026-12-17.png",
+        "phase": "racing",
+        "hash": "96006ed97805a59cd54908aa3f30bd6cd3a9b37c01ae954a087b48b002a5ee09",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 2623,
+        "distance": 226.6109584,
+        "airborne": false,
+        "landings": 0,
+        "deck": "upper",
+        "roadHeight": 4.011877709784829,
+        "carHeight": 3.998313,
+        "speedKmh": 58,
+        "drawCalls": 107,
+        "triangles": 39152,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "96006ed97805a59cd54908aa3f30bd6cd3a9b37c01ae954a087b48b002a5ee09",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 2623,
+      "distance": 226.6109584,
+      "airborne": false,
+      "landings": 0,
+      "deck": "upper",
+      "roadHeight": 4.011877709784829,
+      "carHeight": 3.998313,
+      "speedKmh": 58,
+      "drawCalls": 107,
+      "triangles": 39152,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-18",
+    "seed": "daily:t5_kyc33w:2026-12-18",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 37.85,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 520,
+        "filename": "experimental-2026-12-18.png",
+        "phase": "racing",
+        "hash": "1841ce3eb2eeb9207991ab9fc4519e70f00f2d5337134b41379d8dfe1f868492",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4616,
+        "distance": 63.37926368,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 59,
+        "drawCalls": 47,
+        "triangles": 37634,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "1841ce3eb2eeb9207991ab9fc4519e70f00f2d5337134b41379d8dfe1f868492",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4616,
+      "distance": 63.37926368,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 59,
+      "drawCalls": 47,
+      "triangles": 37634,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-19",
+    "seed": "daily:t5_kyc33w:2026-12-19",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.38333333333333,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 875,
+        "filename": "experimental-2026-12-19.png",
+        "phase": "racing",
+        "hash": "5fdc865782e49a9f5f21e388eb19527310b51d8f3c2c6bacb8731f844c488ffb",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4644,
+        "distance": 137.1973896,
+        "airborne": true,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 1.0269726501321665,
+        "carHeight": 1.74941,
+        "speedKmh": 103,
+        "drawCalls": 45,
+        "triangles": 35288,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "5fdc865782e49a9f5f21e388eb19527310b51d8f3c2c6bacb8731f844c488ffb",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4644,
+      "distance": 137.1973896,
+      "airborne": true,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 1.0269726501321665,
+      "carHeight": 1.74941,
+      "speedKmh": 103,
+      "drawCalls": 45,
+      "triangles": 35288,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-20",
+    "seed": "daily:t5_kyc33w:2026-12-20",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 39.266666666666666,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1071,
+        "filename": "experimental-2026-12-20.png",
+        "phase": "racing",
+        "hash": "6b489754081db1c216394f5ad65b0c898201ee88433205b3cbb28a3b4be77d4a",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3795,
+        "distance": 185.8589168,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 68,
+        "drawCalls": 61,
+        "triangles": 41362,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "6b489754081db1c216394f5ad65b0c898201ee88433205b3cbb28a3b4be77d4a",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3795,
+      "distance": 185.8589168,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 68,
+      "drawCalls": 61,
+      "triangles": 41362,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-21",
+    "seed": "daily:t5_kyc33w:2026-12-21",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.225,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 2075,
+        "filename": "experimental-2026-12-21.png",
+        "phase": "racing",
+        "hash": "78aa0ce15e583b238f9212c18c81c4e953f9a129a2a8f03f7c0ec8bf0f577960",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3115,
+        "distance": 373.41518004,
+        "airborne": false,
+        "landings": 3,
+        "deck": "upper",
+        "roadHeight": 7.63111613078307,
+        "carHeight": 7.618361,
+        "speedKmh": 43,
+        "drawCalls": 54,
+        "triangles": 38710,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "78aa0ce15e583b238f9212c18c81c4e953f9a129a2a8f03f7c0ec8bf0f577960",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3115,
+      "distance": 373.41518004,
+      "airborne": false,
+      "landings": 3,
+      "deck": "upper",
+      "roadHeight": 7.63111613078307,
+      "carHeight": 7.618361,
+      "speedKmh": 43,
+      "drawCalls": 54,
+      "triangles": 38710,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-22",
+    "seed": "daily:t5_kyc33w:2026-12-22",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 34.675,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1738,
+        "filename": "experimental-2026-12-22.png",
+        "phase": "racing",
+        "hash": "91a964eb7a86f64931c7e0490cdfeea6115b76b02c707b576eaf00aad61a2d56",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4524,
+        "distance": 282.3059302,
+        "airborne": false,
+        "landings": 2,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 65,
+        "drawCalls": 42,
+        "triangles": 47154,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "91a964eb7a86f64931c7e0490cdfeea6115b76b02c707b576eaf00aad61a2d56",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4524,
+      "distance": 282.3059302,
+      "airborne": false,
+      "landings": 2,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 65,
+      "drawCalls": 42,
+      "triangles": 47154,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-23",
+    "seed": "daily:t5_kyc33w:2026-12-23",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 41.708333333333336,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1417,
+        "filename": "experimental-2026-12-23.png",
+        "phase": "racing",
+        "hash": "acbc3145cd01ab483c5373749bdb655a522a30242c987346a77496855c06e79e",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3194,
+        "distance": 237.42425936,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 2.168279487089342,
+        "carHeight": 2.145443,
+        "speedKmh": 49,
+        "drawCalls": 125,
+        "triangles": 45936,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "acbc3145cd01ab483c5373749bdb655a522a30242c987346a77496855c06e79e",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3194,
+      "distance": 237.42425936,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 2.168279487089342,
+      "carHeight": 2.145443,
+      "speedKmh": 49,
+      "drawCalls": 125,
+      "triangles": 45936,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-24",
+    "seed": "daily:t5_kyc33w:2026-12-24",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 39.2,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1640,
+        "filename": "experimental-2026-12-24.png",
+        "phase": "racing",
+        "hash": "fa92c7ddba064666ae81d212392cacdc3167945f97e912953d76ca71de0f861c",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3554,
+        "distance": 302.14684672,
+        "airborne": false,
+        "landings": 3,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 47,
+        "drawCalls": 55,
+        "triangles": 32638,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "fa92c7ddba064666ae81d212392cacdc3167945f97e912953d76ca71de0f861c",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3554,
+      "distance": 302.14684672,
+      "airborne": false,
+      "landings": 3,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 47,
+      "drawCalls": 55,
+      "triangles": 32638,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-25",
+    "seed": "daily:t5_kyc33w:2026-12-25",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 42.108333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 2017,
+        "filename": "experimental-2026-12-25.png",
+        "phase": "racing",
+        "hash": "661c0df84156b2951139fa5a0818d7ca0a6340081e7d5eb6c72f6f477ef3b56f",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3935,
+        "distance": 326.4680886,
+        "airborne": false,
+        "landings": 3,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 58,
+        "drawCalls": 44,
+        "triangles": 43204,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "661c0df84156b2951139fa5a0818d7ca0a6340081e7d5eb6c72f6f477ef3b56f",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3935,
+      "distance": 326.4680886,
+      "airborne": false,
+      "landings": 3,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 58,
+      "drawCalls": 44,
+      "triangles": 43204,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-26",
+    "seed": "daily:t5_kyc33w:2026-12-26",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 35.3,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1674,
+        "filename": "experimental-2026-12-26.png",
+        "phase": "racing",
+        "hash": "1b8c5c99d5b9e067ca7ededdc9c94e0a233b64035f4cd48c8e9330676fa0a4fd",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3767,
+        "distance": 286.9841428,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 44,
+        "drawCalls": 47,
+        "triangles": 33028,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "1b8c5c99d5b9e067ca7ededdc9c94e0a233b64035f4cd48c8e9330676fa0a4fd",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3767,
+      "distance": 286.9841428,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 44,
+      "drawCalls": 47,
+      "triangles": 33028,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-27",
+    "seed": "daily:t5_kyc33w:2026-12-27",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 36.575,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1558,
+        "filename": "experimental-2026-12-27.png",
+        "phase": "racing",
+        "hash": "3bd18b4edb2f2487cfe77ca28de954a41da5a1ab15351b7199eaf8453b503016",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 3022,
+        "distance": 257.772413,
+        "airborne": false,
+        "landings": 2,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 57,
+        "drawCalls": 55,
+        "triangles": 35122,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "3bd18b4edb2f2487cfe77ca28de954a41da5a1ab15351b7199eaf8453b503016",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 3022,
+      "distance": 257.772413,
+      "airborne": false,
+      "landings": 2,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 57,
+      "drawCalls": 55,
+      "triangles": 35122,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-28",
+    "seed": "daily:t5_kyc33w:2026-12-28",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 37.766666666666666,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 1398,
+        "filename": "experimental-2026-12-28.png",
+        "phase": "racing",
+        "hash": "6284ff90e771a70b9ed61854358451c5582a4484bfdbb4c21f54b6ec43967b63",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4432,
+        "distance": 219.12559468,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 62,
+        "drawCalls": 44,
+        "triangles": 41900,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "6284ff90e771a70b9ed61854358451c5582a4484bfdbb4c21f54b6ec43967b63",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4432,
+      "distance": 219.12559468,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 62,
+      "drawCalls": 44,
+      "triangles": 41900,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-29",
+    "seed": "daily:t5_kyc33w:2026-12-29",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 37.958333333333336,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 377,
+        "filename": "experimental-2026-12-29.png",
+        "phase": "racing",
+        "hash": "4e596f7721763d99ad0c7e3014bf0cefed6387a33706058fc95ed20b2bb6773e",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4053,
+        "distance": 44.737792559999995,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 50,
+        "drawCalls": 43,
+        "triangles": 41080,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "4e596f7721763d99ad0c7e3014bf0cefed6387a33706058fc95ed20b2bb6773e",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4053,
+      "distance": 44.737792559999995,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 50,
+      "drawCalls": 43,
+      "triangles": 41080,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-30",
+    "seed": "daily:t5_kyc33w:2026-12-30",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 32.483333333333334,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 390,
+        "filename": "experimental-2026-12-30.png",
+        "phase": "racing",
+        "hash": "f8a968d56e4c6825b9fa6edebd680b585ef14bebed91758b8d4144bb0613dd02",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4747,
+        "distance": 48.335646440000005,
+        "airborne": false,
+        "landings": 0,
+        "deck": "none",
+        "roadHeight": 0,
+        "carHeight": 0,
+        "speedKmh": 58,
+        "drawCalls": 55,
+        "triangles": 42434,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "f8a968d56e4c6825b9fa6edebd680b585ef14bebed91758b8d4144bb0613dd02",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4747,
+      "distance": 48.335646440000005,
+      "airborne": false,
+      "landings": 0,
+      "deck": "none",
+      "roadHeight": 0,
+      "carHeight": 0,
+      "speedKmh": 58,
+      "drawCalls": 55,
+      "triangles": 42434,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  },
+  {
+    "day": "2026-12-31",
+    "seed": "daily:t5_kyc33w:2026-12-31",
+    "version": "playground-circuits-v1",
+    "sourceReplaySeconds": 40.708333333333336,
+    "viewport": {
+      "width": 393,
+      "height": 568
+    },
+    "input": "space",
+    "presentationFrameMs": 84,
+    "captures": [
+      {
+        "tick": 462,
+        "filename": "experimental-2026-12-31.png",
+        "phase": "racing",
+        "hash": "7eba6b5f9c2a2b1ce60bb6667d3c21c8b082446fa5c69bca3b05f69203ad6c71",
+        "sceneryVersion": "wooded-clearings-v1",
+        "plants": 4116,
+        "distance": 64.40930068,
+        "airborne": false,
+        "landings": 1,
+        "deck": "none",
+        "roadHeight": 0.000013232169415532382,
+        "carHeight": 0.000011,
+        "speedKmh": 62,
+        "drawCalls": 45,
+        "triangles": 45078,
+        "horizontalOverflow": false
+      }
+    ],
+    "finish": {
+      "phase": "racing",
+      "hash": "7eba6b5f9c2a2b1ce60bb6667d3c21c8b082446fa5c69bca3b05f69203ad6c71",
+      "sceneryVersion": "wooded-clearings-v1",
+      "plants": 4116,
+      "distance": 64.40930068,
+      "airborne": false,
+      "landings": 1,
+      "deck": "none",
+      "roadHeight": 0.000013232169415532382,
+      "carHeight": 0.000011,
+      "speedKmh": 62,
+      "drawCalls": 45,
+      "triangles": 45078,
+      "horizontalOverflow": false
+    },
+    "lapTime": null
+  }
+]

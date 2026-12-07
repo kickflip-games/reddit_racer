@@ -13,6 +13,16 @@ export type TrackCrossing = {
   angle: number;
 };
 
+/** Both distances are in the same closed lap. */
+export function crossingArcDistance(
+  s: number,
+  crossingS: number,
+  lapLength: number
+) {
+  const difference = Math.abs(s - crossingS);
+  return Math.min(difference, lapLength - difference);
+}
+
 /** Derived from canonical geometry; arc distance, never XZ, identifies a deck. */
 export function findTrackCrossings(track: Track): TrackCrossing[] {
   const result: TrackCrossing[] = [];

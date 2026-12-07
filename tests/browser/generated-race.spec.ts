@@ -66,8 +66,9 @@ test('approved generated hairpin can be driven, finished and retried with the sa
   await page.keyboard.up('Space');
   await page.clock.runFor(32);
   await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
-  await expect(page.locator('#card-title')).toHaveText(
-    `${(replay.endTick / SIMULATION_HZ).toFixed(3).padStart(6, '0')} seconds`
+  await expect(page.locator('#card-title')).toHaveText('Lap complete');
+  await expect(page.locator('#finish-value')).toHaveText(
+    (replay.endTick / SIMULATION_HZ).toFixed(3)
   );
   await expect(page.locator('#lap-progress-label')).toContainText('100%');
   const trackLabel = await page.locator('#track-source').textContent();

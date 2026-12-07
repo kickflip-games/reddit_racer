@@ -15,6 +15,8 @@ import {
 } from './practice-best';
 import * as THREE from 'three';
 import { SIMULATION_HZ } from '../shared/simulation';
+import { formatLiveLapTime } from './live-lap-time';
+import { smoothCarPitch } from './car-pitch';
 import {
   createSimulationDriver,
   type InterruptionReason,
@@ -59,6 +61,9 @@ export type VerificationOutcome = {
   finishTicks?: number;
 };
 export type GameSceneHooks = {
+  onReady?: () => void;
+  onProgress?: (attempt: { attemptId: number; progress: number }) => void;
+  onLapComplete?: (attempt: { attemptId: number }) => void;
   onAttemptStart?: (attempt: { attemptId: number }) => void;
   onResults?: (attempt: {
     attemptId: number;
@@ -81,6 +86,9 @@ export type GameSceneHooks = {
 export type GameSceneOptions = GameSceneHooks & {
   generated: boolean;
   continuousPractice?: boolean;
+  oneLapPractice?: boolean;
+  shiftAccelerates?: boolean;
+  fullerScenery?: boolean;
   rankedGhost?: {
     course: DailyChallenge;
     loadLeader: () => Promise<GhostLap | null>;
@@ -97,6 +105,22 @@ export function initializeGame(
 ): GameSceneController {
   const lifetime = new AbortController();
   const eventOptions = { signal: lifetime.signal };
+  const redditResults = document.documentElement.dataset.edition === 'reddit';
+  let keyboardInteraction = false;
+  window.addEventListener(
+    'keydown',
+    () => {
+      keyboardInteraction = true;
+    },
+    eventOptions
+  );
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      keyboardInteraction = false;
+    },
+    eventOptions
+  );
   const sceneAssets = createSceneAssetCache();
   function element(id: string): HTMLElement {
     const found = document.getElementById(id);
@@ -118,13 +142,40 @@ export function initializeGame(
   const lapProgress = progressElement;
   const lapProgressLabel = element('lap-progress-label');
   const card = element('card');
+  let resultPointerArmed = false;
+  card.addEventListener(
+    'pointerdown',
+    () => {
+      resultPointerArmed = true;
+    },
+    eventOptions
+  );
+  card.addEventListener(
+    'click',
+    (event) => {
+      // A race touch may end over a newly appeared result action. Only a fresh
+      // press on the card may activate pointer actions; keyboard clicks stay valid.
+      if (
+        redditResults &&
+        card.dataset.result === 'true' &&
+        event.detail > 0 &&
+        !resultPointerArmed
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    { ...eventOptions, capture: true }
+  );
   const cardTitle = element('card-title');
   const cardCopy = element('card-copy');
   const viewportMessage = element('viewport-message');
   const inputLabel = element('status');
-  element('race-controls').textContent = options.continuousPractice
-    ? 'Automatic steering. Hold Space or touch the track to accelerate; release to brake. Hold Shift or use two fingers to drift.'
-    : 'Automatic steering. Hold Space or touch the track to accelerate; release to brake.';
+  element('race-controls').textContent = options.shiftAccelerates
+    ? 'Hold Shift, Space, mouse button, or touch to accelerate; release to brake.'
+    : options.continuousPractice
+      ? 'Automatic steering. Hold Space or touch the track to accelerate; release to brake. Hold Shift or use two fingers to drift.'
+      : 'Automatic steering. Hold Space or touch the track to accelerate; release to brake.';
   const start = element('start-button');
   const retry = element('retry-button');
   const restart = element('restart-button');
@@ -263,6 +314,12 @@ export function initializeGame(
   }
   function localResultText(result: LocalBestResult, ticks: number): string {
     const delta = ticks - result.bestTicks;
+    if (redditResults)
+      return result.isNewBest
+        ? 'Local best'
+        : delta === 0
+          ? 'Local best'
+          : `+${formatTime(delta / SIMULATION_HZ)}s from local best`;
     return `Best ${formatTime(result.bestTicks / SIMULATION_HZ)} s${delta > 0 ? ` · +${formatTime(delta / SIMULATION_HZ)} s` : ''}`;
   }
   function showFinishTime(ticks: number): void {
@@ -353,6 +410,7 @@ export function initializeGame(
   const jumps = track.jumps ?? [];
   const countryside = generateSceneryLayout(track, {
     ...readSceneryOptions(),
+    extraGroves: options.fullerScenery ?? false,
     jumps,
   });
   scene.background = new THREE.Color(countryside.composition.palette.base);
@@ -442,11 +500,12 @@ export function initializeGame(
   const verification = element('verification-status');
   let pointerHeld = false;
   let keyHeld = false;
+  const accelerationKeys = new Set<string>();
   const activePointers = new Set<number>();
   let driftKeyHeld = false;
   const rankedDriver = createSimulationDriver(track);
   const practiceDriver = options.continuousPractice
-    ? createPracticeDriver(track)
+    ? createPracticeDriver(track, [], {}, options.oneLapPractice ?? false)
     : null;
   const driver = practiceDriver ?? rankedDriver;
   const hud = element('race-hud');
@@ -605,11 +664,14 @@ export function initializeGame(
     raceRoot.dataset.gripModel = 'progressive-slip';
     raceRoot.dataset.lateralOffset = String(state.lateralOffset);
     const race = driver.raceState;
-    timer.textContent = formatTime(
-      (practiceDriver
-        ? practiceDriver.lapTicks
-        : (state.finishedTick ?? state.tick)) / SIMULATION_HZ
-    );
+    const elapsedTicks = practiceDriver
+      ? practiceDriver.lapTicks
+      : (state.finishedTick ?? state.tick);
+    const timerText =
+      race.phase === 'finished'
+        ? formatTime(elapsedTicks / SIMULATION_HZ)
+        : formatLiveLapTime(elapsedTicks);
+    if (timer.textContent !== timerText) timer.textContent = timerText;
     if (practiceDriver) {
       const completed = practiceDriver.completedLaps;
       if (
@@ -719,6 +781,11 @@ export function initializeGame(
     });
     lapProgress.max = track.totalLength;
     lapProgress.value = lapDistance;
+    if (race.phase === 'racing')
+      options.onProgress?.({
+        attemptId,
+        progress: lapDistance / track.totalLength,
+      });
     lapProgress.textContent = `${percentage}%`;
     lapProgressLabel.textContent = `Gates ${race.nextCheckpointIndex}/${track.checkpoints.length} · ${percentage}%`;
     inputLabel.dataset.held = String(held());
@@ -754,6 +821,7 @@ export function initializeGame(
     }
   }
   function release(): void {
+    accelerationKeys.clear();
     keyHeld = false;
     driftKeyHeld = false;
     practiceDriver?.setDrift(false, performance.now());
@@ -933,15 +1001,21 @@ export function initializeGame(
       )
     );
     const carChanged = carVisual.update({
+      recovery: { attemptId, phase, state: current },
       suspensionCompression: landing.compression,
       elevation,
       surfaceHeight,
       bank: 0,
-      jumpPitch: current.vertical
-        ? -(airborne
-            ? Math.atan2(verticalVelocity, Math.max(speed, 1))
-            : Math.atan(frame.grade ?? 0))
-        : 0,
+      jumpPitch: smoothCarPitch(
+        carVisual.object.rotation.x,
+        current.vertical && !current.recovering
+          ? -(airborne
+              ? Math.atan2(verticalVelocity, Math.max(speed, 1))
+              : Math.atan(frame.grade ?? 0))
+          : 0,
+        deltaSeconds,
+        needsCameraReset
+      ),
       x: frame.x + frame.nx * lateral,
       z: frame.z + frame.nz * lateral,
       heading,
@@ -1027,8 +1101,12 @@ export function initializeGame(
     cardCopy.textContent = result.status === 'verified' ? '' : result.message;
     if (result.status === 'verified' && result.finishTicks !== undefined) {
       showFinishTime(result.finishTicks);
-      cardTitle.textContent = `${formatTime(result.finishTicks / SIMULATION_HZ)} seconds`;
-      element('card-kicker').textContent = 'Time saved';
+      cardTitle.textContent = redditResults
+        ? 'Lap complete'
+        : `${formatTime(result.finishTicks / SIMULATION_HZ)} seconds`;
+      element('card-kicker').textContent = redditResults
+        ? 'Lap complete'
+        : 'Time saved';
     } else {
       element('card-kicker').textContent =
         result.status === 'unavailable'
@@ -1039,6 +1117,7 @@ export function initializeGame(
   }
   function showOutcome(): void {
     if (!racing || driver.active) return;
+    resultPointerArmed = false;
     racing = false;
     release();
     const state = driver.state;
@@ -1063,6 +1142,7 @@ export function initializeGame(
     } else {
       audio.finish(attemptId);
       const finishTicks = state.finishedTick ?? state.tick;
+      options.onLapComplete?.({ attemptId });
       if (options.rankedGhost && attemptMode === 'ranked') {
         ghostChoices.hidden = false;
         ghostStatus.textContent = '';
@@ -1082,7 +1162,9 @@ export function initializeGame(
         ]
       );
       showFinishTime(finishTicks);
-      cardTitle.textContent = `${formatTime(finishTicks / SIMULATION_HZ)} seconds`;
+      cardTitle.textContent = redditResults
+        ? 'Lap complete'
+        : `${formatTime(finishTicks / SIMULATION_HZ)} seconds`;
       cardCopy.textContent = '';
       element('card-kicker').textContent = '';
       if (attemptMode === 'ranked' && options.onFinish) {
@@ -1090,7 +1172,9 @@ export function initializeGame(
         verificationStatus('pending', 'Saving your time…');
         card.dataset.outcome = 'pending';
         cardCopy.textContent = 'Saving your time…';
-        element('card-kicker').textContent = 'Saving time';
+        element('card-kicker').textContent = redditResults
+          ? 'Lap complete'
+          : 'Saving time';
         const result = {
           attemptId: id,
           replay: rankedDriver.replay,
@@ -1123,7 +1207,8 @@ export function initializeGame(
     retry.hidden = false;
     card.hidden = false;
     card.scrollTop = 0;
-    cardTitle.focus({ preventScroll: true });
+    if (!redditResults || keyboardInteraction)
+      cardTitle.focus({ preventScroll: true });
   }
   function startCountdown(): void {
     closeSettings();
@@ -1172,7 +1257,8 @@ export function initializeGame(
     retry.hidden = false;
     card.hidden = false;
     card.scrollTop = 0;
-    cardTitle.focus({ preventScroll: true });
+    if (!redditResults || keyboardInteraction)
+      cardTitle.focus({ preventScroll: true });
   }
   function beginRace(): void {
     if (
@@ -1344,8 +1430,15 @@ export function initializeGame(
         return;
       event.preventDefault();
       if (event.repeat) return;
-      if (event.code === 'Space') keyHeld = true;
-      else driftKeyHeld = true;
+      if (event.code === 'Space' || options.shiftAccelerates) {
+        accelerationKeys.add(event.code);
+        keyHeld = accelerationKeys.size > 0;
+        // Preserve the practice Space+Shift drift chord; Shift alone accelerates.
+        driftKeyHeld =
+          accelerationKeys.has('Space') &&
+          (accelerationKeys.has('ShiftLeft') ||
+            accelerationKeys.has('ShiftRight'));
+      } else driftKeyHeld = true;
       updateInput(performance.now());
     },
     eventOptions
@@ -1354,14 +1447,23 @@ export function initializeGame(
     'keyup',
     (event) => {
       if (!['Space', 'ShiftLeft', 'ShiftRight'].includes(event.code)) return;
-      if (event.code === 'Space') keyHeld = false;
-      else driftKeyHeld = false;
+      if (event.code === 'Space' || options.shiftAccelerates) {
+        accelerationKeys.delete(event.code);
+        keyHeld = accelerationKeys.size > 0;
+        // Preserve the practice Space+Shift drift chord; Shift alone accelerates.
+        driftKeyHeld =
+          accelerationKeys.has('Space') &&
+          (accelerationKeys.has('ShiftLeft') ||
+            accelerationKeys.has('ShiftRight'));
+      } else driftKeyHeld = false;
       updateInput(performance.now());
     },
     eventOptions
   );
   function interruptRace(): void {
     audio.silence('background');
+    carVisual.reset();
+    sceneDirty = true;
     drivingVfx.reset();
     if (preparing) {
       const id = attemptId;
@@ -1429,7 +1531,8 @@ export function initializeGame(
       viewportMessage.focus({ preventScroll: true });
     }
     raceRoot.inert = !usable;
-    if (restoreFocus && !card.hidden) cardTitle.focus({ preventScroll: true });
+    if (restoreFocus && !card.hidden && (!redditResults || keyboardInteraction))
+      cardTitle.focus({ preventScroll: true });
     viewportDirty = true;
     if (!next.drawable) {
       refreshCameraViewport();
@@ -1484,6 +1587,7 @@ export function initializeGame(
           : '';
     carLoadRetry.hidden = state !== 'unavailable';
     enableAttemptButtons(state === 'ready');
+    if (state === 'ready') options.onReady?.();
     sceneDirty = true;
   }
   async function loadRequiredCar(retry = false): Promise<void> {

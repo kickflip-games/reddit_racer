@@ -1,7 +1,13 @@
-import { context, reddit } from '@devvit/web/server';
+import {
+  syncWinnerRolloutGate,
+  WINNER_ROLLOUT_SETTING,
+} from './core/winner-rollout';
+import { createRedisJournalStore } from './daily-publication-store';
+import { context, reddit, settings } from '@devvit/web/server';
 import {
   createDailyWinnerService,
   findWinnerComment,
+  winnerGateKey,
 } from './core/daily-winner';
 import { createCompetitionStore } from './competition-store';
 import { createDevvitDailyService } from './devvit-daily';
@@ -9,7 +15,7 @@ import { createDevvitTodayRacePostsService } from './devvit-today-race-posts';
 import { createDailyStandingsService } from './core/daily-standings';
 import { requirePublicationScope } from './devvit-daily-publication';
 import { isRacePostId } from '../shared/today-race-post';
-/** No enablement writes here: Redis gate is absent/off until separately approved for this exact community. */
+/** The per-installation moderator flag is off by default; activation never backfills earlier UTC days. */
 export async function announceDailyWinner() {
   const scope = await requirePublicationScope({
     appSlug: context.appSlug,
@@ -17,6 +23,17 @@ export async function announceDailyWinner() {
     subredditName: context.subredditName,
     getSubreddit: (id) => reddit.getSubredditById(id),
   });
+  const gateKey = winnerGateKey(scope.subredditId);
+  const readEnabled = () => settings.get(WINNER_ROLLOUT_SETTING);
+  if (
+    !(await syncWinnerRolloutGate({
+      subredditId: scope.subredditId,
+      now: Date.now,
+      readEnabled,
+      store: createRedisJournalStore(gateKey),
+    }))
+  )
+    return { status: 'disabled' };
   const daily = createDevvitDailyService();
   const posts = createDevvitTodayRacePostsService(daily);
   const store = createCompetitionStore();
@@ -29,7 +46,13 @@ export async function announceDailyWinner() {
   });
   return createDailyWinnerService({
     subredditId: scope.subredditId,
-    store,
+    store: {
+      ...store,
+      get: async (key) =>
+        key === gateKey && (await readEnabled()) !== true
+          ? undefined
+          : store.get(key),
+    },
     now: Date.now,
     readPost: (day) =>
       posts.readRegisteredPost({ subredditId: scope.subredditId, day }),

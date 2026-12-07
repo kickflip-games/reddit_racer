@@ -92,7 +92,7 @@ for (const [name, generated] of [
     );
     await expect(page.locator('#card-copy')).toHaveText(instruction);
     await expect(page.locator('#race-canvas')).toHaveAccessibleDescription(
-      /Hold Space or touch the track to accelerate; release to brake/
+      /Hold Shift, Space, mouse button, or touch to accelerate; release to brake/
     );
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await page.screenshot({ path: info.outputPath('production-ready.png') });

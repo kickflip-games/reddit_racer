@@ -1,3 +1,4 @@
+import { geometryAtan2, geometryHypot } from './canonical-geometry.ts';
 import { validateTrack } from './track.ts';
 import type { Track, TrackSample } from './track.ts';
 
@@ -8,6 +9,7 @@ export type TrackAuthoringOptions = {
   width?: number;
   sampleSpacing?: number;
   checkpointCount?: number;
+  canonicalMath?: boolean;
 };
 
 export const quantizeGeometry = (value: number): number =>
@@ -20,6 +22,8 @@ export function createTrackFromPoints(
   points: TrackPoint[],
   options: TrackAuthoringOptions
 ): Track {
+  const hypot = options.canonicalMath ? geometryHypot : Math.hypot;
+  const atan2 = options.canonicalMath ? geometryAtan2 : Math.atan2;
   const width = options.width ?? 7;
   const spacing = options.sampleSpacing ?? 1;
   const checkpointCount = options.checkpointCount ?? 8;
@@ -51,7 +55,7 @@ export function createTrackFromPoints(
     const point = source[index];
     const next = source[(index + 1) % source.length];
     if (!point || !next) throw new Error('Missing authoring point');
-    const chord = Math.hypot(next.x - point.x, next.z - point.z);
+    const chord = hypot(next.x - point.x, next.z - point.z);
     if (chord < 0.0001)
       throw new Error('Authoring points must not duplicate the closing point');
     denseLength += chord;
@@ -82,18 +86,15 @@ export function createTrackFromPoints(
     const previous = vertices[(index + vertices.length - 1) % vertices.length];
     const next = vertices[(index + 1) % vertices.length];
     if (!previous || !next) throw new Error('Incomplete resampled course');
-    const incomingLength = Math.hypot(
-      point.x - previous.x,
-      point.z - previous.z
-    );
-    const outgoingLength = Math.hypot(next.x - point.x, next.z - point.z);
+    const incomingLength = hypot(point.x - previous.x, point.z - previous.z);
+    const outgoingLength = hypot(next.x - point.x, next.z - point.z);
     if (incomingLength < 0.001 || outgoingLength < 0.001)
       throw new Error('Resampled course contains duplicate vertices');
     const ix = (point.x - previous.x) / incomingLength;
     const iz = (point.z - previous.z) / incomingLength;
     const ox = (next.x - point.x) / outgoingLength;
     const oz = (next.z - point.z) / outgoingLength;
-    const tangentLength = Math.hypot(ix + ox, iz + oz);
+    const tangentLength = hypot(ix + ox, iz + oz);
     if (tangentLength < 0.001)
       throw new Error('Track must not reverse direction at a vertex');
     const sample: TrackSample = {
@@ -103,7 +104,7 @@ export function createTrackFromPoints(
       tx: quantizeDirection((ix + ox) / tangentLength),
       tz: quantizeDirection((iz + oz) / tangentLength),
       curvature: quantizeDirection(
-        Math.atan2(ix * oz - iz * ox, ix * ox + iz * oz) /
+        atan2(ix * oz - iz * ox, ix * ox + iz * oz) /
           ((incomingLength + outgoingLength) / 2)
       ),
       width: point.width,

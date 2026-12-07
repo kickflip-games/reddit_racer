@@ -1,0 +1,1303 @@
+{
+  "group": "t5_kyc33w",
+  "firstDay": "2026-12-02",
+  "lastDay": "2026-12-31",
+  "curvatureEdges": [0.004, 0.02, 0.04, 0.07],
+  "dates": [
+    {
+      "day": "2026-12-02",
+      "seed": "daily:t5_kyc33w:2026-12-02",
+      "baselineTrackHash": "f46434821e88953197d97848baf84bc8e6f362cde3b56024e0308b21e72cfc03",
+      "experimentalTrackHash": "3f4ad294d8eb1abdc3c30347cd86f82b457bbb12bcc5d88df346fd5b8484e40e"
+    },
+    {
+      "day": "2026-12-03",
+      "seed": "daily:t5_kyc33w:2026-12-03",
+      "baselineTrackHash": "928e01f64c76ce7b23bc150ae3b1c5661b0e0776f623f396922dc7383d628d0b",
+      "experimentalTrackHash": "1da5e165a909bd3a737af5fd6c38f97dc571abae0ef00d58704f10f2142dfeea"
+    },
+    {
+      "day": "2026-12-04",
+      "seed": "daily:t5_kyc33w:2026-12-04",
+      "baselineTrackHash": "edf458df0b09d6b19bc888290c33d1507e52a33db1a516f36b4878fec53eff20",
+      "experimentalTrackHash": "68de9cb9dca97c631e4b0c12198ba43ad06d0fc41e4d55cb3fe32f65e54657e0"
+    },
+    {
+      "day": "2026-12-05",
+      "seed": "daily:t5_kyc33w:2026-12-05",
+      "baselineTrackHash": "57b50462ee83fe66e09ed29a2ca950b278b87bf5e0a668c35d73b6bba6bee6a6",
+      "experimentalTrackHash": "093c5e171c9ef7a6de2e505f3b6aec8da2ee8e80ab2e9be8f668c9604bd43009"
+    },
+    {
+      "day": "2026-12-06",
+      "seed": "daily:t5_kyc33w:2026-12-06",
+      "baselineTrackHash": "48ae9b2518eeff95414c7e087f01fae463afcf26caf6a1ec9042e176a54081f9",
+      "experimentalTrackHash": "e9b189c47f96b71d3065dfb532848fc20cb3c41218655dbf7ec6cc928038cd5c"
+    },
+    {
+      "day": "2026-12-07",
+      "seed": "daily:t5_kyc33w:2026-12-07",
+      "baselineTrackHash": "210c1b4b8d5f51c9953deb2f70a381280b0fe24a856d69786e6ed524e9369df4",
+      "experimentalTrackHash": "4d4b6a1f0f19d5aeb7b32450f5239d6cc32f1e188bb2e750768f0908abcccd43"
+    },
+    {
+      "day": "2026-12-08",
+      "seed": "daily:t5_kyc33w:2026-12-08",
+      "baselineTrackHash": "d1ccdf18e64bd447113fba08819a84d5c69d0fb6456610de95ea5da4e9eec531",
+      "experimentalTrackHash": "1836eecc2c96c2356e3de0fd394037cc83488fbb0960efaf3bb9dbd38e2000a5"
+    },
+    {
+      "day": "2026-12-09",
+      "seed": "daily:t5_kyc33w:2026-12-09",
+      "baselineTrackHash": "70b9b0945be4bfd378538f6e79b061dc253f62245074fb0d9f31c504082bce15",
+      "experimentalTrackHash": "0a515593b8614f7538e7537f78a8c7e523365a65e92fe093a223f38781540676"
+    },
+    {
+      "day": "2026-12-10",
+      "seed": "daily:t5_kyc33w:2026-12-10",
+      "baselineTrackHash": "77ff464d3d0baa0b00eddd1e744a59a744235a38f8321d126fd383ca491c8994",
+      "experimentalTrackHash": "3937fc6596f226043bd487fe7c97ac2ed87964f1d1eff0d28aab0f0430e05893"
+    },
+    {
+      "day": "2026-12-11",
+      "seed": "daily:t5_kyc33w:2026-12-11",
+      "baselineTrackHash": "f882691030bc6fe3eb71b36a89d15e8583f2e87a988a3672d44a0ad247b2fd81",
+      "experimentalTrackHash": "d2d9fdcb9f0293c60776fcb2d3eac882b752a5dd5021e1de6df70d6bef0828be"
+    },
+    {
+      "day": "2026-12-12",
+      "seed": "daily:t5_kyc33w:2026-12-12",
+      "baselineTrackHash": "6d10edf98be4faeba6530f3f5a2129075147cefc0920c0e67720584037f4372e",
+      "experimentalTrackHash": "e72a22f88c237c46369c5b8c691848350c7855ce39c8369befd4542fdbb2780d"
+    },
+    {
+      "day": "2026-12-13",
+      "seed": "daily:t5_kyc33w:2026-12-13",
+      "baselineTrackHash": "692c626b9eb24af60dced40c75086284e5b30a17cad5384cd5c0221b62823c45",
+      "experimentalTrackHash": "a103d67767d1939bf3989ea30e361daecf2f78922fbd1489ec5856c6e205141e"
+    },
+    {
+      "day": "2026-12-14",
+      "seed": "daily:t5_kyc33w:2026-12-14",
+      "baselineTrackHash": "1b4b7b43133288407bfcbfada3a26adbb9d705774e041b89ed9fec4adcf45865",
+      "experimentalTrackHash": "727640671b9a7b6a0342021a677e556d83bc5a715b2967924b43dadbb36583aa"
+    },
+    {
+      "day": "2026-12-15",
+      "seed": "daily:t5_kyc33w:2026-12-15",
+      "baselineTrackHash": "7335971df3a4229499797b248d71e1d70cffca5975780fc0b111b9bb35ba31ef",
+      "experimentalTrackHash": "a62c2c179aa406626d397816f8f245456399aa880949cec917842fe0d40d0daf"
+    },
+    {
+      "day": "2026-12-16",
+      "seed": "daily:t5_kyc33w:2026-12-16",
+      "baselineTrackHash": "dc7654e6ac3acd697cd7282ad3f17f6262f94a41f87d9065c831003a22e36139",
+      "experimentalTrackHash": "7b903f1da1dc1364e8e3cab59c428ced42a262f57d847b731e2e913482a45a50"
+    },
+    {
+      "day": "2026-12-17",
+      "seed": "daily:t5_kyc33w:2026-12-17",
+      "baselineTrackHash": "a7f9596bf38a933af922ec04be6a0fdc5716aefd769e33ee5431d6a92a5813e1",
+      "experimentalTrackHash": "96006ed97805a59cd54908aa3f30bd6cd3a9b37c01ae954a087b48b002a5ee09"
+    },
+    {
+      "day": "2026-12-18",
+      "seed": "daily:t5_kyc33w:2026-12-18",
+      "baselineTrackHash": "b1ba029565e729407eade291f7286e117a8b7174caf554455ba659ae98e9c0cd",
+      "experimentalTrackHash": "1841ce3eb2eeb9207991ab9fc4519e70f00f2d5337134b41379d8dfe1f868492"
+    },
+    {
+      "day": "2026-12-19",
+      "seed": "daily:t5_kyc33w:2026-12-19",
+      "baselineTrackHash": "8d81d7b3469c01a16779d00c8617e938c17318ebe06fffa9d0384653437baea9",
+      "experimentalTrackHash": "5fdc865782e49a9f5f21e388eb19527310b51d8f3c2c6bacb8731f844c488ffb"
+    },
+    {
+      "day": "2026-12-20",
+      "seed": "daily:t5_kyc33w:2026-12-20",
+      "baselineTrackHash": "39f1849bd0fd8d21dccb5b75eade8ea69976c24e5339878a58c6e4098b4b9639",
+      "experimentalTrackHash": "6b489754081db1c216394f5ad65b0c898201ee88433205b3cbb28a3b4be77d4a"
+    },
+    {
+      "day": "2026-12-21",
+      "seed": "daily:t5_kyc33w:2026-12-21",
+      "baselineTrackHash": "c96ca3a24c363e285a01d290e9d446588dff50c11e018e9712b937df31a120b8",
+      "experimentalTrackHash": "78aa0ce15e583b238f9212c18c81c4e953f9a129a2a8f03f7c0ec8bf0f577960"
+    },
+    {
+      "day": "2026-12-22",
+      "seed": "daily:t5_kyc33w:2026-12-22",
+      "baselineTrackHash": "bdf472e3c25882a21cc66c5adf101284099e67e053643a9bf6da876176505cd6",
+      "experimentalTrackHash": "91a964eb7a86f64931c7e0490cdfeea6115b76b02c707b576eaf00aad61a2d56"
+    },
+    {
+      "day": "2026-12-23",
+      "seed": "daily:t5_kyc33w:2026-12-23",
+      "baselineTrackHash": "a18a7f0dc5b589f83c748bddd3422fe2a86cd78992c9011038386d5dc000cd58",
+      "experimentalTrackHash": "acbc3145cd01ab483c5373749bdb655a522a30242c987346a77496855c06e79e"
+    },
+    {
+      "day": "2026-12-24",
+      "seed": "daily:t5_kyc33w:2026-12-24",
+      "baselineTrackHash": "e59952f5d006feff901ed789d75d0b2e9c9a7f21171662c1cdcb515a56e09e94",
+      "experimentalTrackHash": "fa92c7ddba064666ae81d212392cacdc3167945f97e912953d76ca71de0f861c"
+    },
+    {
+      "day": "2026-12-25",
+      "seed": "daily:t5_kyc33w:2026-12-25",
+      "baselineTrackHash": "58b2f48b2ba3199cb507bb8943b8fea77e727d3e83c4cda12dd40d4b859673e6",
+      "experimentalTrackHash": "661c0df84156b2951139fa5a0818d7ca0a6340081e7d5eb6c72f6f477ef3b56f"
+    },
+    {
+      "day": "2026-12-26",
+      "seed": "daily:t5_kyc33w:2026-12-26",
+      "baselineTrackHash": "e2c09ae3f378ff9ca1097d23529301d86772549671b290b3cf7d6c909ebd26da",
+      "experimentalTrackHash": "1b8c5c99d5b9e067ca7ededdc9c94e0a233b64035f4cd48c8e9330676fa0a4fd"
+    },
+    {
+      "day": "2026-12-27",
+      "seed": "daily:t5_kyc33w:2026-12-27",
+      "baselineTrackHash": "89a3a070580fa4d88e3e3db91a04e47c26f7832f3865c9e859d54107ff3c2406",
+      "experimentalTrackHash": "3bd18b4edb2f2487cfe77ca28de954a41da5a1ab15351b7199eaf8453b503016"
+    },
+    {
+      "day": "2026-12-28",
+      "seed": "daily:t5_kyc33w:2026-12-28",
+      "baselineTrackHash": "a91687c98dbd45eae7d40e70d14b36e456ede25a7e7239e16c027ef093be4097",
+      "experimentalTrackHash": "6284ff90e771a70b9ed61854358451c5582a4484bfdbb4c21f54b6ec43967b63"
+    },
+    {
+      "day": "2026-12-29",
+      "seed": "daily:t5_kyc33w:2026-12-29",
+      "baselineTrackHash": "057a3820fea8bd0b3a2cb47c8ce110d1cc07c1f7d66e29688bdb069dbd75062c",
+      "experimentalTrackHash": "4e596f7721763d99ad0c7e3014bf0cefed6387a33706058fc95ed20b2bb6773e"
+    },
+    {
+      "day": "2026-12-30",
+      "seed": "daily:t5_kyc33w:2026-12-30",
+      "baselineTrackHash": "ac5eae38f83d3043f6cf6037279ec17647e687c2e97e44efd95cf089f35e8e0f",
+      "experimentalTrackHash": "f8a968d56e4c6825b9fa6edebd680b585ef14bebed91758b8d4144bb0613dd02"
+    },
+    {
+      "day": "2026-12-31",
+      "seed": "daily:t5_kyc33w:2026-12-31",
+      "baselineTrackHash": "9d4da8a7b53d92f1280efbf783a5c6475ddc726d3cc6f87c12a2e8c5d44bfc28",
+      "experimentalTrackHash": "7eba6b5f9c2a2b1ce60bb6667d3c21c8b082446fa5c69bca3b05f69203ad6c71"
+    }
+  ],
+  "baseline": {
+    "version": "linked-circuits-v6",
+    "days": 30,
+    "families": {
+      "ridge": 5,
+      "sweeping": 8,
+      "crossover": 5,
+      "technical": 5,
+      "switchbacks": 7
+    },
+    "geometryCount": 30,
+    "fallbackCount": 0,
+    "generationMs": {
+      "n": 30,
+      "min": 173.65949999999975,
+      "median": 549.7214584999999,
+      "p90": 1776.9309160000003,
+      "max": 3381.6465000000007
+    },
+    "attempts": {
+      "n": 30,
+      "min": 1,
+      "median": 2,
+      "p90": 4.100000000000001,
+      "max": 6
+    },
+    "length": {
+      "n": 30,
+      "min": 575.0134,
+      "median": 758.6454,
+      "p90": 837.4482499999999,
+      "max": 885.1442
+    },
+    "footprint": {
+      "n": 30,
+      "min": 245.2475869350196,
+      "median": 307.6496012942348,
+      "p90": 363.0496140855872,
+      "max": 375.4669528653887
+    },
+    "peakElevation": {
+      "n": 30,
+      "min": 9.038702,
+      "median": 12,
+      "p90": 17.438577,
+      "max": 17.972939
+    },
+    "ascent": {
+      "n": 30,
+      "min": 9.200661,
+      "median": 12.1012425,
+      "p90": 24.438498199999973,
+      "max": 24.972756999999987
+    },
+    "curvatureP90": {
+      "n": 30,
+      "min": 0.02589078417689616,
+      "median": 0.031163391687028856,
+      "p90": 0.04142417678965747,
+      "max": 0.04243243079726116
+    },
+    "curvatureMax": {
+      "n": 30,
+      "min": 0.03955344452476367,
+      "median": 0.054212923718099396,
+      "p90": 0.07649577442785072,
+      "max": 0.08199332941939694
+    },
+    "meanCurvatureHistogram": [
+      0.22630208333333332, 0.4518229166666667, 0.2733072916666667,
+      0.046614583333333334, 0.001953125
+    ],
+    "daysWithGaps": 7,
+    "daysWithCrossings": 5,
+    "crossings": 5,
+    "headroom": {
+      "n": 5,
+      "min": 11.44456,
+      "median": 11.449999,
+      "p90": 11.45,
+      "max": 11.45
+    },
+    "projectedLoops": {
+      "n": 30,
+      "min": 1,
+      "median": 1,
+      "p90": 2,
+      "max": 2
+    },
+    "policies": {
+      "hold": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 31.783333333333335,
+          "median": 35.24166666666667,
+          "p90": 39.70916666666667,
+          "max": 43.483333333333334
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 31.783333333333335,
+          "median": 35.24166666666667,
+          "p90": 39.70916666666667,
+          "max": 43.483333333333334
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 1,
+          "median": 1,
+          "p90": 1,
+          "max": 1
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0.13975609756097562,
+          "median": 0.22018839092970066,
+          "p90": 0.27328022094215293,
+          "max": 0.2930160828376294
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 1,
+          "median": 2,
+          "p90": 3,
+          "max": 4
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 1
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0.7333333333333333,
+          "median": 2.675,
+          "p90": 3.2600000000000002,
+          "max": 4.333333333333333
+        }
+      },
+      "quality": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 24.458333333333332,
+          "median": 29.195833333333333,
+          "p90": 38.59583333333334,
+          "max": 40.19166666666667
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 4,
+          "median": 5,
+          "p90": 8,
+          "max": 9
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 4.916666666666667,
+          "median": 9.158333333333333,
+          "p90": 11.236666666666666,
+          "max": 11.608333333333333
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.7748157780667534,
+          "median": 0.8731855092539222,
+          "p90": 0.9175234397842522,
+          "max": 0.9207974137931034
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.07920258620689655,
+          "median": 0.12681449074607767,
+          "p90": 0.20284061835175538,
+          "max": 0.22518422193324664
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0.027139403551390624,
+          "max": 0.03036113774368808
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 1
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1.425,
+          "max": 1.425
+        }
+      },
+      "cautious": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 33.68333333333333,
+          "median": 38.425,
+          "p90": 47.49666666666667,
+          "max": 48.6
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 3,
+          "median": 5,
+          "p90": 7,
+          "max": 8
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 3.066666666666667,
+          "median": 5.720833333333333,
+          "p90": 8.922500000000001,
+          "max": 9.275
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.6773874319643741,
+          "median": 0.7002948641021118,
+          "p90": 0.7209889900951312,
+          "max": 0.730315382965029
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.26968461703497104,
+          "median": 0.2997051358978882,
+          "p90": 0.3179647710889631,
+          "max": 0.32261256803562594
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 1
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1.425,
+          "max": 1.425
+        }
+      },
+      "lookahead": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 29.525,
+          "median": 34.46666666666667,
+          "p90": 41.96333333333334,
+          "max": 43.06666666666667
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 5,
+          "median": 7,
+          "p90": 10,
+          "max": 11
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 3.658333333333333,
+          "median": 6.5875,
+          "p90": 9.494166666666667,
+          "max": 9.8
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.7130119810532182,
+          "median": 0.7440563143015309,
+          "p90": 0.7653644731071293,
+          "max": 0.7698564593301436
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.23014354066985646,
+          "median": 0.25594368569846904,
+          "p90": 0.27962857309631,
+          "max": 0.28698801894678183
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 1
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1.425,
+          "max": 1.425
+        }
+      },
+      "late": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 25.35,
+          "median": 30.9,
+          "p90": 35.91583333333333,
+          "max": 37.208333333333336
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 6,
+          "median": 8,
+          "p90": 10,
+          "max": 12
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 3.9916666666666667,
+          "median": 7.3,
+          "p90": 9.8275,
+          "max": 10.133333333333333
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.7705456936226167,
+          "median": 0.8002272212586217,
+          "p90": 0.8189415892536405,
+          "max": 0.8228723404255319
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.17712765957446808,
+          "median": 0.19977277874137828,
+          "p90": 0.22070989500505497,
+          "max": 0.2294543063773833
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1,
+          "max": 1
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 1.425,
+          "max": 1.425
+        }
+      }
+    },
+    "bestControlled": {
+      "fastestPolicyCounts": {
+        "quality": 25,
+        "cautious": 0,
+        "lookahead": 0,
+        "late": 5
+      },
+      "finishSeconds": {
+        "n": 30,
+        "min": 24.458333333333332,
+        "median": 29.195833333333333,
+        "p90": 35.91583333333333,
+        "max": 37.208333333333336
+      },
+      "longestThrottleSeconds": {
+        "n": 30,
+        "min": 4.916666666666667,
+        "median": 7.475,
+        "p90": 11.236666666666666,
+        "max": 11.608333333333333
+      },
+      "heldFraction": {
+        "n": 30,
+        "min": 0.7776484284051223,
+        "median": 0.8731855092539222,
+        "p90": 0.9175234397842522,
+        "max": 0.9207974137931034
+      },
+      "releasedFraction": {
+        "n": 30,
+        "min": 0.07920258620689657,
+        "median": 0.1268144907460777,
+        "p90": 0.2170692078452056,
+        "max": 0.22235157159487773
+      },
+      "movingBrakeFraction": {
+        "n": 30,
+        "min": 0.07920258620689655,
+        "median": 0.12681449074607767,
+        "p90": 0.2170692078452056,
+        "max": 0.22235157159487776
+      },
+      "meaningfulBrakes": {
+        "n": 30,
+        "min": 4,
+        "median": 5,
+        "p90": 7.300000000000004,
+        "max": 12
+      },
+      "recoveries": {
+        "n": 30,
+        "min": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "airborneEvents": {
+        "n": 30,
+        "min": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 1
+      },
+      "cleanAirEvents": {
+        "n": 30,
+        "min": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 1
+      },
+      "airtimeSeconds": {
+        "n": 30,
+        "min": 0,
+        "median": 0,
+        "p90": 1.425,
+        "max": 1.425
+      },
+      "flightDurations": {
+        "n": 7,
+        "min": 1.425,
+        "median": 1.425,
+        "p90": 1.425,
+        "max": 1.425
+      },
+      "maxFlightHeight": {
+        "n": 7,
+        "min": 2.8824049360412394,
+        "median": 2.8842004128877345,
+        "p90": 2.8847596533806548,
+        "max": 2.8850606905941296
+      },
+      "lapsWithAir": 7,
+      "gainSeconds": {
+        "n": 30,
+        "min": 3.549999999999997,
+        "median": 6.633333333333335,
+        "p90": 8.886666666666674,
+        "max": 11.341666666666669
+      },
+      "recoveryFreeGainSeconds": {
+        "n": 30,
+        "min": -1.9166666666666667,
+        "median": 0.4125,
+        "p90": 1.3733333333333337,
+        "max": 2.1166666666666667
+      },
+      "recoveryFreeSectorCoverage": 0.854586129753915,
+      "daysFasterWithoutRecoverySectors": 17
+    },
+    "similarity": {
+      "pairs": {
+        "n": 435,
+        "min": 0.010489611452509909,
+        "median": 0.2497635898054621,
+        "p90": 0.3902147130006104,
+        "max": 0.4580937254536118
+      },
+      "nearest": {
+        "n": 30,
+        "min": 0.010489611452509909,
+        "median": 0.01844015944600458,
+        "p90": 0.021478729906010165,
+        "max": 0.03402692501850997
+      },
+      "consecutive": {
+        "n": 29,
+        "min": 0.012823398856849843,
+        "median": 0.3303037691239519,
+        "p90": 0.3858678349734839,
+        "max": 0.41136806038580725
+      }
+    }
+  },
+  "experimental": {
+    "version": "playground-circuits-v1",
+    "days": 30,
+    "families": {
+      "accordion": 6,
+      "cloverleaf": 10,
+      "figure-eight": 6,
+      "trefoil": 4,
+      "spiral-escape": 4
+    },
+    "geometryCount": 30,
+    "fallbackCount": 0,
+    "generationMs": {
+      "n": 30,
+      "min": 138.0180419999997,
+      "median": 187.04862499999945,
+      "p90": 1039.4673339000014,
+      "max": 1479.2412500000028
+    },
+    "attempts": {
+      "n": 30,
+      "min": 1,
+      "median": 3,
+      "p90": 13.300000000000018,
+      "max": 28
+    },
+    "length": {
+      "n": 30,
+      "min": 722.2495,
+      "median": 818.7749,
+      "p90": 881.91689,
+      "max": 889.481
+    },
+    "footprint": {
+      "n": 30,
+      "min": 228.89772204091506,
+      "median": 300.41539369844236,
+      "p90": 347.5272205882596,
+      "max": 373.23886834278125
+    },
+    "peakElevation": {
+      "n": 30,
+      "min": 1.506635,
+      "median": 2.167603,
+      "p90": 9.167148899999999,
+      "max": 9.295713
+    },
+    "ascent": {
+      "n": 30,
+      "min": 4.830919,
+      "median": 10.029926500000002,
+      "p90": 31.126919100000002,
+      "max": 33.515662999999996
+    },
+    "curvatureP90": {
+      "n": 30,
+      "min": 0.04269614614849247,
+      "median": 0.05223066496003059,
+      "p90": 0.06961277742002563,
+      "max": 0.0830047366398581
+    },
+    "curvatureMax": {
+      "n": 30,
+      "min": 0.06247506968893802,
+      "median": 0.07856637283760473,
+      "p90": 0.08706957289011859,
+      "max": 0.09559384205774762
+    },
+    "meanCurvatureHistogram": [
+      0.5467447916666667, 0.07161458333333333, 0.15729166666666666,
+      0.18216145833333333, 0.0421875
+    ],
+    "daysWithGaps": 0,
+    "daysWithCrossings": 14,
+    "crossings": 22,
+    "headroom": {
+      "n": 14,
+      "min": 7.131487,
+      "median": 8.224355,
+      "p90": 8.574328099999999,
+      "max": 8.609824999999999
+    },
+    "projectedLoops": {
+      "n": 30,
+      "min": 1,
+      "median": 1,
+      "p90": 4,
+      "max": 4
+    },
+    "policies": {
+      "hold": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 39.49166666666667,
+          "median": 48.14583333333333,
+          "p90": 53.68666666666667,
+          "max": 57.483333333333334
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 39.49166666666667,
+          "median": 48.14583333333333,
+          "p90": 53.68666666666667,
+          "max": 57.483333333333334
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 1,
+          "median": 1,
+          "p90": 1,
+          "max": 1
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0.2314928425357873,
+          "median": 0.320767375814883,
+          "p90": 0.3776659452527454,
+          "max": 0.3925737385836203
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 1,
+          "p90": 2.1000000000000014,
+          "max": 4
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 1.5,
+          "p90": 3,
+          "max": 3
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0.35,
+          "median": 1.8291666666666666,
+          "p90": 2.8758333333333335,
+          "max": 3.025
+        }
+      },
+      "quality": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 31.891666666666666,
+          "median": 38.25833333333333,
+          "p90": 42.185,
+          "max": 43.833333333333336
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 11,
+          "median": 14,
+          "p90": 16,
+          "max": 16
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 2.5,
+          "median": 3.720833333333333,
+          "p90": 5.400833333333334,
+          "max": 8.091666666666667
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.7061494015683037,
+          "median": 0.7614292464641609,
+          "p90": 0.8006312205156183,
+          "max": 0.8162513542795233
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.1837486457204767,
+          "median": 0.23857075353583912,
+          "p90": 0.2708012770020222,
+          "max": 0.29385059843169625
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0.04335108722556892,
+          "p90": 0.06212489884601315,
+          "max": 0.07865655471289273
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 1,
+          "median": 3,
+          "p90": 4,
+          "max": 5
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 1.3333333333333333,
+          "median": 2.091666666666667,
+          "p90": 3.1333333333333333,
+          "max": 3.5583333333333336
+        }
+      },
+      "cautious": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 41.516666666666666,
+          "median": 54.35,
+          "p90": 58.12500000000001,
+          "max": 60.99166666666667
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 8,
+          "median": 11,
+          "p90": 14,
+          "max": 15
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 1.6666666666666667,
+          "median": 2.3916666666666666,
+          "p90": 3.3425000000000002,
+          "max": 4.008333333333334
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.6158763193102423,
+          "median": 0.6415280393349487,
+          "p90": 0.6532168930227601,
+          "max": 0.668003646308113
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.3054997992773986,
+          "median": 0.34976041027247334,
+          "p90": 0.37672366006223046,
+          "max": 0.38065309468506625
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0.03333333333333333,
+          "median": 1.1875,
+          "p90": 1.8908333333333334,
+          "max": 2.966666666666667
+        }
+      },
+      "lookahead": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 38.4,
+          "median": 48.6375,
+          "p90": 51.32083333333334,
+          "max": 54.61666666666667
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 9,
+          "median": 12,
+          "p90": 15,
+          "max": 15
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 1.8916666666666666,
+          "median": 2.6,
+          "p90": 3.5933333333333333,
+          "max": 4.008333333333334
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.6347268843454379,
+          "median": 0.6748759167762318,
+          "p90": 0.6975888685708836,
+          "max": 0.7141927083333334
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.2858072916666667,
+          "median": 0.3251240832237682,
+          "p90": 0.3527796856863957,
+          "max": 0.3652731156545621
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 0,
+          "median": 1,
+          "p90": 3,
+          "max": 4
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0.16666666666666666,
+          "median": 1.375,
+          "p90": 2.0858333333333334,
+          "max": 2.975
+        }
+      },
+      "late": {
+        "finishes": 30,
+        "seconds": {
+          "n": 30,
+          "min": 32.71666666666667,
+          "median": 39.43333333333334,
+          "p90": 42.536666666666676,
+          "max": 44.59166666666667
+        },
+        "meaningfulBrakes": {
+          "n": 30,
+          "min": 9,
+          "median": 13.5,
+          "p90": 16,
+          "max": 16
+        },
+        "longestThrottleSeconds": {
+          "n": 30,
+          "min": 2.0833333333333335,
+          "median": 2.7874999999999996,
+          "p90": 3.7033333333333336,
+          "max": 4.083333333333333
+        },
+        "throttleFraction": {
+          "n": 30,
+          "min": 0.7135828877005348,
+          "median": 0.7394254500310367,
+          "p90": 0.7593688851427072,
+          "max": 0.7687213448802853
+        },
+        "brakingFraction": {
+          "n": 30,
+          "min": 0.2312786551197147,
+          "median": 0.26057454996896334,
+          "p90": 0.2810255888629972,
+          "max": 0.28641711229946526
+        },
+        "offRoadFraction": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0.04338765639135452,
+          "max": 0.15085158150851583
+        },
+        "recoveries": {
+          "n": 30,
+          "min": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 1
+        },
+        "cleanAirEvents": {
+          "n": 30,
+          "min": 1,
+          "median": 3,
+          "p90": 4,
+          "max": 4
+        },
+        "airtimeSeconds": {
+          "n": 30,
+          "min": 0.7583333333333333,
+          "median": 2,
+          "p90": 2.8075000000000006,
+          "max": 3.341666666666667
+        }
+      }
+    },
+    "bestControlled": {
+      "fastestPolicyCounts": {
+        "quality": 24,
+        "cautious": 0,
+        "lookahead": 0,
+        "late": 6
+      },
+      "finishSeconds": {
+        "n": 30,
+        "min": 31.891666666666666,
+        "median": 38.25833333333333,
+        "p90": 41.42583333333334,
+        "max": 43.833333333333336
+      },
+      "longestThrottleSeconds": {
+        "n": 30,
+        "min": 2.25,
+        "median": 3.3958333333333335,
+        "p90": 5.205000000000001,
+        "max": 8.091666666666667
+      },
+      "heldFraction": {
+        "n": 30,
+        "min": 0.7061494015683037,
+        "median": 0.7561859639313548,
+        "p90": 0.8006312205156183,
+        "max": 0.8162513542795233
+      },
+      "releasedFraction": {
+        "n": 30,
+        "min": 0.18374864572047667,
+        "median": 0.2438140360686452,
+        "p90": 0.2736123197355328,
+        "max": 0.29385059843169625
+      },
+      "movingBrakeFraction": {
+        "n": 30,
+        "min": 0.1837486457204767,
+        "median": 0.24381403606864518,
+        "p90": 0.27361231973553274,
+        "max": 0.29385059843169625
+      },
+      "meaningfulBrakes": {
+        "n": 30,
+        "min": 9,
+        "median": 14,
+        "p90": 16,
+        "max": 16
+      },
+      "recoveries": {
+        "n": 30,
+        "min": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "airborneEvents": {
+        "n": 30,
+        "min": 2,
+        "median": 4,
+        "p90": 5,
+        "max": 5
+      },
+      "cleanAirEvents": {
+        "n": 30,
+        "min": 1,
+        "median": 3,
+        "p90": 4,
+        "max": 5
+      },
+      "airtimeSeconds": {
+        "n": 30,
+        "min": 1.475,
+        "median": 2.091666666666667,
+        "p90": 3.1333333333333333,
+        "max": 3.5583333333333336
+      },
+      "flightDurations": {
+        "n": 109,
+        "min": 0.11666666666666667,
+        "median": 0.6666666666666666,
+        "p90": 0.8183333333333334,
+        "max": 0.9333333333333333
+      },
+      "maxFlightHeight": {
+        "n": 109,
+        "min": 0.0016123498438109785,
+        "median": 0.19980523889121526,
+        "p90": 0.58888240052502,
+        "max": 0.7749666314684802
+      },
+      "lapsWithAir": 30,
+      "gainSeconds": {
+        "n": 30,
+        "min": 3.2749999999999986,
+        "median": 10.212500000000002,
+        "p90": 13.897500000000003,
+        "max": 16.71666666666667
+      },
+      "recoveryFreeGainSeconds": {
+        "n": 30,
+        "min": 1.95,
+        "median": 6.404166666666667,
+        "p90": 9.973333333333334,
+        "max": 10.791666666666666
+      },
+      "recoveryFreeSectorCoverage": 0.9221435793731041,
+      "daysFasterWithoutRecoverySectors": 30
+    },
+    "similarity": {
+      "pairs": {
+        "n": 435,
+        "min": 0.054577561924868685,
+        "median": 0.719149208502654,
+        "p90": 1.0155367721430264,
+        "max": 1.1013719094303174
+      },
+      "nearest": {
+        "n": 30,
+        "min": 0.054577561924868685,
+        "median": 0.09353780328162126,
+        "p90": 0.15837126362015297,
+        "max": 0.37053066051510747
+      },
+      "consecutive": {
+        "n": 29,
+        "min": 0.08696179265982222,
+        "median": 0.7542938463872537,
+        "p90": 0.9945081586385668,
+        "max": 1.0678139472798702
+      }
+    }
+  },
+  "matchedPairs": {
+    "n": 30,
+    "min": 0.16410396233430058,
+    "median": 0.4538069976420942,
+    "p90": 1.0531917198256353,
+    "max": 1.093747350787684
+  }
+}

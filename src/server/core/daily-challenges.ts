@@ -36,8 +36,11 @@ export type DailyChallengeServiceDependencies = {
   store: DailyChallengeStore;
   now: () => number;
   getPost: (postId: string) => Promise<TrustedChallengePost>;
-  generate: (seed: string) => ValidatedCircuit | Promise<ValidatedCircuit>;
-  reserve: () => ValidatedCircuit | Promise<ValidatedCircuit>;
+  generate: (
+    seed: string,
+    day: string
+  ) => ValidatedCircuit | Promise<ValidatedCircuit>;
+  reserve: (day: string) => ValidatedCircuit | Promise<ValidatedCircuit>;
 };
 export type DailyPostInput = { subredditId: string; postId: string };
 export type DailyRecordInput = { subredditId: string; day: string };
@@ -205,8 +208,8 @@ export function createDailyChallengeService(
       reserve: boolean
     ): Promise<DailyChallengeRecord> => {
       const generated = reserve
-        ? await deps.reserve()
-        : await deps.generate(requestedSeed);
+        ? await deps.reserve(input.day)
+        : await deps.generate(requestedSeed, input.day);
       return createDailyChallengeRecord({
         subredditId: input.subredditId,
         day: input.day,

@@ -1,0 +1,378 @@
+{
+  "viewport": {
+    "width": 393,
+    "height": 568
+  },
+  "rows": [
+    {
+      "day": "2026-12-04",
+      "crossings": [
+        {
+          "x": 2.7683375303811166,
+          "z": 2.232268748842003,
+          "lowerS": 37.10738204083102,
+          "upperS": 468.6423678504866,
+          "lowerY": 0,
+          "upperY": 9.295713,
+          "angle": 0.8132267087819485
+        }
+      ],
+      "fullWidthHeadroom": 8.184150999999998,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3445,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-07",
+      "crossings": [
+        {
+          "x": -9.043078114533508,
+          "z": -43.12562404829782,
+          "lowerS": 78.75166664130448,
+          "upperS": 447.35129016716525,
+          "lowerY": 0.00007016457964054409,
+          "upperY": 8.936499,
+          "angle": 1.096474725573069
+        },
+        {
+          "x": -39.46159096373058,
+          "z": 22.648831579608903,
+          "lowerS": 662.340679849661,
+          "upperS": 152.7416496084239,
+          "lowerY": 0.2355124498252386,
+          "upperY": 8.936499,
+          "angle": 1.1094520750447832
+        },
+        {
+          "x": 51.33412107089234,
+          "z": 29.41744260276973,
+          "lowerS": 351.89565139071334,
+          "upperS": 753.7754227601622,
+          "lowerY": 0.000613203555088404,
+          "upperY": 8.936499,
+          "angle": 1.0423930109992268
+        }
+      ],
+      "fullWidthHeadroom": 7.131487,
+      "carPositions": 126,
+      "opaqueCameraObstructions": 0,
+      "plants": 2796,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-08",
+      "crossings": [
+        {
+          "x": 58.93596256752424,
+          "z": -36.450369618232024,
+          "lowerS": 161.70533145145976,
+          "upperS": 495.7179619194878,
+          "lowerY": 0,
+          "upperY": 9.084188,
+          "angle": 1.5150122103460162
+        }
+      ],
+      "fullWidthHeadroom": 8.534187999999999,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3024,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-10",
+      "crossings": [
+        {
+          "x": 2.8036191309928693,
+          "z": 0.10816277251309456,
+          "lowerS": 33.991019130992875,
+          "upperS": 434.1583838511889,
+          "lowerY": 0,
+          "upperY": 9.104852,
+          "angle": 0.7537365551610739
+        }
+      ],
+      "fullWidthHeadroom": 7.621581,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3664,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-11",
+      "crossings": [
+        {
+          "x": 1.988722969429012,
+          "z": 1.6802779613713357,
+          "lowerS": 0.6028213780303451,
+          "upperS": 374.1445356739153,
+          "lowerY": 0,
+          "upperY": 9.141531,
+          "angle": 0.9068914562797118
+        }
+      ],
+      "fullWidthHeadroom": 8.591531,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 4021,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-12",
+      "crossings": [
+        {
+          "x": 1.1527762948125477,
+          "z": 50.39249009165888,
+          "lowerS": 104.51526480083338,
+          "upperS": 486.6818703254412,
+          "lowerY": 0,
+          "upperY": 9.245032,
+          "angle": 1.3402490627371315
+        },
+        {
+          "x": 47.028266325384074,
+          "z": -26.968546938214445,
+          "lowerS": 667.3181430068063,
+          "upperS": 194.76323166196326,
+          "lowerY": 0.16926779392640973,
+          "upperY": 9.245032,
+          "angle": 0.8258877396525766
+        },
+        {
+          "x": -46.30088197856785,
+          "z": -19.48362390322579,
+          "lowerS": 400.22302975858304,
+          "upperS": 761.0684934065011,
+          "lowerY": 0,
+          "upperY": 9.245032,
+          "angle": 1.5024272392382414
+        }
+      ],
+      "fullWidthHeadroom": 7.357060000000001,
+      "carPositions": 126,
+      "opaqueCameraObstructions": 0,
+      "plants": 2710,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-15",
+      "crossings": [
+        {
+          "x": -19.11877797111699,
+          "z": 62.724104027512944,
+          "lowerS": 92.76923026842678,
+          "upperS": 407.43427284245075,
+          "lowerY": 0,
+          "upperY": 9.159825,
+          "angle": 1.497236268000814
+        }
+      ],
+      "fullWidthHeadroom": 8.609824999999999,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3887,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-16",
+      "crossings": [
+        {
+          "x": 2.6648905888519767,
+          "z": 0.7026704190641186,
+          "lowerS": 5.63756885233877,
+          "upperS": 408.70803984449583,
+          "lowerY": 0,
+          "upperY": 8.987103,
+          "angle": 0.8763981738647486
+        }
+      ],
+      "fullWidthHeadroom": 8.436478,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 4346,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-17",
+      "crossings": [
+        {
+          "x": 46.89276757758999,
+          "z": 11.280379011979514,
+          "lowerS": 99.58806494425184,
+          "upperS": 470.96725370969256,
+          "lowerY": 0,
+          "upperY": 9.04781,
+          "angle": 1.0856068345597218
+        },
+        {
+          "x": -29.44317227625478,
+          "z": 39.24391281576196,
+          "lowerS": 689.2750817651928,
+          "upperS": 180.91177851347973,
+          "lowerY": 0.14676876446371154,
+          "upperY": 9.04781,
+          "angle": 1.1065189005633274
+        },
+        {
+          "x": -16.687668317677684,
+          "z": -54.60199105108024,
+          "lowerS": 378.1533697858812,
+          "upperS": 784.0000030818512,
+          "lowerY": 0,
+          "upperY": 9.04781,
+          "angle": 0.969925826796877
+        }
+      ],
+      "fullWidthHeadroom": 7.223007,
+      "carPositions": 126,
+      "opaqueCameraObstructions": 0,
+      "plants": 2623,
+      "props": 7,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-20",
+      "crossings": [
+        {
+          "x": -1.6747573653865668,
+          "z": -1.865096538542078,
+          "lowerS": 17.886871247452003,
+          "upperS": 445.42191294339574,
+          "lowerY": 0,
+          "upperY": 8.883289,
+          "angle": 0.5552500050250031
+        }
+      ],
+      "fullWidthHeadroom": 8.264558999999998,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3795,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-21",
+      "crossings": [
+        {
+          "x": 1.5028697279585588,
+          "z": -69.0857004736163,
+          "lowerS": 683.3508103836056,
+          "upperS": 345.13512899161617,
+          "lowerY": 0,
+          "upperY": 8.948837,
+          "angle": 1.5360952080129155
+        }
+      ],
+      "fullWidthHeadroom": 8.398836999999999,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3115,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-23",
+      "crossings": [
+        {
+          "x": -26.615564453043273,
+          "z": -36.74661631686467,
+          "lowerS": 104.73172567843451,
+          "upperS": 490.1072951566887,
+          "lowerY": 0,
+          "upperY": 9.006258,
+          "angle": 1.284517237527148
+        },
+        {
+          "x": 47.63220236503838,
+          "z": -8.390319929691145,
+          "lowerS": 678.8140058227964,
+          "upperS": 184.23418686124396,
+          "lowerY": 1.209322973945999,
+          "upperY": 9.006258,
+          "angle": 0.9579389443384565
+        },
+        {
+          "x": -26.006281222206688,
+          "z": 46.2289290289588,
+          "lowerS": 406.766748260742,
+          "upperS": 770.570041897177,
+          "lowerY": 0,
+          "upperY": 9.006258,
+          "angle": 0.8044899464747162
+        }
+      ],
+      "fullWidthHeadroom": 7.206714000000001,
+      "carPositions": 126,
+      "opaqueCameraObstructions": 0,
+      "plants": 3194,
+      "props": 8,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-24",
+      "crossings": [
+        {
+          "x": 27.08222402537334,
+          "z": 52.95081963821004,
+          "lowerS": 234.25558233313362,
+          "upperS": 564.2053477381455,
+          "lowerY": 0.3733130585179778,
+          "upperY": 9.233064,
+          "angle": 1.150317920403132
+        }
+      ],
+      "fullWidthHeadroom": 7.177903000000001,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3554,
+      "props": 7,
+      "clearRadius": 32
+    },
+    {
+      "day": "2026-12-27",
+      "crossings": [
+        {
+          "x": 1.9007184946369422,
+          "z": -4.4337436093149165,
+          "lowerS": 9.621625724453969,
+          "upperS": 372.23186753280595,
+          "lowerY": 0,
+          "upperY": 8.932149,
+          "angle": 0.9469449135896814
+        }
+      ],
+      "fullWidthHeadroom": 8.382149,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3022,
+      "props": 8,
+      "clearRadius": 32
+    }
+  ],
+  "crossingDays": 14,
+  "carPositions": 924,
+  "foliage": {
+    "baseline": {
+      "courses": 30,
+      "trees": 1687,
+      "bushes": 3382,
+      "meanTrees": 56.233333333333334,
+      "meanBushes": 112.73333333333333
+    },
+    "experimental": {
+      "courses": 30,
+      "trees": 5399,
+      "bushes": 7495,
+      "meanTrees": 179.96666666666667,
+      "meanBushes": 249.83333333333334
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { formatStandingTime } from './standing-time';
 import { api } from './api';
 import { withRequestDeadline } from './request-deadline';
 import {
@@ -17,7 +18,7 @@ function button(id: string): HTMLButtonElement {
   return found;
 }
 function seconds(ticks: number): string {
-  return `${(ticks / 120).toFixed(3)}s`;
+  return `${formatStandingTime(ticks)}s`;
 }
 function shiftDay(day: string, amount: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + amount * 86_400_000)
@@ -78,12 +79,12 @@ export function createDailyHistoryController(): { dispose(): void } {
     provisional.hidden = !view.provisional;
     provisional.textContent =
       view.day === view.maxDay
-        ? 'Live standings: verified finishes update throughout today.'
-        : 'Provisional: in-flight verified finishes can still arrive after midnight UTC.';
+        ? 'Live standings: finishes update throughout today.'
+        : 'Provisional: in-flight finishes can still arrive after midnight UTC.';
     dialog.dataset.state = view.status;
     const messages = {
-      available: `${view.day === view.maxDay ? 'Today · ' : ''}${view.day} UTC · verified community standings`,
-      empty: `${view.day} UTC · no verified finishes were recorded.`,
+      available: `${view.day === view.maxDay ? 'Today · ' : ''}${view.day} UTC · community standings`,
+      empty: `${view.day} UTC · no finishes were recorded.`,
       missing: `${view.day} UTC · no saved daily race is available.`,
       expired: `${view.day} UTC · these standings are no longer retained.`,
       unavailable: `${view.day} UTC · standings are temporarily unavailable.`,
@@ -136,7 +137,7 @@ export function createDailyHistoryController(): { dispose(): void } {
       back.hidden = true;
       retry.hidden = true;
       provisional.hidden = true;
-      status.textContent = 'Loading verified standings…';
+      status.textContent = 'Loading standings…';
       dialog.dataset.state = 'loading';
     }
     try {

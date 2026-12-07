@@ -1,0 +1,30 @@
+{
+  "viewport": {
+    "width": 393,
+    "height": 568
+  },
+  "rows": [
+    {
+      "day": "2026-12-05",
+      "crossings": [
+        {
+          "x": -5.156713523293592,
+          "z": -5.172677288164674,
+          "lowerS": 31.36445370452724,
+          "upperS": 547.9697546696727,
+          "lowerY": 0.08111718868324733,
+          "upperY": 8.92817,
+          "angle": 0.8610282277135487
+        }
+      ],
+      "fullWidthHeadroom": 7.504287000000001,
+      "carPositions": 42,
+      "opaqueCameraObstructions": 0,
+      "plants": 3865,
+      "props": 8,
+      "clearRadius": 32
+    }
+  ],
+  "crossingDays": 1,
+  "carPositions": 42
+}

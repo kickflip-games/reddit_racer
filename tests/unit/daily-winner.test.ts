@@ -9,6 +9,7 @@ import {
 } from '../../src/server/core/daily-winner.ts';
 import { CompetitionTestStore } from './fixtures/competition-store.ts';
 import type { DailyStandingsView } from '../../src/shared/daily-standings.ts';
+import { syncWinnerRolloutGate } from '../../src/server/core/winner-rollout.ts';
 import { createDailyWinnerRouter } from '../../src/server/routes/daily-winner.ts';
 const day = '2026-11-30',
   midnight = Date.parse('2026-12-01T00:00:00Z');
@@ -243,4 +244,28 @@ test('comment recovery requires the app author, exact post, top-level parent and
     ),
     't1_good'
   );
+});
+
+// Private in-memory integration: the moderator switch feeds the same durable
+// gate consumed by the scheduler. No Reddit API or real standings are used.
+test('installation activation excludes yesterday and retained prior-day activation permits exactly one comment', async () => {
+  const gate = winnerGateKey('t5_home');
+  for (const activatedAt of [midnight + 300000, midnight - 3600000]) {
+    const f = setup();
+    await syncWinnerRolloutGate({
+      subredditId: 't5_home',
+      now: () => activatedAt,
+      readEnabled: async () => true,
+      store: {
+        read: () => f.store.get(gate),
+        compareAndSwap: async (expected, next) => {
+          if ((await f.store.get(gate)) !== expected) return false;
+          f.store.rawSet(gate, next);
+          return true;
+        },
+      },
+    });
+    await Promise.all([f.run(), f.run()]);
+    assert.equal(f.count(), activatedAt < midnight ? 1 : 0);
+  }
 });

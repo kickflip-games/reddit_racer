@@ -30,7 +30,12 @@ const elevated = generateElevatedCircuit('flow-probe-21');
 const elevatedReplay = elevated.quality.fastReplay;
 if (!elevatedReplay) throw new Error('Missing elevated fixture');
 
-const launchTrack = generateLinkedCourseCandidate('grass-regression').track;
+// Pin the retained v9 fixture; the release default now selects v10.
+const launchTrack = generateLinkedCourseCandidate(
+  'grass-regression',
+  1,
+  'linked-circuits-v4'
+).track;
 if (!launchTrack) throw new Error('Missing launch fixture');
 let launchRace = startRace(prepareRace(launchTrack));
 while (launchRace.phase === 'countdown' || launchRace.phase === 'racing')
@@ -71,7 +76,27 @@ const retainedReplay = {
   endTick: retainedRace.simulation.tick,
 };
 
+const quickTrack = generateLinkedCourseCandidate('grass-regression').track;
+if (!quickTrack) throw new Error('Missing current v10 fixture');
+let quickRace = startRace(prepareRace(quickTrack));
+while (quickRace.phase === 'countdown' || quickRace.phase === 'racing')
+  quickRace = stepRace(quickTrack, quickRace, raceInputTick(quickRace) >= -120);
+const quickReplay = {
+  schemaVersion: 2,
+  simulationVersion: 'fixed-step-v10',
+  handlingVersion: 'quick-recovery-v1',
+  transitions: [{ tick: -120, held: true }],
+  endTick: quickRace.simulation.tick,
+};
+
 for (const fixture of [
+  {
+    name: 'current v10 launch',
+    replay: quickReplay,
+    ticks: quickReplay.endTick,
+    track: quickTrack,
+  },
+
   {
     name: 'countdown v9 launch',
     replay: countdownReplay,

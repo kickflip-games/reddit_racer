@@ -11,6 +11,11 @@ on:
         description: Full reviewed release/daily-lap commit SHA; must match the dispatched source
         type: string
         required: true
+      include_track_workshop:
+        description: Include the unranked dated workshop and Pace Car comparison in this private package
+        type: boolean
+        required: false
+        default: false
       confirm_private_upload:
         description: Upload a PRIVATE package to the existing app only; no publication, install or playtest
         type: boolean
@@ -51,6 +56,9 @@ jobs:
         run: node scripts/release/devvit-private-upload.mjs source
       - run: npm ci --ignore-scripts --no-fund
       - run: npm run build
+        env:
+          VITE_DAILY_LAP_WORKSHOP: ${{ inputs.include_track_workshop && '1' || '0' }}
+          VITE_DAILY_LAP_PACE_CAR: ${{ inputs.include_track_workshop && '1' || '0' }}
       - name: Check fixed app, CLI upload contract and prebuilt package without credentials
         run: node scripts/release/devvit-private-upload.mjs preflight
       - name: Verify owner and unused version, upload privately, verify exact private result

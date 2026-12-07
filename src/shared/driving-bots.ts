@@ -1,14 +1,24 @@
+import { isVarietyCourseVersion } from './course-rhythm';
 import { courseFamilyForSeed } from './course-families';
+import {
+  isPlaygroundCourseVersion,
+  isHybridCourseVersion,
+} from './experimental-course-version.ts';
 import {
   createJumpFlights,
   observeJumpFlights,
   type JumpFlight,
 } from './jump-flight';
-import { handlingForTrack, runtimeForTrack } from './scored-runtime.ts';
+import {
+  FLIGHT_GRAVITY,
+  handlingForTrack,
+  runtimeForTrack,
+} from './scored-runtime.ts';
 import {
   abandonRace,
   createRacingState,
   stepCourseQualityRace,
+  stepRace,
 } from './race-rules.ts';
 import { MAX_SIMULATION_TICKS, SIMULATION_HZ } from './simulation.ts';
 import type { SimulationState } from './simulation.ts';
@@ -23,6 +33,12 @@ export const RELEASE_WINDOW_WIDTHS: readonly number[] = [6, 10, 14, 18];
 export const MAX_CONTROLLER_RUNS =
   2 + MAX_BRAKING_PEAKS * SEARCH_PASSES * RELEASE_WINDOW_WIDTHS.length;
 export type BrakingPeak = { s: number; curvature: number };
+export type AirborneEvent = {
+  ticks: number;
+  peakHeight: number;
+  onRoad: boolean;
+  crossesGap?: boolean;
+};
 export type BotRunSummary = {
   finished: boolean;
   finishTicks: number | null;
@@ -38,6 +54,8 @@ export type BotRunSummary = {
   landings?: number;
   maxAirHeight?: number;
   airborneCornerTicks?: number;
+  airborneEvents?: AirborneEvent[];
+  cleanSectorTicks?: (number | null)[];
 };
 export type BotRun = { summary: BotRunSummary; replay: Replay };
 export type ControllerWork = { controllerRuns: number; simulatedTicks: number };
@@ -83,9 +101,23 @@ function drive(
   let airborneTicks = 0,
     maxAirHeight = 0,
     airborneCornerTicks = 0;
+  const airborneEvents: AirborneEvent[] | undefined = isPlaygroundCourseVersion(
+    track.generatorVersion
+  )
+    ? []
+    : undefined;
+  const hybrid = isHybridCourseVersion(track.generatorVersion);
+  const step = airborneEvents ? stepRace : stepCourseQualityRace;
+  const cleanSectorTicks: (number | null)[] | undefined = airborneEvents
+    ? []
+    : undefined;
+  const sectors = Math.ceil(track.totalLength / 25);
+  let sectorStartTick = 0;
+  let excludeThrough = -1;
+  let flight: AirborneEvent | undefined;
   const transitions: ReplayTransition[] = [];
   const jumpFlights =
-    track.generatorVersion === 'linked-circuits-v6'
+    isVarietyCourseVersion(track.generatorVersion) || hybrid
       ? createJumpFlights(track)
       : undefined;
   while (
@@ -102,17 +134,59 @@ function drive(
       transitions.push({ tick: race.simulation.tick, held });
     }
     const previous = race.simulation;
-    race = stepCourseQualityRace(track, race, held);
+    race = step(track, race, held);
+    if (cleanSectorTicks) {
+      const next = race.simulation;
+      // Skip the crash sector and the next sector, where the hold driver
+      // still pays the cost of accelerating from its recovery.
+      if (next.recoveryCount > previous.recoveryCount)
+        excludeThrough = cleanSectorTicks.length + 1;
+      while (
+        cleanSectorTicks.length < sectors &&
+        next.distance >=
+          ((cleanSectorTicks.length + 1) * track.totalLength) / sectors
+      ) {
+        cleanSectorTicks.push(
+          cleanSectorTicks.length <= excludeThrough
+            ? null
+            : next.tick - sectorStartTick
+        );
+        sectorStartTick = next.tick;
+      }
+    }
     if (jumpFlights)
       observeJumpFlights(track, jumpFlights, previous, race.simulation);
     if (race.simulation.vertical?.airborne) {
       airborneTicks++;
       const frame = sampleTrack(track, race.simulation.distance);
-      maxAirHeight = Math.max(
-        maxAirHeight,
-        race.simulation.vertical.height - (frame.y ?? 0)
-      );
+      const height = race.simulation.vertical.height - (frame.y ?? 0);
+      maxAirHeight = Math.max(maxAirHeight, height);
       if (Math.abs(frame.curvature) > 0.015) airborneCornerTicks++;
+      if (airborneEvents) {
+        flight ??= { ticks: 0, peakHeight: 0, onRoad: !previous.offRoad };
+        if (
+          hybrid &&
+          !flight.crossesGap &&
+          track.jumps?.some(
+            (gap) =>
+              previous.distance < gap.landing &&
+              race.simulation.distance >= gap.takeoff
+          )
+        )
+          flight.crossesGap = true;
+        flight.ticks++;
+        flight.peakHeight = Math.max(flight.peakHeight, height);
+        flight.onRoad &&=
+          !race.simulation.offRoad && !race.simulation.recovering;
+      }
+    } else if (flight && airborneEvents) {
+      flight.onRoad &&=
+        !race.simulation.offRoad &&
+        !race.simulation.recovering &&
+        (race.simulation.vertical?.landings ?? 0) >
+          (previous.vertical?.landings ?? 0);
+      airborneEvents.push(flight);
+      flight = undefined;
     }
     if (race.simulation.offRoad) offRoadTicks++;
     if (previous.recovering || race.simulation.recovering) recoveryTicks++;
@@ -135,6 +209,8 @@ function drive(
       lifts,
       meaningfulLifts,
       ...(jumpFlights ? { jumpFlights } : {}),
+      ...(airborneEvents ? { airborneEvents } : {}),
+      ...(cleanSectorTicks ? { cleanSectorTicks } : {}),
       ...(track.schemaVersion === 2
         ? {
             airborneTicks,
@@ -191,7 +267,7 @@ export function brakingPeaks(track: Track): BrakingPeak[] {
     .filter(
       (point) =>
         point.curvature >
-        (track.generatorVersion === 'linked-circuits-v6'
+        (isVarietyCourseVersion(track.generatorVersion)
           ? 0.012
           : track.schemaVersion === 2
             ? 0.018
@@ -208,7 +284,7 @@ export function brakingPeaks(track: Track): BrakingPeak[] {
             Math.abs(peak.s - point.s),
             track.totalLength - Math.abs(peak.s - point.s)
           ) >
-          (track.generatorVersion === 'linked-circuits-v6'
+          (isVarietyCourseVersion(track.generatorVersion)
             ? courseFamilyForSeed(track.seed) === 'sweeping'
               ? 75
               : 45
@@ -226,7 +302,7 @@ function windowBot(
   minimumLiftTicks: number
 ): BotRun {
   const crossover =
-    track.generatorVersion === 'linked-circuits-v6' &&
+    isVarietyCourseVersion(track.generatorVersion) &&
     courseFamilyForSeed(track.seed) === 'crossover';
   const completed = new Set<number>();
   return drive(
@@ -297,7 +373,7 @@ export function searchDrivingInputs(
   // improvement from full throttle can otherwise get stuck between two falls.
   const widths: number[] = peaks.map(() =>
     courseFamilyForSeed(track.seed) === 'crossover' &&
-    track.generatorVersion === 'linked-circuits-v6'
+    isVarietyCourseVersion(track.generatorVersion)
       ? 30
       : 0
   );
@@ -322,9 +398,9 @@ export function searchDrivingInputs(
         if (
           trial.summary.finishTicks !== null &&
           (fast.summary.finishTicks === null ||
-            (track.generatorVersion === 'linked-circuits-v6' &&
+            (isVarietyCourseVersion(track.generatorVersion) &&
               cleanerV6Run(trial) < cleanerV6Run(fast)) ||
-            ((track.generatorVersion !== 'linked-circuits-v6' ||
+            ((!isVarietyCourseVersion(track.generatorVersion) ||
               cleanerV6Run(trial) === cleanerV6Run(fast)) &&
               trial.summary.finishTicks < fast.summary.finishTicks))
         ) {
@@ -336,4 +412,98 @@ export function searchDrivingInputs(
     }
   }
   return { hold, cautious, fast, peaks, widths, work };
+}
+
+/** A speed envelope propagated backwards using the one-button brake's deceleration. */
+function envelopeController(
+  track: Track,
+  lateralAcceleration: number,
+  speedMargin: number,
+  minimumLiftTicks: number
+): Controller {
+  const { samples, totalLength } = track;
+  const maximumSpeed = handlingForTrack(track).maximumSpeed;
+  const maximum = maximumSpeed ** 2;
+  const targetSquared = samples.map((point) =>
+    Math.min(
+      maximum,
+      lateralAcceleration / Math.max(0.001, Math.abs(point.curvature))
+    )
+  );
+  for (let index = samples.length - 1; index >= 0; index--) {
+    const end = samples[index + 1]?.s ?? totalLength;
+    const braking = 15 + FLIGHT_GRAVITY * (samples[index]!.grade ?? 0);
+    targetSquared[index] = Math.min(
+      targetSquared[index]!,
+      (targetSquared[index + 1] ?? maximum) +
+        2 * braking * (end - samples[index]!.s)
+    );
+  }
+  let index = 0;
+  let releasedAt = -minimumLiftTicks;
+  return (state, held) => {
+    if (state.vertical?.airborne) return held;
+    // Sample slightly ahead to account for input delay and changing lateral load.
+    const distance = Math.min(totalLength, state.distance + state.speed * 0.12);
+    while (samples[index + 1] && samples[index + 1]!.s <= distance) index++;
+    const end = samples[index + 1]?.s ?? totalLength;
+    const weight = (distance - samples[index]!.s) / (end - samples[index]!.s);
+    const current = targetSquared[index]!;
+    const next = targetSquared[index + 1] ?? maximum;
+    const target = Math.sqrt(current + (next - current) * weight);
+    if (target >= maximumSpeed - 0.05) return true;
+    if (held && state.speed > target + 0.45) {
+      releasedAt = state.tick;
+      return false;
+    }
+    return (
+      held ||
+      (state.tick >= releasedAt + minimumLiftTicks &&
+        state.speed < target - speedMargin)
+    );
+  };
+}
+
+/** Playground candidates must work for both a reactive and an anticipatory driver. */
+export function searchExperimentalDrivingInputs(
+  track: Track,
+  minimumLiftTicks: number,
+  acceptsFast: (run: BotRun, hold: BotRunSummary) => boolean
+): ImprovingSearch {
+  const hold = holdBot(track, minimumLiftTicks);
+  const cautious = cautiousBot(track, minimumLiftTicks);
+  const work = {
+    controllerRuns: 2,
+    simulatedTicks: hold.summary.elapsedTicks + cautious.summary.elapsedTicks,
+  };
+  let fast = cautious;
+  let fastAccepted = acceptsFast(fast, hold.summary);
+  for (const lateralAcceleration of [13.5, 17, 20, 23, 26, 29]) {
+    for (const speedMargin of [4, 6.5, 8]) {
+      const trial = drive(
+        track,
+        envelopeController(
+          track,
+          lateralAcceleration,
+          speedMargin,
+          minimumLiftTicks
+        ),
+        minimumLiftTicks
+      );
+      work.controllerRuns++;
+      work.simulatedTicks += trial.summary.elapsedTicks;
+      const accepted = acceptsFast(trial, hold.summary);
+      if (
+        (accepted && !fastAccepted) ||
+        (accepted === fastAccepted &&
+          trial.summary.finishTicks !== null &&
+          (fast.summary.finishTicks === null ||
+            trial.summary.finishTicks < fast.summary.finishTicks))
+      ) {
+        fast = trial;
+        fastAccepted = accepted;
+      }
+    }
+  }
+  return { hold, cautious, fast, peaks: [], widths: [], work };
 }

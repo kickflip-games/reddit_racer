@@ -1,4 +1,8 @@
-import { courseComposition, sceneryHash } from './scenery-profile';
+import {
+  isPlaygroundCourse,
+  sceneryHash,
+  trackSceneryComposition,
+} from './scenery-profile';
 import {
   findTrackCrossings,
   CROSSING_CLEAR_RADIUS,
@@ -14,6 +18,7 @@ import type { GapJump } from '../shared/stunt-course';
 import { gripSurfaceAt, type GripZone } from '../shared/slot-grip';
 
 export const SCENERY_VERSION = 'green-composition-v5';
+export const PLAYGROUND_SCENERY_VERSION = 'wooded-clearings-v1';
 export const SCENERY_LIMITS = Object.freeze({
   regions: 40,
   candidates: 18000,
@@ -29,6 +34,7 @@ export type SceneryOptions = {
   seed?: string;
   regions?: number;
   trees?: number;
+  extraGroves?: boolean;
   groundCover?: number;
   quality?: 'standard' | 'light';
   wind?: boolean;
@@ -73,7 +79,7 @@ export type GroundSurface = {
 export type SceneryLayout = {
   version: string;
   seed: string;
-  composition: ReturnType<typeof courseComposition>;
+  composition: ReturnType<typeof trackSceneryComposition>;
   regions: Region[];
   plants: Plant[];
   allPlants: Plant[];
@@ -97,6 +103,7 @@ export const SPRING_PALETTE = Object.freeze({
   greens: ['#237d67', '#3b9b70', '#65ad70'],
   bushes: ['#4b9b66', '#79b969', '#337f65'],
 });
+const PLAYGROUND_CANOPIES = ['#5c9e55', '#76a64e', '#4a925e', '#92b757'];
 
 function randomSource(seed: string) {
   let state = sceneryHash(seed);
@@ -287,8 +294,12 @@ export function generateSceneryLayout(
   track: Track,
   options: SceneryOptions = {}
 ): SceneryLayout {
-  const seed = `${track.seed}|${SCENERY_VERSION}|${options.seed ?? 'default'}`;
-  const composition = courseComposition(track.seed);
+  const playground = isPlaygroundCourse(track);
+  const version = playground ? PLAYGROUND_SCENERY_VERSION : SCENERY_VERSION;
+  const seed = `${track.seed}|${version}|${options.seed ?? 'default'}`;
+  const composition = trackSceneryComposition(track);
+  const woodedPhase =
+    (sceneryHash(`${seed}|woodland-shape`) / 4294967296) * Math.PI * 2;
   const random = randomSource(seed),
     field = createRoadField(track),
     surface = createGroundSurface(track, options.gripZones);
@@ -363,15 +374,27 @@ export function generateSceneryLayout(
           0.35
         : 1.15 + radius;
     if (road.clearance < required || road.clearance > 70) return;
-    if (
-      tall &&
-      (options.jumps?.some(
-        (j) => road.s > j.rampStart - 15 && road.s < j.rampEnd + 18
-      ) ||
-        Math.abs(sampleTrack(track, road.s).grade ?? 0) > 0.13) &&
-      road.clearance < 23
-    )
-      return;
+    if (tall && road.clearance < 23) {
+      const frame = sampleTrack(track, road.s);
+      if (
+        options.jumps?.some(
+          (j) => road.s > j.rampStart - 15 && road.s < j.rampEnd + 18
+        ) ||
+        Math.abs(frame.grade ?? 0) > 0.13
+      )
+        return;
+      if (playground) {
+        const bendInterior =
+          ((x - frame.x) * frame.nx + (z - frame.z) * frame.nz) *
+            frame.curvature >
+          0;
+        if (
+          (bendInterior && Math.abs(frame.curvature) > 0.033) ||
+          Math.abs(frame.verticalCurvature ?? 0) > 0.017
+        )
+          return;
+      }
+    }
     const cellX = Math.floor(x / 8),
       cellZ = Math.floor(z / 8);
     if (tall || kind === 'bush' || kind === 'rock' || kind === 'fence') {
@@ -383,7 +406,7 @@ export function generateSceneryLayout(
             // may overlap while trunks and the understory retain room.
             const spacing =
               tall && otherTall
-                ? (radius + other.radius) * 0.65
+                ? (radius + other.radius) * (playground ? 0.58 : 0.65)
                 : tall || otherTall
                   ? (tall ? 0.35 * scale : radius) +
                     (otherTall ? 0.35 * other.scale : other.radius) +
@@ -394,7 +417,9 @@ export function generateSceneryLayout(
     }
     const color = pick(
       kind === 'blossom'
-        ? SPRING_PALETTE.crowns
+        ? playground
+          ? PLAYGROUND_CANOPIES
+          : SPRING_PALETTE.crowns
         : kind === 'tree'
           ? SPRING_PALETTE.greens
           : kind === 'flower'
@@ -438,8 +463,9 @@ export function generateSceneryLayout(
   if (regionDensity > 0 && coverDensity > 0) {
     for (let sector = 0; sector < 4; sector++) {
       const tag = -10 - sector;
-      const anchorKind: PlantKind = sector % 2 === 0 ? 'rock' : 'blossom';
-      if (anchorKind === 'blossom' && treeDensity === 0) continue;
+      const anchorKind: PlantKind =
+        sector % 2 === 0 ? (playground ? 'tree' : 'rock') : 'blossom';
+      if (anchorKind !== 'rock' && treeDensity === 0) continue;
       let anchor: Plant | undefined;
       for (let attempt = 0; attempt < 24 && !anchor; attempt++) {
         const f = sampleTrack(
@@ -447,7 +473,8 @@ export function generateSceneryLayout(
           track.totalLength * ((sector + 0.2 + (attempt % 6) * 0.1) / 4)
         );
         const side = attempt % 2 === 0 ? -1 : 1;
-        const offset = f.halfWidth + 17 + Math.floor(attempt / 6) * 3;
+        const offset =
+          f.halfWidth + (playground ? 24 : 17) + Math.floor(attempt / 6) * 3;
         const x = f.x + f.nx * side * offset;
         const z = f.z + f.nz * side * offset;
         // On crossing/hairpin courses a distant candidate may belong to a
@@ -489,13 +516,17 @@ export function generateSceneryLayout(
   ];
   const count = Math.min(
     SCENERY_LIMITS.regions,
-    Math.round((18 + track.totalLength / 60) * regionDensity)
+    Math.round(
+      (playground ? 22 + track.totalLength / 46 : 18 + track.totalLength / 60) *
+        regionDensity
+    )
   );
   for (let i = 0; i < count; i++) {
     const s = track.totalLength * ((i + 0.15 + random() * 0.7) / count),
       frame = sampleTrack(track, s);
     const side = random() < 0.5 ? -1 : 1,
-      offset = frame.halfWidth + 13 + random() * 6;
+      offset =
+        frame.halfWidth + (playground ? 16 + random() * 16 : 13 + random() * 6);
     let kind = pick(composition.regions ?? regionKinds, random);
     if (Math.abs(frame.curvature) > 0.05)
       kind = side === -Math.sign(frame.curvature) ? 'grove' : 'meadow';
@@ -506,6 +537,19 @@ export function generateSceneryLayout(
     )
       kind = 'meadow';
     if (Math.abs(frame.grade ?? 0) > 0.13) kind = 'clearing';
+    if (playground) {
+      const woods = Math.sin(
+        (s / track.totalLength) * Math.PI * 6 + woodedPhase
+      );
+      kind =
+        woods > 0.1
+          ? kind === 'grove' || i % 3 === 0
+            ? 'grove'
+            : 'woodland'
+          : woods < -0.53
+            ? 'clearing'
+            : 'meadow';
+    }
     const region: Region = {
       id: i,
       kind,
@@ -527,7 +571,8 @@ export function generateSceneryLayout(
       })
     );
     const attempts = Math.round(
-      (kind === 'meadow' ? 420 : 250) * Math.max(coverDensity, treeDensity)
+      (kind === 'meadow' ? 420 : playground ? 330 : 250) *
+        Math.max(coverDensity, treeDensity)
     );
     for (let j = 0; j < attempts; j++) {
       const cluster = pick(clusters, random);
@@ -546,11 +591,11 @@ export function generateSceneryLayout(
       const roll = random();
       const kindOfPlant: PlantKind =
         kind === 'grove' || kind === 'woodland'
-          ? roll < 0.19
+          ? roll < (playground ? 0.29 : 0.19)
             ? kind === 'grove'
               ? 'blossom'
               : 'tree'
-            : roll < 0.32
+            : roll < (playground ? 0.62 : 0.32)
               ? 'bush'
               : roll < 0.53
                 ? 'flower'
@@ -559,7 +604,7 @@ export function generateSceneryLayout(
             ? roll < 0.5
               ? 'bush'
               : 'grass'
-            : roll < 0.03
+            : !playground && roll < 0.03
               ? 'rock'
               : roll < (kind === 'meadow' ? 0.7 : 0.26)
                 ? 'flower'
@@ -634,7 +679,7 @@ export function generateSceneryLayout(
       const f = sampleTrack(track, start + random() * length);
       const d = side * (f.halfWidth + 1.7 + random() * 6.5);
       plant(
-        random() < 0.57 ? 'flower' : 'grass',
+        random() < (playground ? 0.18 : 0.57) ? 'flower' : 'grass',
         f.x + f.nx * d,
         f.z + f.nz * d,
         -1,
@@ -663,10 +708,206 @@ export function generateSceneryLayout(
       scale: Math.min(1, p.scale),
     });
   }
+  // Trackside landmarks use a separate stream: original scenery, terrain, and
+  // scored geometry stay unchanged. Every new solid uses its full footprint.
+  if (options.extraGroves) {
+    const landmarkRandom = randomSource(`${seed}|trackside-landmarks-v1`);
+    const isSolid = (p: Plant) =>
+      p.kind === 'tree' ||
+      p.kind === 'blossom' ||
+      p.kind === 'bush' ||
+      p.kind === 'rock' ||
+      p.kind === 'fence';
+    const solids = plants.filter(isSolid);
+    const inGroundBounds = (x: number, z: number, radius: number) =>
+      x - radius >= surface.minX &&
+      x + radius <= surface.minX + surface.width &&
+      z - radius >= surface.minZ &&
+      z + radius <= surface.minZ + surface.depth;
+    const canPlace = (x: number, z: number, radius: number) => {
+      if (
+        !inGroundBounds(x, z, radius) ||
+        !sceneryClearance(track, x, z, radius, field)
+      )
+        return false;
+      const road = field.sample(x, z);
+      if (road.clearance < 14 || road.clearance > 52) return false;
+      const frame = sampleTrack(track, road.s);
+      if (
+        Math.abs(frame.curvature) > 0.025 ||
+        Math.abs(frame.grade ?? 0) > 0.13
+      )
+        return false;
+      if (
+        options.jumps?.some(
+          (gap) => road.s >= gap.rampStart - 20 && road.s <= gap.rampEnd + 24
+        )
+      )
+        return false;
+      return (
+        !solids.some(
+          (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.35
+        ) &&
+        !props.some(
+          (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.35
+        )
+      );
+    };
+    const point = (
+      frame: ReturnType<typeof sampleTrack>,
+      side: number,
+      offset: number,
+      along: number
+    ) => ({
+      x:
+        frame.x +
+        frame.nx * side * (frame.halfWidth + offset) +
+        frame.tx * along,
+      z:
+        frame.z +
+        frame.nz * side * (frame.halfWidth + offset) +
+        frame.tz * along,
+    });
+    const addLandmarkPlant = (
+      kind: 'rock' | 'bush' | 'blossom',
+      x: number,
+      z: number,
+      scale: number,
+      region: number
+    ) => {
+      const radius =
+        (kind === 'rock' ? 0.9 : kind === 'bush' ? 1.35 : 2.7) * scale;
+      if (
+        plants.length >= SCENERY_LIMITS.plants ||
+        !canPlace(x, z, radius) ||
+        (kind === 'blossom' && trees >= SCENERY_LIMITS.trees)
+      )
+        return false;
+      const item: Plant = {
+        kind,
+        x,
+        z,
+        radius,
+        scale,
+        y: groundHeightAt(surface, x, z),
+        heading: landmarkRandom() * Math.PI * 2,
+        color: pick(
+          kind === 'rock'
+            ? ['#9e9988', '#b7ad92', '#aaa798']
+            : kind === 'bush'
+              ? ['#708d50', '#55774a', '#6a884c']
+              : ['#5b984e', '#72994e', '#76a650'],
+          landmarkRandom
+        ),
+        phase: 0,
+        region,
+        detail: 0,
+      };
+      plants.push(item);
+      solids.push(item);
+      if (kind === 'blossom') trees++;
+      return true;
+    };
+    // Asymmetric fans of stones and low scrub give each boulder a grounded base.
+    for (let sector = 0; sector < 3; sector++) {
+      for (let trial = 0; trial < 18; trial++) {
+        const s = (sector + 0.2 + (trial % 9) * 0.065) / 3;
+        const frame = sampleTrack(track, s * track.totalLength);
+        const side = (sector + trial) % 2 === 0 ? 1 : -1;
+        const offset = 17 + Math.floor(trial / 6) * 4 + landmarkRandom() * 4;
+        const anchor = point(frame, side, offset, 0);
+        const bigScale = 5.3 + landmarkRandom() * 1.45;
+        const region = -30 - sector;
+        if (!addLandmarkPlant('rock', anchor.x, anchor.z, bigScale, region))
+          continue;
+        const sweep = landmarkRandom() * Math.PI * 2;
+        let stones = 0,
+          scrub = 0;
+        for (let j = 0; j < 15 && (stones < 3 || scrub < 3); j++) {
+          const kind =
+            stones < 3 && (j % 2 === 0 || scrub >= 3) ? 'rock' : 'bush';
+          const scale =
+            kind === 'rock'
+              ? 1.0 + landmarkRandom() * 1.7
+              : 0.56 + landmarkRandom() * 0.52;
+          const angle = sweep + j * 2.39996;
+          const r =
+            0.9 * bigScale +
+            (kind === 'rock' ? 0.9 : 1.35) * scale +
+            0.42 +
+            landmarkRandom() * 0.85;
+          const x = anchor.x + Math.cos(angle) * r;
+          const z = anchor.z + Math.sin(angle) * r;
+          if (addLandmarkPlant(kind, x, z, scale, region)) {
+            if (kind === 'rock') stones++;
+            else scrub++;
+          }
+        }
+        break;
+      }
+    }
+    // Keep groups unequal and leave unplanted stretches between them.
+    const sectors = light ? 7 : 10;
+    const cap = Math.min(
+      SCENERY_LIMITS.props,
+      props.length + (light ? 24 : 40)
+    );
+    for (let sector = 0; sector < sectors && props.length < cap; sector++) {
+      const target = 3 + Math.floor(landmarkRandom() * (light ? 1 : 3));
+      const fraction = (sector + 0.34 + landmarkRandom() * 0.28) / sectors;
+      const frame = sampleTrack(track, fraction * track.totalLength);
+      const firstSide = landmarkRandom() < 0.5 ? -1 : 1;
+      let count = 0;
+      let grove: { x: number; z: number } | undefined;
+      for (
+        let attempt = 0;
+        attempt < 36 && count < target && props.length < cap;
+        attempt++
+      ) {
+        const side = attempt < 24 ? firstSide : -firstSide;
+        const offset = 13.5 + landmarkRandom() * 11.5;
+        const along = (landmarkRandom() - 0.48) * 31;
+        const { x, z } = point(frame, side, offset, along);
+        const scale = 0.78 + landmarkRandom() * 0.47;
+        const radius = 1.8 * scale;
+        if (!canPlace(x, z, radius)) continue;
+        props.push({
+          kind: 'treeSmall',
+          x,
+          z,
+          radius,
+          scale,
+          heading: landmarkRandom() * Math.PI * 2,
+        });
+        grove ??= { x, z };
+        count++;
+      }
+      // Rounder, shorter green canopies only in selected clusters; leave gaps.
+      if (grove && count >= 2 && sector % 2 === 0) {
+        const targetRound = light ? 1 : 2;
+        let round = 0;
+        const phase = landmarkRandom() * Math.PI * 2;
+        for (let j = 0; j < 12 && round < targetRound; j++) {
+          const angle = phase + j * 2.39996;
+          const r = 4.3 + landmarkRandom() * 3.7;
+          if (
+            addLandmarkPlant(
+              'blossom',
+              grove.x + Math.cos(angle) * r,
+              grove.z + Math.sin(angle) * r,
+              0.62 + landmarkRandom() * 0.22,
+              -40 - sector
+            )
+          )
+            round++;
+        }
+      }
+    }
+  }
   // Start/finish is marked on the road; no decorative racing props in grass.
 
   return {
-    version: SCENERY_VERSION,
+    version,
     seed,
     composition,
     regions,

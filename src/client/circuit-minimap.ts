@@ -1,6 +1,10 @@
 import type { Track } from '../shared/track';
 import type { RaceState } from '../shared/race-rules';
-import { findTrackCrossings } from '../shared/track-crossings';
+import {
+  crossingArcDistance,
+  findTrackCrossings,
+} from '../shared/track-crossings';
+import { isPlaygroundCourse } from './scenery-profile';
 
 type MapPoint = { x: number; y: number; s: number; drawn: number };
 export type MinimapGeometry = {
@@ -71,13 +75,18 @@ export function createMinimapGeometry(track: Track): MinimapGeometry {
     drawnLength: drawn,
     bridges: [],
   };
+  const playground = isPlaygroundCourse(track);
   const bridges = findTrackCrossings(track)
     .filter((c) => c.upperY - c.lowerY >= 3.5)
     .map((c) => ({
       lowerS: c.lowerS,
       upperS: c.upperS,
       path: Array.from({ length: 25 }, (_, i) => {
-        const p = sampleMinimap(geometry, c.upperS - 12 + i);
+        const s = c.upperS - 12 + i;
+        const p = sampleMinimap(
+          geometry,
+          playground ? (s + track.totalLength) % track.totalLength : s
+        );
         return `${i ? 'L' : 'M'}${p.x.toFixed(3)} ${p.y.toFixed(3)}`;
       }).join(''),
     }));
@@ -131,6 +140,7 @@ type MinimapFrame = {
 };
 export function createCircuitMinimap(root: HTMLElement, track: Track) {
   const geometry = createMinimapGeometry(track);
+  const playground = isPlaygroundCourse(track);
   function element(id: string): Element {
     const result = root.querySelector(`#${id}`);
     if (!result) throw new Error(`Missing minimap element: ${id}`);
@@ -163,7 +173,7 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
     highlight.setAttribute('stroke-dasharray', '1');
     highlight.setAttribute('stroke-dashoffset', '1');
     player.parentElement?.insertBefore(group, player);
-    return { group, highlight, upperS: bridge.upperS };
+    return { group, highlight, lowerS: bridge.lowerS, upperS: bridge.upperS };
   });
   const first = geometry.points[0];
   if (!first) throw new Error('Missing minimap start');
@@ -230,11 +240,27 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
       const percent = Math.floor(position.completion * 100);
       const lap = frame.completedLaps + 1;
       const s = position.completion * geometry.totalLength;
-      const deck = geometry.bridges.some((c) => Math.abs(s - c.lowerS) < 18)
-        ? 'underpass'
-        : geometry.bridges.some((c) => Math.abs(s - c.upperS) < 18)
-          ? 'bridge'
-          : '';
+      let deck = '',
+        closest = 18;
+      const distanceTo = (crossingS: number) =>
+        playground
+          ? crossingArcDistance(s, crossingS, geometry.totalLength)
+          : Math.abs(s - crossingS);
+      for (const bridge of bridgeNodes) {
+        const lower = distanceTo(bridge.lowerS),
+          upper = distanceTo(bridge.upperS);
+        const nearer = Math.min(lower, upper);
+        if (nearer < closest) {
+          deck = lower <= upper ? 'underpass' : 'bridge';
+          closest = nearer;
+        }
+        if (playground)
+          attribute(
+            bridge.group,
+            'opacity',
+            lower < 12 && lower < upper ? '0.42' : '1'
+          );
+      }
       attribute(player, 'data-deck', deck);
       for (const bridge of bridgeNodes)
         attribute(

@@ -278,6 +278,16 @@ for (const [name, change] of [
     (f) =>
       f.put('node_modules/@devvit/cli/package.json', { version: '0.15.5' }),
   ],
+  [
+    'changed Journeys SDK pin',
+    (f) => {
+      const pkg = JSON.parse(
+        readFileSync(join(f.root, 'package.json'), 'utf8')
+      );
+      pkg.dependencies['@devvit/analytics'] = '0.15.5';
+      f.put('package.json', pkg);
+    },
+  ],
   ['wrong README', (f) => f.put('README.md', '# Other app\n')],
   ['missing build', (f) => rmSync(join(f.root, 'dist/client/game.html'))],
 ]) {
@@ -382,9 +392,28 @@ test('review workflow is manual, exact-ref/SHA guarded, pinned and has one scope
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
   assert.deepEqual(Object.keys(workflow.on.workflow_dispatch.inputs).sort(), [
     'confirm_review_submission',
+    'include_track_workshop',
     'source_sha',
     'version',
   ]);
+  const workshop = workflow.on.workflow_dispatch.inputs.include_track_workshop;
+  assert.equal(workshop.type, 'boolean');
+  assert.equal(workshop.default, false);
+  assert.equal(workshop.required, false);
+  const build = workflow.jobs.submit.steps.find(
+    (step) => step.run === 'npm run build'
+  );
+  const workshopEnv = "${{ inputs.include_track_workshop && '1' || '0' }}";
+  assert.deepEqual(build.env, {
+    VITE_DAILY_LAP_WORKSHOP: workshopEnv,
+    VITE_DAILY_LAP_PACE_CAR: workshopEnv,
+  });
+  assert.equal(
+    workflow.jobs.submit.steps.filter((step) =>
+      JSON.stringify(step.env ?? {}).includes('VITE_DAILY_LAP_WORKSHOP')
+    ).length,
+    1
+  );
   assert.equal(
     workflow.on.workflow_dispatch.inputs.confirm_review_submission.default,
     false

@@ -1,3 +1,5 @@
+import { createDailyStreakService } from './core/daily-streaks';
+import { createStreakStore } from './streak-store';
 import { context, redis } from '@devvit/web/server';
 import { RankedRaceError } from '../shared/ranked-race';
 import type { DailyChallengeService } from './core/daily-challenges';
@@ -65,6 +67,14 @@ export function createDevvitRankedService(
         userId: trusted.userId,
         operation: 'verify',
       });
+    },
+    afterVerified: async (receipt) => {
+      await createDailyStreakService({
+        store: createStreakStore(),
+        subredditId: subredditId ?? '',
+        ...(userId ? { userId } : {}),
+        now: Date.now,
+      }).award(receipt);
     },
     commitVerified,
   });

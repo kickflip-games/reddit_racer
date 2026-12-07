@@ -163,6 +163,9 @@ test('New track changes unranked geometry and returning Daily restores the immut
   page,
 }) => {
   const errors = errorsOn(page);
+  await page.route('**/api/telemetry/journey/**', (route) =>
+    route.fulfill({ status: 204 })
+  );
   const record = await dailyRecord();
   let dailyCalls = 0;
   let starts = 0;

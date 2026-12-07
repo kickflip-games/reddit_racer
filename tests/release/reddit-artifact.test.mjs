@@ -22,7 +22,7 @@ test('Reddit source and dependencies retain only the Devvit score service', () =
   );
   const config = JSON.parse(readFileSync(join(root, 'devvit.json'), 'utf8'));
   assert.equal(config.name, 'the-daily-lap');
-  assert.deepEqual(config.permissions, { redis: true });
+  assert.deepEqual(config.permissions, { redis: true, journeys: true });
 });
 test(
   'production artifacts contain no itch score, nickname or embed code',

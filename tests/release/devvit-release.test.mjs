@@ -278,6 +278,16 @@ for (const [name, change] of [
     (f) =>
       f.put('node_modules/@devvit/cli/package.json', { version: '0.15.5' }),
   ],
+  [
+    'changed Journeys SDK pin',
+    (f) => {
+      const pkg = JSON.parse(
+        readFileSync(join(f.root, 'package.json'), 'utf8')
+      );
+      pkg.dependencies['@devvit/analytics'] = '0.15.5';
+      f.put('package.json', pkg);
+    },
+  ],
   ['wrong README', (f) => f.put('README.md', '# Other app\n')],
   ['missing build', (f) => rmSync(join(f.root, 'dist/client/game.html'))],
 ]) {

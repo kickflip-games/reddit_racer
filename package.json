@@ -29,6 +29,7 @@
     "node": "24.22.x"
   },
   "dependencies": {
+    "@devvit/analytics": "0.15.4",
     "@devvit/start": "0.15.4",
     "@devvit/web": "0.15.4",
     "@hono/node-server": "2.1.11",

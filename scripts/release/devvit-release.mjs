@@ -70,11 +70,15 @@ export function reviewPreflight(root, env) {
   if (
     !checked.config.post?.entrypoints?.default ||
     !checked.config.post?.entrypoints?.game ||
-    Object.keys(checked.config.permissions ?? {}).length !== 1 ||
-    checked.config.permissions.redis !== true
+    Object.keys(checked.config.permissions ?? {}).some(
+      (name) => !['redis', 'journeys'].includes(name)
+    ) ||
+    checked.config.permissions.redis !== true ||
+    (checked.config.permissions.journeys !== undefined &&
+      checked.config.permissions.journeys !== true)
   )
     throw new Error(
-      'Review automation supports only the current custom-post and Redis capabilities; reverify the CLI contract before changing them.'
+      'Review automation supports only the reviewed custom-post, Redis and optional Journeys capabilities; reverify the CLI contract before changing them.'
     );
   if (
     !readFileSync(join(root, 'README.md'), 'utf8').startsWith(

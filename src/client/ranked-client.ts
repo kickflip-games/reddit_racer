@@ -1,3 +1,4 @@
+import { dailyJourney as defaultDailyJourney } from './devvit-journey';
 import { submissionFailureMessage } from './verification-feedback';
 import { api } from './api';
 import type { DailyChallenge } from '../shared/daily-challenge';
@@ -39,7 +40,8 @@ export function createRankedRaceHooks(
   challenge: DailyChallenge,
   present: (mode: AttemptPresentation) => void,
   onVerified?: (attemptId: number, receipt: VerifiedRunResponse) => void,
-  isPracticeOnly?: () => boolean
+  isPracticeOnly?: () => boolean,
+  journey = defaultDailyJourney
 ): GameSceneHooks {
   const sessions = new Map<number, StartRankedRaceResponse>();
   let currentAttempt = 0;
@@ -98,6 +100,7 @@ export function createRankedRaceHooks(
         };
       }
       sessions.set(attemptId, session);
+      journey?.start(attemptId, session.sessionId);
       present('ranked');
       return {
         kind: 'ranked',
@@ -116,12 +119,31 @@ export function createRankedRaceHooks(
           message: 'This attempt could not be checked. Try a new race.',
         };
       try {
-        const value = await withRequestDeadline((signal) =>
-          api.submitRun.mutate(
-            { sessionId: session.sessionId, replay },
-            { signal }
+        const submit = () =>
+          withRequestDeadline((signal) =>
+            api.submitRun.mutate(
+              { sessionId: session.sessionId, replay },
+              { signal }
+            )
+          );
+        let value: unknown;
+        try {
+          value = await submit();
+        } catch (error) {
+          const code = errorCode(error);
+          if (
+            code &&
+            ![
+              'SERVICE_UNAVAILABLE',
+              'TIMEOUT',
+              'INTERNAL_SERVER_ERROR',
+            ].includes(code)
           )
-        );
+            throw error;
+          // Same immutable session/replay: repair a lost reply or a streak write
+          // after the score committed, without admitting another finish.
+          value = await submit();
+        }
         let receipt: VerifiedRunResponse;
         try {
           receipt = parseVerifiedRunResponse(value);
@@ -149,6 +171,7 @@ export function createRankedRaceHooks(
               'Could not match the saved result to this race. Check the daily standings before trying another race.',
           };
         }
+        journey?.finish(attemptId, true);
         if (attemptId === currentAttempt) onVerified?.(attemptId, receipt);
         return {
           status: 'verified',
@@ -178,10 +201,15 @@ export function createRankedRaceHooks(
             'Could not confirm your time was saved. Check your connection and the daily standings before trying another race.',
         };
       } finally {
+        journey?.finish(attemptId, false);
         sessions.delete(attemptId);
       }
     },
+    onProgress({ attemptId, progress }) {
+      journey?.progress(attemptId, progress);
+    },
     onAbandon({ attemptId }) {
+      journey?.abandon(attemptId);
       sessions.delete(attemptId);
       if (attemptId === currentAttempt) {
         currentAttempt = 0;

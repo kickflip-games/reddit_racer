@@ -1,3 +1,5 @@
+import { createDailyStreakService } from './core/daily-streaks';
+import { createStreakStore } from './streak-store';
 import { readLeaderGhost } from './core/ranked-ghost';
 import { createDailyStandingsService } from './core/daily-standings';
 import { createCompetitionStore } from './competition-store';
@@ -22,6 +24,13 @@ export function createDevvitRpcContext(): RpcContext {
     readPost: todayPosts.readRegisteredPost,
   });
   return {
+    dailyStreak: () =>
+      createDailyStreakService({
+        store: createStreakStore(),
+        subredditId: subredditId ?? '',
+        ...(userId ? { userId } : {}),
+        now: Date.now,
+      }).read(),
     leaderGhost: async () => {
       if (!subredditId || !postId) return null;
       const view = await daily.getForPost({ subredditId, postId });

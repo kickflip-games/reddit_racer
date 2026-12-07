@@ -402,3 +402,41 @@
     margin-top: 2px;
   }
 }
+
+/* Small account detail, shared by home and verified results. */
+.daily-streak {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-streak[hidden] {
+  display: none;
+}
+.daily-streak svg {
+  width: 16px;
+  height: 18px;
+  fill: currentColor;
+}
+.daily-streak[data-extended='true'] svg {
+  animation: streak-glow 800ms ease-out 2;
+}
+@keyframes streak-glow {
+  45% {
+    transform: scale(1.22);
+    color: #e28127;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-streak[data-extended='true'] svg {
+    animation: none;
+  }
+}
+#race[data-play-mode='practice'] .daily-streak {
+  display: none;
+}

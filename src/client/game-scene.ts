@@ -61,6 +61,8 @@ export type VerificationOutcome = {
   finishTicks?: number;
 };
 export type GameSceneHooks = {
+  onReady?: () => void;
+  onProgress?: (attempt: { attemptId: number; progress: number }) => void;
   onLapComplete?: (attempt: { attemptId: number }) => void;
   onAttemptStart?: (attempt: { attemptId: number }) => void;
   onResults?: (attempt: {
@@ -732,6 +734,11 @@ export function initializeGame(
     });
     lapProgress.max = track.totalLength;
     lapProgress.value = lapDistance;
+    if (race.phase === 'racing')
+      options.onProgress?.({
+        attemptId,
+        progress: lapDistance / track.totalLength,
+      });
     lapProgress.textContent = `${percentage}%`;
     lapProgressLabel.textContent = `Gates ${race.nextCheckpointIndex}/${track.checkpoints.length} · ${percentage}%`;
     inputLabel.dataset.held = String(held());
@@ -1521,6 +1528,7 @@ export function initializeGame(
           : '';
     carLoadRetry.hidden = state !== 'unavailable';
     enableAttemptButtons(state === 'ready');
+    if (state === 'ready') options.onReady?.();
     sceneDirty = true;
   }
   async function loadRequiredCar(retry = false): Promise<void> {

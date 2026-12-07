@@ -768,28 +768,47 @@ export function generateSceneryLayout(
         frame.nz * side * (frame.halfWidth + offset) +
         frame.tz * along,
     });
-    const addRock = (x: number, z: number, scale: number, sector: number) => {
-      const radius = 0.9 * scale;
-      if (plants.length >= SCENERY_LIMITS.plants || !canPlace(x, z, radius))
+    const addLandmarkPlant = (
+      kind: 'rock' | 'bush' | 'blossom',
+      x: number,
+      z: number,
+      scale: number,
+      region: number
+    ) => {
+      const radius =
+        (kind === 'rock' ? 0.9 : kind === 'bush' ? 1.35 : 2.7) * scale;
+      if (
+        plants.length >= SCENERY_LIMITS.plants ||
+        !canPlace(x, z, radius) ||
+        (kind === 'blossom' && trees >= SCENERY_LIMITS.trees)
+      )
         return false;
-      const rock: Plant = {
-        kind: 'rock',
+      const item: Plant = {
+        kind,
         x,
         z,
         radius,
         scale,
         y: groundHeightAt(surface, x, z),
         heading: landmarkRandom() * Math.PI * 2,
-        color: pick(['#9e9988', '#b7ad92', '#aaa798'], landmarkRandom),
+        color: pick(
+          kind === 'rock'
+            ? ['#9e9988', '#b7ad92', '#aaa798']
+            : kind === 'bush'
+              ? ['#708d50', '#55774a', '#6a884c']
+              : ['#5b984e', '#72994e', '#76a650'],
+          landmarkRandom
+        ),
         phase: 0,
-        region: -30 - sector,
+        region,
         detail: 0,
       };
-      plants.push(rock);
-      solids.push(rock);
+      plants.push(item);
+      solids.push(item);
+      if (kind === 'blossom') trees++;
       return true;
     };
-    // A few larger rocks with smaller companions, not a continuous rock border.
+    // Asymmetric fans of stones and low scrub give each boulder a grounded base.
     for (let sector = 0; sector < 3; sector++) {
       for (let trial = 0; trial < 18; trial++) {
         const s = (sector + 0.2 + (trial % 9) * 0.065) / 3;
@@ -797,16 +816,32 @@ export function generateSceneryLayout(
         const side = (sector + trial) % 2 === 0 ? 1 : -1;
         const offset = 17 + Math.floor(trial / 6) * 4 + landmarkRandom() * 4;
         const anchor = point(frame, side, offset, 0);
-        if (!addRock(anchor.x, anchor.z, 5.3 + landmarkRandom() * 1.45, sector))
+        const bigScale = 5.3 + landmarkRandom() * 1.45;
+        const region = -30 - sector;
+        if (!addLandmarkPlant('rock', anchor.x, anchor.z, bigScale, region))
           continue;
-        for (const along of [-9, 8, 14]) {
-          const stone = point(
-            frame,
-            side,
-            offset + landmarkRandom() * 5,
-            along
-          );
-          addRock(stone.x, stone.z, 1.3 + landmarkRandom() * 1.7, sector);
+        const sweep = landmarkRandom() * Math.PI * 2;
+        let stones = 0,
+          scrub = 0;
+        for (let j = 0; j < 15 && (stones < 3 || scrub < 3); j++) {
+          const kind =
+            stones < 3 && (j % 2 === 0 || scrub >= 3) ? 'rock' : 'bush';
+          const scale =
+            kind === 'rock'
+              ? 1.0 + landmarkRandom() * 1.7
+              : 0.56 + landmarkRandom() * 0.52;
+          const angle = sweep + j * 2.39996;
+          const r =
+            0.9 * bigScale +
+            (kind === 'rock' ? 0.9 : 1.35) * scale +
+            0.42 +
+            landmarkRandom() * 0.85;
+          const x = anchor.x + Math.cos(angle) * r;
+          const z = anchor.z + Math.sin(angle) * r;
+          if (addLandmarkPlant(kind, x, z, scale, region)) {
+            if (kind === 'rock') stones++;
+            else scrub++;
+          }
         }
         break;
       }
@@ -823,6 +858,7 @@ export function generateSceneryLayout(
       const frame = sampleTrack(track, fraction * track.totalLength);
       const firstSide = landmarkRandom() < 0.5 ? -1 : 1;
       let count = 0;
+      let grove: { x: number; z: number } | undefined;
       for (
         let attempt = 0;
         attempt < 36 && count < target && props.length < cap;
@@ -843,7 +879,28 @@ export function generateSceneryLayout(
           scale,
           heading: landmarkRandom() * Math.PI * 2,
         });
+        grove ??= { x, z };
         count++;
+      }
+      // Rounder, shorter green canopies only in selected clusters; leave gaps.
+      if (grove && count >= 2 && sector % 2 === 0) {
+        const targetRound = light ? 1 : 2;
+        let round = 0;
+        const phase = landmarkRandom() * Math.PI * 2;
+        for (let j = 0; j < 12 && round < targetRound; j++) {
+          const angle = phase + j * 2.39996;
+          const r = 4.3 + landmarkRandom() * 3.7;
+          if (
+            addLandmarkPlant(
+              'blossom',
+              grove.x + Math.cos(angle) * r,
+              grove.z + Math.sin(angle) * r,
+              0.62 + landmarkRandom() * 0.22,
+              -40 - sector
+            )
+          )
+            round++;
+        }
       }
     }
   }

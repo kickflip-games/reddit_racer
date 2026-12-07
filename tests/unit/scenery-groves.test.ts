@@ -19,7 +19,20 @@ void test('Reddit groves leave canonical course, shared terrain and corner clear
       fuller.allPlants.slice(0, base.allPlants.length),
       base.allPlants
     );
-    const rocks = fuller.allPlants.slice(base.allPlants.length);
+    const landmarks = fuller.allPlants.slice(base.allPlants.length);
+    const rocks = landmarks.filter((p) => p.kind === 'rock');
+    const scrub = landmarks.filter((p) => p.kind === 'bush');
+    assert.ok(scrub.length > 0 && scrub.length <= 9);
+    assert.ok(landmarks.some((p) => p.kind === 'blossom'));
+    for (const p of scrub)
+      assert.ok(
+        rocks.some(
+          (r) =>
+            r.region === p.region &&
+            r.scale > 5 &&
+            Math.hypot(r.x - p.x, r.z - p.z) < 9
+        )
+      );
     assert.ok(rocks.some((p) => p.kind === 'rock' && p.scale > 5));
     assert.ok(rocks.length <= 12);
     assert.deepEqual(fuller.surface, base.surface);
@@ -33,7 +46,7 @@ void test('Reddit groves leave canonical course, shared terrain and corner clear
     assert.ok(added.length <= 40);
     assert.ok(fuller.props.length <= 64);
     const field = createRoadField(track);
-    for (const p of [...added, ...rocks]) {
+    for (const p of [...added, ...landmarks]) {
       const road = field.sample(p.x, p.z);
       assert.ok(road.clearance >= 14);
       assert.ok(Math.abs(sampleTrack(track, road.s).curvature) <= 0.025);

@@ -708,61 +708,144 @@ export function generateSceneryLayout(
       scale: Math.min(1, p.scale),
     });
   }
-  // Standalone-only, static Kenney groves. A separate random stream leaves the
-  // shared vegetation and terrain unchanged. Keep crowns well beyond recovery
-  // space and avoid tight bends, crossings, and existing scenery footprints.
+  // Trackside landmarks use a separate stream: original scenery, terrain, and
+  // scored geometry stay unchanged. Every new solid uses its full footprint.
   if (options.extraGroves) {
-    const groveRandom = randomSource(`${seed}|outer-groves`);
-    const extra: SceneryProp[] = [];
-    for (let sector = 0; sector < 8; sector++) {
-      const frame = sampleTrack(
-        track,
-        track.totalLength * ((sector + 0.45) / 8)
-      );
-      const side = sector % 2 === 0 ? -1 : 1;
-      const offset = frame.halfWidth + 23;
-      for (let member = 0; member < 5; member++) {
-        const along = (groveRandom() - 0.5) * 16;
-        const across = (groveRandom() - 0.5) * 10;
-        const x =
-          frame.x + frame.nx * side * (offset + across) + frame.tx * along;
-        const z =
-          frame.z + frame.nz * side * (offset + across) + frame.tz * along;
-        const scale = 0.72 + groveRandom() * 0.28;
-        const radius = 1.8 * scale;
-        const road = field.sample(x, z);
-        if (
-          road.clearance < 16 ||
-          Math.abs(sampleTrack(track, road.s).curvature) > 0.025 ||
-          !sceneryClearance(track, x, z, radius, field) ||
-          x - radius < surface.minX ||
-          x + radius > surface.minX + surface.width ||
-          z - radius < surface.minZ ||
-          z + radius > surface.minZ + surface.depth ||
-          plants.some(
-            (p) =>
-              (p.kind === 'tree' ||
-                p.kind === 'blossom' ||
-                p.kind === 'bush' ||
-                p.kind === 'rock') &&
-              Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.5
-          ) ||
-          [...props, ...extra].some(
-            (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.5
-          )
+    const landmarkRandom = randomSource(`${seed}|trackside-landmarks-v1`);
+    const isSolid = (p: Plant) =>
+      p.kind === 'tree' ||
+      p.kind === 'blossom' ||
+      p.kind === 'bush' ||
+      p.kind === 'rock' ||
+      p.kind === 'fence';
+    const solids = plants.filter(isSolid);
+    const inGroundBounds = (x: number, z: number, radius: number) =>
+      x - radius >= surface.minX &&
+      x + radius <= surface.minX + surface.width &&
+      z - radius >= surface.minZ &&
+      z + radius <= surface.minZ + surface.depth;
+    const canPlace = (x: number, z: number, radius: number) => {
+      if (
+        !inGroundBounds(x, z, radius) ||
+        !sceneryClearance(track, x, z, radius, field)
+      )
+        return false;
+      const road = field.sample(x, z);
+      if (road.clearance < 14 || road.clearance > 52) return false;
+      const frame = sampleTrack(track, road.s);
+      if (
+        Math.abs(frame.curvature) > 0.025 ||
+        Math.abs(frame.grade ?? 0) > 0.13
+      )
+        return false;
+      if (
+        options.jumps?.some(
+          (gap) => road.s >= gap.rampStart - 20 && road.s <= gap.rampEnd + 24
         )
+      )
+        return false;
+      return (
+        !solids.some(
+          (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.35
+        ) &&
+        !props.some(
+          (p) => Math.hypot(x - p.x, z - p.z) < radius + p.radius + 0.35
+        )
+      );
+    };
+    const point = (
+      frame: ReturnType<typeof sampleTrack>,
+      side: number,
+      offset: number,
+      along: number
+    ) => ({
+      x:
+        frame.x +
+        frame.nx * side * (frame.halfWidth + offset) +
+        frame.tx * along,
+      z:
+        frame.z +
+        frame.nz * side * (frame.halfWidth + offset) +
+        frame.tz * along,
+    });
+    const addRock = (x: number, z: number, scale: number, sector: number) => {
+      const radius = 0.9 * scale;
+      if (plants.length >= SCENERY_LIMITS.plants || !canPlace(x, z, radius))
+        return false;
+      const rock: Plant = {
+        kind: 'rock',
+        x,
+        z,
+        radius,
+        scale,
+        y: groundHeightAt(surface, x, z),
+        heading: landmarkRandom() * Math.PI * 2,
+        color: pick(['#9e9988', '#b7ad92', '#aaa798'], landmarkRandom),
+        phase: 0,
+        region: -30 - sector,
+        detail: 0,
+      };
+      plants.push(rock);
+      solids.push(rock);
+      return true;
+    };
+    // A few larger rocks with smaller companions, not a continuous rock border.
+    for (let sector = 0; sector < 3; sector++) {
+      for (let trial = 0; trial < 18; trial++) {
+        const s = (sector + 0.2 + (trial % 9) * 0.065) / 3;
+        const frame = sampleTrack(track, s * track.totalLength);
+        const side = (sector + trial) % 2 === 0 ? 1 : -1;
+        const offset = 17 + Math.floor(trial / 6) * 4 + landmarkRandom() * 4;
+        const anchor = point(frame, side, offset, 0);
+        if (!addRock(anchor.x, anchor.z, 5.3 + landmarkRandom() * 1.45, sector))
           continue;
-        extra.push({
+        for (const along of [-9, 8, 14]) {
+          const stone = point(
+            frame,
+            side,
+            offset + landmarkRandom() * 5,
+            along
+          );
+          addRock(stone.x, stone.z, 1.3 + landmarkRandom() * 1.7, sector);
+        }
+        break;
+      }
+    }
+    // Keep groups unequal and leave unplanted stretches between them.
+    const sectors = light ? 7 : 10;
+    const cap = Math.min(
+      SCENERY_LIMITS.props,
+      props.length + (light ? 24 : 40)
+    );
+    for (let sector = 0; sector < sectors && props.length < cap; sector++) {
+      const target = 3 + Math.floor(landmarkRandom() * (light ? 1 : 3));
+      const fraction = (sector + 0.34 + landmarkRandom() * 0.28) / sectors;
+      const frame = sampleTrack(track, fraction * track.totalLength);
+      const firstSide = landmarkRandom() < 0.5 ? -1 : 1;
+      let count = 0;
+      for (
+        let attempt = 0;
+        attempt < 36 && count < target && props.length < cap;
+        attempt++
+      ) {
+        const side = attempt < 24 ? firstSide : -firstSide;
+        const offset = 13.5 + landmarkRandom() * 11.5;
+        const along = (landmarkRandom() - 0.48) * 31;
+        const { x, z } = point(frame, side, offset, along);
+        const scale = 0.78 + landmarkRandom() * 0.47;
+        const radius = 1.8 * scale;
+        if (!canPlace(x, z, radius)) continue;
+        props.push({
           kind: 'treeSmall',
           x,
           z,
           radius,
           scale,
-          heading: groveRandom() * Math.PI * 2,
+          heading: landmarkRandom() * Math.PI * 2,
         });
+        count++;
       }
     }
-    props.push(...extra);
   }
   // Start/finish is marked on the road; no decorative racing props in grass.
 

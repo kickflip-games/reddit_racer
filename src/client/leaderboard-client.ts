@@ -8,6 +8,7 @@ import {
   type LeaderboardView,
 } from '../shared/leaderboard';
 import type { VerifiedRunResponse } from '../shared/ranked-race';
+import type { Track } from '../shared/track';
 import { withRequestDeadline } from './request-deadline';
 
 export type LeaderboardController = {
@@ -55,12 +56,18 @@ function fillRows(table: HTMLElement, rows: LeaderboardRow[]): void {
 /** Only post-bound board queries leave this controller. Session tokens stay in memory. */
 export function createLeaderboardController(
   challenge: DailyChallenge,
-  onVerifiedLeader?: (attemptId: number) => void
+  onVerifiedLeader?: (attemptId: number) => void,
+  paceCarTrack?: Track
 ): LeaderboardController {
   const panel = element('leaderboard');
   const card = element('card');
   const status = element('leaderboard-status');
   const top = element('leaderboard-top');
+  const paceCar = document.createElement('p');
+  paceCar.className = 'pace-car-benchmark';
+  paceCar.hidden = true;
+  top.after(paceCar);
+  let paceCarTime: Promise<number | null> | undefined;
   const nearby = element('leaderboard-nearby');
   const me = element('leaderboard-me');
   const outcome = element('leaderboard-outcome');
@@ -105,6 +112,7 @@ export function createLeaderboardController(
   }
 
   function clearRows(): void {
+    paceCar.hidden = true;
     position.hidden = true;
     rank.textContent = '';
     rankLabel.textContent = '';
@@ -238,6 +246,29 @@ export function createLeaderboardController(
       )
         throw new Error('Daily standings do not match this circuit.');
       render(view);
+      if (paceCarTrack && view.status === 'available') {
+        // The read-only rendering stays independent of the official rows.
+        const pending = (paceCarTime ??= import('../shared/pace-car')
+          .then(({ paceCarFinishTicks }) => paceCarFinishTicks(paceCarTrack))
+          .catch(() => null));
+        void pending
+          .then(async (finishTicks) => {
+            if (finishTicks === null) return;
+            const { paceCarTimePosition } = await import('../shared/pace-car');
+            if (!active() || version !== requestVersion || !showingResults)
+              return;
+            const comparison = paceCarTimePosition(finishTicks, view.top);
+            paceCar.textContent =
+              `Pace Car · Bot · ${seconds(finishTicks)} · ` +
+              (comparison === null
+                ? 'Outside top 20'
+                : `#${comparison} by time`);
+            paceCar.hidden = false;
+          })
+          .catch(() => {
+            /* Benchmark failure must not affect the standings. */
+          });
+      }
     } catch {
       if (
         !active() ||
@@ -270,6 +301,7 @@ export function createLeaderboardController(
       currentAttempt = 0;
       showingResults = false;
       receipt = undefined;
+      paceCar.remove();
       if (!ownsPanel()) return;
       panelOwners.delete(panel);
       panel.hidden = true;

@@ -26,7 +26,9 @@ for (const [width, height] of [
       await expect(page.locator(id)).toBeInViewport();
     }
     await expect(card.locator('#course-preview svg')).toBeVisible();
-    await expect(card.locator('#course-preview-name')).not.toBeEmpty();
+    await expect(
+      card.getByRole('img', { name: 'Track outline' })
+    ).toBeVisible();
     expect(await card.innerText()).not.toMatch(/[↗←→]/);
     for (const selector of ['#race-settings > summary']) {
       const control = (await page.locator(selector).boundingBox())!;

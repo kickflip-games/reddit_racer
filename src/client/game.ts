@@ -348,10 +348,16 @@ async function boot(
     const course = await loadCourse();
     if (version !== courseGeneration) return;
     const leaderboard = course.daily
-      ? createLeaderboardController(course.daily.challenge, (attemptId) => {
-          if (version === courseGeneration)
-            scene?.celebrateVerifiedLeader(attemptId);
-        })
+      ? createLeaderboardController(
+          course.daily.challenge,
+          (attemptId) => {
+            if (version === courseGeneration)
+              scene?.celebrateVerifiedLeader(attemptId);
+          },
+          import.meta.env.VITE_DAILY_LAP_PACE_CAR === '1'
+            ? course.track
+            : undefined
+        )
       : null;
     cleanupLeaderboard = leaderboard?.dispose;
     const hooks = course.daily

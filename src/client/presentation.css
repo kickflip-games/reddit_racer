@@ -793,3 +793,10 @@ html[data-edition='reddit']
     gap: 0 16px;
   }
 }
+
+/* An unranked time comparison, deliberately outside the official table. */
+#race .pace-car-benchmark:not([hidden]) {
+  font-size: 12px;
+  margin: 8px 0 0;
+  font-weight: 700;
+}

@@ -1,3 +1,4 @@
+import { createStreakBadge } from './daily-streak';
 import { matchRankedGhost } from '../shared/ranked-ghost';
 import { api } from './api';
 import { withRequestDeadline } from './request-deadline';
@@ -25,6 +26,7 @@ import {
 import { createLeaderboardController } from './leaderboard-client';
 import { createTodayRaceController } from './today-race-client';
 import { createDailyHistoryController } from './daily-history-client';
+import { dailyJourney } from './devvit-journey';
 
 function element(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -40,6 +42,7 @@ const race = element('race');
 const source = element('track-source');
 const title = element('card-title');
 const copy = element('card-copy');
+window.addEventListener('pagehide', () => dailyJourney.abandon());
 start.disabled = true;
 element('mode-label').textContent = import.meta.env.DEV
   ? 'Unranked'
@@ -134,6 +137,7 @@ function resetLabel(seconds: number): string {
     .join(':');
 }
 
+const streakBadge = createStreakBadge();
 let dailyArchived = false;
 let attemptPresentation: AttemptPresentation = 'ready';
 function renderDailyMode(): void {
@@ -199,6 +203,7 @@ let lastPracticeTrackHash: string | undefined;
 
 function prepareCourse(mode: PlayMode): void {
   trackSharing.clear();
+  dailyJourney.abandon();
   scene?.dispose();
   scene = undefined;
   cleanupDaily?.();
@@ -299,6 +304,7 @@ async function boot(
       lastPracticeTrackHash = course.trackHash;
       scene = initializeGame(course.track, {
         generated: true,
+        onReady: dailyJourney.ready,
         continuousPractice: true,
         oneLapPractice: true,
         onAttemptStart: trackSharing.onAttemptStart,
@@ -358,7 +364,11 @@ async function boot(
             attemptPresentation = mode;
             renderDailyMode();
           },
-          leaderboard?.recordVerified,
+          (attemptId, receipt) => {
+            leaderboard?.recordVerified(attemptId, receipt);
+            if (version === courseGeneration && course.daily)
+              streakBadge.verified(course.daily.challenge.day);
+          },
           () => dailyArchived
         )
       : {};
@@ -385,6 +395,7 @@ async function boot(
           }
         : {}),
       ...hooks,
+      onReady: dailyJourney.ready,
       onAttemptStart: (attempt) => {
         leaderboard?.onAttemptStart(attempt);
         trackSharing.onAttemptStart(attempt);
@@ -513,7 +524,10 @@ window.addEventListener('pagehide', (event) => {
 });
 const dailyHistory = createDailyHistoryController();
 window.addEventListener('pagehide', (event) => {
-  if (!event.persisted) dailyHistory.dispose();
+  if (!event.persisted) {
+    dailyHistory.dispose();
+    streakBadge.dispose();
+  }
 });
 const query = new URLSearchParams(window.location.search);
 const incomingShare = readIncomingShare();

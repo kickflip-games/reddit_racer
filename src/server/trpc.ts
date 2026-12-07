@@ -1,3 +1,4 @@
+import type { DailyStreakView } from '../shared/daily-streak';
 import { parseRankedGhost, type RankedGhost } from '../shared/ranked-ghost';
 import {
   parseDailyStandingsQuery,
@@ -24,6 +25,7 @@ import {
 import type { TodayRacePostView } from '../shared/today-race-post';
 
 export type RpcContext = {
+  dailyStreak?: () => Promise<DailyStreakView | null>;
   leaderGhost?: () => Promise<RankedGhost | null>;
   /** Optional for narrow API adapters/tests; production always injects it. Absence fails closed. */
   dailyStandings?: (input: DailyStandingsQuery) => Promise<DailyStandingsView>;
@@ -89,6 +91,16 @@ function publicRaceError(error: unknown): TRPCError {
 }
 
 export const appRouter = t.router({
+  dailyStreak: t.procedure.input(noInput).query(async ({ ctx }) => {
+    try {
+      return (await ctx.dailyStreak?.()) ?? null;
+    } catch {
+      throw new TRPCError({
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Streak temporarily unavailable.',
+      });
+    }
+  }),
   leaderGhost: t.procedure.input(noInput).query(async ({ ctx }) => {
     try {
       if (!ctx.leaderGhost) return null;

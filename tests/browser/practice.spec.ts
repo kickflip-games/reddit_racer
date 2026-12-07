@@ -200,6 +200,8 @@ test('New track changes unranked geometry and returning Daily restores the immut
           },
         },
       });
+    } else if (method === 'dailyStreak') {
+      await route.fulfill({ json: { result: { data: null } } });
     } else if (method === 'startRankedRace') {
       starts++;
       await route.fulfill({
@@ -228,6 +230,7 @@ test('New track changes unranked geometry and returning Daily restores the immut
   await openPracticeModes(page);
   await expect(page.locator('#practice-button')).toHaveText('Practice tracks');
   await page.locator('#practice-button').click();
+  await page.locator('#next-practice-button').click();
   await ready(page);
   const practiceHash = await page
     .locator('#race')
@@ -243,6 +246,8 @@ test('New track changes unranked geometry and returning Daily restores the immut
     'aria-pressed',
     'false'
   );
+  await setRaceSettingsOpen(page, false);
+  await page.locator('#practice-button').click();
   await page.locator('#next-practice-button').click();
   await ready(page);
   expect(await page.locator('#race').getAttribute('data-track-hash')).not.toBe(
@@ -267,6 +272,8 @@ test('New track changes unranked geometry and returning Daily restores the immut
     'aria-pressed',
     'false'
   );
+  await setRaceSettingsOpen(page, false);
+  await page.locator('#practice-button').click();
   await page.locator('#daily-mode-button').click();
   await ready(page);
   await expect(page.locator('#race')).toHaveAttribute(
@@ -283,8 +290,9 @@ test('New track changes unranked geometry and returning Daily restores the immut
   );
   await openPracticeModes(page);
   await page.locator('#practice-button').click();
+  await page.locator('#next-practice-button').click();
   await ready(page);
-  await setRaceSettingsOpen(page, true);
+  await page.locator('#practice-button').click();
   await page.locator('#daily-mode-button').click();
   await ready(page);
   await expect(page.locator('#race')).toHaveAttribute(

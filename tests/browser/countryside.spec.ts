@@ -49,7 +49,7 @@ test('ordinary game track remounts reuse their GL state without accumulating fal
   expect(initial).toBeGreaterThan(0);
   const counts: number[] = [];
   for (let i = 0; i < 5; i++) {
-    await page.locator('#race-settings > summary').click();
+    await page.locator('#practice-button').click();
     await page.locator('#next-practice-button').click();
     await expect(page.locator('#race')).toHaveAttribute('data-phase', 'ready');
     await waitForSceneAssets(page);

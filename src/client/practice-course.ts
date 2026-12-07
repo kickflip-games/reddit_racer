@@ -219,3 +219,26 @@ export async function generateRandomWordPracticeCourse(
     'A different seed course could not be created. Try another seed.'
   );
 }
+
+/** A public practice sample for each layout, independent of the daily date/seed. */
+export async function generateLayoutPracticeCourse(
+  family: import('./course-preview').PracticeLayout
+): Promise<PracticeCourse> {
+  const { generateMonthlyFamilyCourse } =
+    await import('../shared/monthly-daily-course');
+  for (let i = 1; i <= 3; i++) {
+    const seed = `practice-layout-v1:${family}:${i}`;
+    try {
+      const result = generateMonthlyFamilyCourse(seed, family);
+      if (!result.quality.valid) continue;
+      const track = result.track;
+      const trackHash = await hashTrack(track).catch(() =>
+        practiceTrackFingerprint(track)
+      );
+      return { track, seed, trackHash, fallbackUsed: false };
+    } catch {
+      // Keep the chosen family. Never substitute a differently shaped circuit.
+    }
+  }
+  throw new Error('This layout is unavailable. Choose another practice track.');
+}

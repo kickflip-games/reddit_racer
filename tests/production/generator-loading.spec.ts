@@ -16,12 +16,14 @@ test('built Other tracks needs no late generator fetch and bad words remain reco
   await expect(page.locator('#race')).toHaveAttribute('data-car-load', 'ready');
   await expect(page.locator('#start-button')).toBeEnabled();
   await page.locator('#practice-button').click();
+  await page.locator('#next-practice-button').click();
   await expect(page.locator('#race')).toHaveAttribute('data-phase', 'ready');
   await expect(page.locator('#start-button')).toBeEnabled();
   await expect(page.locator('#race')).toHaveAttribute(
     'data-word-code',
     /^[a-z]+-[a-z]+-/
   );
+  await page.locator('#practice-button').click();
   await page.locator('#word-course-open').click();
   await page.locator('#course-word').fill('v99:banana');
   await page.locator('#word-course-submit').click();
@@ -36,6 +38,7 @@ test('built Other tracks needs no late generator fetch and bad words remain reco
   );
   await expect(page.locator('#race')).toHaveAttribute('data-car-load', 'ready');
   const hash = await page.locator('#race').getAttribute('data-track-hash');
+  await page.locator('#practice-button').click();
   await page.locator('#word-course-open').click();
   await page.locator('#course-word').fill('  BANANA  ');
   await page.locator('#word-course-submit').click();

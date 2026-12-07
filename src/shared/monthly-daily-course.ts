@@ -155,44 +155,50 @@ export function monthlyDailyFamily(day: string): MonthlyDailyFamily {
   );
 }
 
+export function generateMonthlyFamilyCourse(
+  scopedSeed: string,
+  family: MonthlyDailyFamily
+): ValidatedCircuit {
+  if (family === 'classic') return generateCurrentDailyCircuit(scopedSeed);
+  if (
+    family === 'ridge-switchbacks' ||
+    family === 'lobe-and-hook' ||
+    family === 'stem-loop' ||
+    family === 'folded-eight' ||
+    family === 'corkscrew-hill' ||
+    family === 'boomerang-gap' ||
+    family === 'braided-bridges' ||
+    family === 'lightning-bolt' ||
+    family === 'paperclip' ||
+    family === 'pretzel'
+  )
+    return validatePlaygroundCandidates(scopedSeed, {
+      config: { ...HYBRID_COURSE_CONFIG },
+      version: SCHEDULED_HYBRID_VERSION,
+      generateCandidate: (seed, attempt) =>
+        generateHybridCourseCandidate(
+          seed,
+          attempt,
+          SCHEDULED_HYBRID_VERSION,
+          family
+        ),
+    });
+  return validatePlaygroundCandidates(scopedSeed, {
+    config: { ...EXPERIMENTAL_COURSE_CONFIG },
+    version: SCHEDULED_PLAYGROUND_VERSION,
+    generateCandidate: (seed, attempt) =>
+      generateExperimentalCourseCandidate(seed, attempt, family),
+  });
+}
+
 export function generateMonthlyDailyCourse(
   requestedSeed: string,
   day: string,
   reserve = false
 ): ValidatedCircuit {
   const family = monthlyDailyFamily(day);
-  const generate = (scopedSeed: string): ValidatedCircuit => {
-    if (family === 'classic') return generateCurrentDailyCircuit(scopedSeed);
-    if (
-      family === 'ridge-switchbacks' ||
-      family === 'lobe-and-hook' ||
-      family === 'stem-loop' ||
-      family === 'folded-eight' ||
-      family === 'corkscrew-hill' ||
-      family === 'boomerang-gap' ||
-      family === 'braided-bridges' ||
-      family === 'lightning-bolt' ||
-      family === 'paperclip' ||
-      family === 'pretzel'
-    )
-      return validatePlaygroundCandidates(scopedSeed, {
-        config: { ...HYBRID_COURSE_CONFIG },
-        version: SCHEDULED_HYBRID_VERSION,
-        generateCandidate: (seed, attempt) =>
-          generateHybridCourseCandidate(
-            seed,
-            attempt,
-            SCHEDULED_HYBRID_VERSION,
-            family
-          ),
-      });
-    return validatePlaygroundCandidates(scopedSeed, {
-      config: { ...EXPERIMENTAL_COURSE_CONFIG },
-      version: SCHEDULED_PLAYGROUND_VERSION,
-      generateCandidate: (seed, attempt) =>
-        generateExperimentalCourseCandidate(seed, attempt, family),
-    });
-  };
+  const generate = (scopedSeed: string) =>
+    generateMonthlyFamilyCourse(scopedSeed, family);
   if (!reserve) return generate(`${requestedSeed}|month-v2|${family}`);
   // Avoid fixed routes that repeat when validation falls back.
   for (let attempt = 1; attempt <= 2; attempt++) {

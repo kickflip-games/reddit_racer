@@ -240,7 +240,7 @@ test(
       'data-test-outline-writes',
       '0'
     );
-    await page.locator('#race-settings > summary').click();
+    await page.locator('#practice-button').click();
     await page.locator('#next-practice-button').click();
     await expect(page.locator('#race')).toHaveAttribute('data-phase', 'ready');
     await waitForSceneAssets(page);

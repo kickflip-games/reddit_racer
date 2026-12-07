@@ -116,12 +116,31 @@ export function createRankedRaceHooks(
           message: 'This attempt could not be checked. Try a new race.',
         };
       try {
-        const value = await withRequestDeadline((signal) =>
-          api.submitRun.mutate(
-            { sessionId: session.sessionId, replay },
-            { signal }
+        const submit = () =>
+          withRequestDeadline((signal) =>
+            api.submitRun.mutate(
+              { sessionId: session.sessionId, replay },
+              { signal }
+            )
+          );
+        let value: unknown;
+        try {
+          value = await submit();
+        } catch (error) {
+          const code = errorCode(error);
+          if (
+            code &&
+            ![
+              'SERVICE_UNAVAILABLE',
+              'TIMEOUT',
+              'INTERNAL_SERVER_ERROR',
+            ].includes(code)
           )
-        );
+            throw error;
+          // Same immutable session/replay: repair a lost reply or a streak write
+          // after the score committed, without admitting another finish.
+          value = await submit();
+        }
         let receipt: VerifiedRunResponse;
         try {
           receipt = parseVerifiedRunResponse(value);

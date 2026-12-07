@@ -81,6 +81,7 @@ export type RankedRaceServiceDependencies = {
   newSessionId: () => string;
   consumeStartBudget: (context: AuthenticatedRankedContext) => Promise<void>;
   consumeVerifyBudget: (context: AuthenticatedRankedContext) => Promise<void>;
+  afterVerified?: (receipt: VerificationReceiptRecord) => Promise<void>;
   commitVerified: (
     candidate: VerifiedRunCommit,
     ghost?: RankedGhost
@@ -565,6 +566,7 @@ export function createRankedRaceService(
           'expired',
           'The retained result window ended; start a fresh run'
         );
+      await deps.afterVerified?.(receipt);
       return receipt.response;
     }
     const storedSession = await get(
@@ -659,6 +661,7 @@ export function createRankedRaceService(
     });
     // The winner was verified before expiry. Persistence latency crossing the
     // deadline must not invalidate an accepted atomic receipt or its later retries.
+    await deps.afterVerified?.(receipt);
     return receipt.response;
   }
   return { start, submit };

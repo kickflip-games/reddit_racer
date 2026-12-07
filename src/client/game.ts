@@ -1,3 +1,4 @@
+import { createStreakBadge } from './daily-streak';
 import { matchRankedGhost } from '../shared/ranked-ghost';
 import { api } from './api';
 import { withRequestDeadline } from './request-deadline';
@@ -134,6 +135,7 @@ function resetLabel(seconds: number): string {
     .join(':');
 }
 
+const streakBadge = createStreakBadge();
 let dailyArchived = false;
 let attemptPresentation: AttemptPresentation = 'ready';
 function renderDailyMode(): void {
@@ -358,7 +360,11 @@ async function boot(
             attemptPresentation = mode;
             renderDailyMode();
           },
-          leaderboard?.recordVerified,
+          (attemptId, receipt) => {
+            leaderboard?.recordVerified(attemptId, receipt);
+            if (version === courseGeneration && course.daily)
+              streakBadge.verified(course.daily.challenge.day);
+          },
           () => dailyArchived
         )
       : {};
@@ -513,7 +519,10 @@ window.addEventListener('pagehide', (event) => {
 });
 const dailyHistory = createDailyHistoryController();
 window.addEventListener('pagehide', (event) => {
-  if (!event.persisted) dailyHistory.dispose();
+  if (!event.persisted) {
+    dailyHistory.dispose();
+    streakBadge.dispose();
+  }
 });
 const query = new URLSearchParams(window.location.search);
 const incomingShare = readIncomingShare();

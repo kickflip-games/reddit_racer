@@ -1014,18 +1014,6 @@ select:focus-visible {
     padding-left: 6px;
   }
 }
-#car-load-status {
-  font-size: 12px;
-  line-height: 1.5;
-  color: #39594a;
-  margin: 0 0 12px;
-}
-#car-load-retry {
-  background: #174d3f;
-  border-radius: 5px;
-  margin-bottom: 12px;
-}
-
 /* Numbers need a stable surface, not a glow over changing road/grass colours. */
 .timing {
   padding: 9px 12px;

@@ -349,3 +349,22 @@ test('archived and practice courses never open daily journeys', async ({
   expect(h.starts()).toBe(0);
   expect(h.telemetry.filter((e) => e.event === 'start')).toHaveLength(0);
 });
+
+for (const archived of [false, true]) {
+  test(`car art outage does not block the ${archived ? 'archived' : 'ranked'} Reddit race`, async ({
+    page,
+  }) => {
+    await page.route('**/race.glb', (route) => route.fulfill({ status: 503 }));
+    const h = await launch(page, { archived });
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-car-art',
+      'fallback'
+    );
+    await page.locator('#start-button').click();
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-phase',
+      'countdown'
+    );
+    expect(h.starts()).toBe(archived ? 0 : 1);
+  });
+}

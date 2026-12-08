@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import type { CarVisual, CarVisualFrame } from '../../src/client/car-visual.ts';
-import { DEFAULT_REQUEST_TIMEOUT_MS } from '../../src/client/request-deadline.ts';
 
 const carHash =
   'e1408c4c6e135f5a39c5f34cbfbcac9ae21c5c491e793fdee74bccac8334d942';
@@ -337,56 +336,22 @@ test('twenty real start/abandon cycles retain loaded car and scenery without rep
   expect(requests).toEqual(loaded);
 });
 
-for (const failure of ['network', 'palette', 'deadline']) {
-  test(`a ${failure} car failure blocks racing and can retry the intended model`, async ({
+for (const asset of ['race.glb', 'colormap.png']) {
+  test(`a failed ${asset} request leaves the built-in car playable`, async ({
     page,
   }) => {
-    let fail = true;
-    let requests = 0;
     await page.route(
       (url) =>
-        failure === 'palette'
-          ? url.pathname.endsWith('/colormap.png') &&
-            !url.searchParams.has('import') &&
-            !url.searchParams.has('url')
-          : binaryCar(url),
-      async (route) => {
-        requests++;
-        if (!fail) await route.continue();
-        else if (failure !== 'deadline') await route.abort();
-      }
+        url.pathname.endsWith('/' + asset) &&
+        !url.searchParams.has('import') &&
+        !url.searchParams.has('url'),
+      (route) => route.fulfill({ status: 503 })
     );
-    await page.clock.install({ time: new Date('2026-11-12T00:00:00Z') });
-    await page.clock.pauseAt(new Date('2026-11-12T00:00:01Z'));
-    await page.goto('/game.html');
-    if (failure === 'deadline') {
-      await expect.poll(() => requests).toBeGreaterThan(0);
-      await page.clock.runFor(DEFAULT_REQUEST_TIMEOUT_MS + 50);
-    }
-    await expect(page.locator('#race')).toHaveAttribute(
-      'data-car-load',
-      'unavailable'
-    );
-    await expect(page.locator('#start-button')).toBeDisabled();
-    await expect(page.locator('#car-load-status')).toContainText(
-      'could not load'
-    );
-    await expect(page.locator('#car-load-retry')).toBeVisible();
-    await page.locator('#start-button').dispatchEvent('click');
-    await expect(page.locator('#race')).toHaveAttribute('data-phase', 'ready');
-    await expect(page.locator('#speed')).toHaveText('0');
-    fail = false;
-    await page.locator('#car-load-retry').click();
-    await expect(page.locator('#race')).toHaveAttribute(
-      'data-car-load',
-      'ready'
-    );
+    await pausedGame(page);
     await expect(page.locator('#race')).toHaveAttribute(
       'data-car-art',
-      'kenney'
+      'fallback'
     );
-    await expect(page.locator('#car-load-status')).toBeHidden();
-    await expect(page.locator('#start-button')).toBeEnabled();
     await page.locator('#start-button').click();
     await page.keyboard.down('Space');
     await page.clock.runFor(3200);
@@ -397,7 +362,7 @@ for (const failure of ['network', 'palette', 'deadline']) {
   });
 }
 
-test('delayed car blocks early input until the intended model is ready', async ({
+test('delayed car art never blocks Start or swaps the car mid-attempt', async ({
   page,
 }) => {
   let releaseAsset: () => void = () => {};
@@ -408,28 +373,29 @@ test('delayed car blocks early input until the intended model is ready', async (
     await ready;
     await route.continue();
   });
-  await page.goto('/game.html?practice=1&seed=practice-1');
-  await expect(page.locator('#car-load-status')).toHaveText(
-    'Loading your car…'
-  );
-  await expect(page.locator('#start-button')).toBeDisabled();
-  await page.locator('#start-button').dispatchEvent('click');
-  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'ready');
+  await pausedGame(page);
   await expect(page.locator('#race')).toHaveAttribute(
     'data-car-art',
-    'loading'
+    'fallback'
   );
-  releaseAsset();
-  await expect(page.locator('#race')).toHaveAttribute('data-car-load', 'ready');
-  await expect(page.locator('#race')).toHaveAttribute('data-car-art', 'kenney');
-  await expect(page.locator('#start-button')).toBeEnabled();
   await page.locator('#start-button').click();
   await expect(page.locator('#race')).toHaveAttribute(
     'data-phase',
     'countdown'
   );
+  const palette = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith('/colormap.png')
+  );
+  releaseAsset();
+  await palette;
+  await page.clock.runFor(3200);
+  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'racing');
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-car-art',
+    'fallback'
+  );
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(page.locator('#retry-button')).toBeVisible();
-  await page.locator('#retry-button').click();
+  await page.clock.runFor(100);
   await expect(page.locator('#race')).toHaveAttribute('data-car-art', 'kenney');
 });

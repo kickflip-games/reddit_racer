@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('home paints and shows a loading bar before the 3D engine arrives', async ({
   page,
+  browserName,
 }, info) => {
   let release = () => {};
   const ready = new Promise<void>((resolve) => {
@@ -22,7 +23,12 @@ test('home paints and shows a loading bar before the 3D engine arrives', async (
     await expect(page.locator('.start-wordmark')).toBeVisible();
     await expect(page.locator('.course-loading progress')).toBeVisible();
     await expect(page.locator('#start-button')).toBeHidden();
-    await page.screenshot({ path: info.outputPath('home-before-engine.png') });
+    // WebKit's screenshot waits for outstanding module loads, which this test
+    // deliberately holds. The visible DOM assertions above still run there.
+    if (browserName === 'chromium')
+      await page.screenshot({
+        path: info.outputPath('home-before-engine.png'),
+      });
   } finally {
     release();
   }

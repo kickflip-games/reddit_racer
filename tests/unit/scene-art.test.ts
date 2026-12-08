@@ -748,3 +748,30 @@ void test('countdown spins only rear tyres without moving the car or giving laun
   assert.equal(rear.quaternion.angleTo(rearBefore), 0);
   car.dispose();
 });
+
+void test('the bundled car has under 1,000 triangles and no texture dependencies', async () => {
+  const bytes = await readFile(
+    new URL(
+      '../../src/client/assets/kenney/car-kit/race-lite.glb',
+      import.meta.url
+    )
+  );
+  assert.ok(bytes.length < 60_000);
+  const glb = Uint8Array.from(bytes).buffer;
+  const model = (await new GLTFLoader().parseAsync(glb, '')).scene;
+  let triangles = 0;
+  model.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    assert.ok(node.geometry.getAttribute('color'));
+    triangles +=
+      (node.geometry.index?.count ??
+        node.geometry.getAttribute('position').count) / 3;
+  });
+  assert.ok(triangles > 0 && triangles < 1000);
+  assert.equal(resources(model).textures.size, 0);
+  const visual = createCarVisual(model);
+  assert.equal(visual.kind, 'kenney');
+  assert.ok(visual.object.getObjectByName('wheel-front-left'));
+  visual.dispose();
+  disposeAssetTemplate(model);
+});

@@ -85,6 +85,7 @@ export type GameSceneHooks = {
 };
 export type GameSceneOptions = GameSceneHooks & {
   generated: boolean;
+  raceCar?: THREE.Group | undefined;
   continuousPractice?: boolean;
   oneLapPractice?: boolean;
   shiftAccelerates?: boolean;
@@ -458,7 +459,7 @@ export function initializeGame(
     element('race').append(legend);
   }
 
-  const carVisual = createCarVisual();
+  const carVisual = createCarVisual(options.raceCar);
   const homePreview = createHomePreview(track);
   const previewScreenPoint = new THREE.Vector3();
   const landingFeedback = createLandingFeedback();
@@ -471,6 +472,7 @@ export function initializeGame(
     groundHeightAt: (x, z) => groundHeightAt(countryside.surface, x, z),
   });
   const ghostVisual = createGhostVisual();
+  if (options.raceCar) ghostVisual.installModel(options.raceCar);
   scene.add(ghostVisual.object);
   const rearLeft = new THREE.Vector3();
   const rearRight = new THREE.Vector3();
@@ -502,7 +504,6 @@ export function initializeGame(
   const footer = document.querySelector('.race-footer');
   let viewportDirty = true;
   let needsCameraReset = true;
-  let pendingCar: THREE.Group | undefined;
   let pendingScenery: SceneryAssets | undefined;
   let destroyed = false;
   let frameHandle = 0;
@@ -565,13 +566,6 @@ export function initializeGame(
     // Read the actual driver now: a Start click can precede the next render.
     if (destroyed || preparing || driver.active) return false;
     let changed = false;
-    if (pendingCar) {
-      const installed = carVisual.installModel(pendingCar);
-      if (installed) ghostVisual.installModel(pendingCar);
-      pendingCar = undefined;
-      raceRoot.dataset.carArt = carVisual.kind;
-      changed = true;
-    }
     if (pendingScenery) {
       const available = Object.keys(pendingScenery).length;
       const installed = scenery.installAssets(pendingScenery);
@@ -1552,14 +1546,6 @@ export function initializeGame(
   hudObserver.observe(card);
 
   options.onReady?.();
-  void sceneAssets
-    .loadCarAsset()
-    .then((template) => {
-      if (destroyed || !template) return;
-      pendingCar = template;
-      renderReadyArt();
-    })
-    .catch(() => {});
   void sceneAssets
     .loadSceneryAssets()
     .then((assets) => {

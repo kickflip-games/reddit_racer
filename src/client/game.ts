@@ -7,7 +7,7 @@ import { initializeTrackSharing } from './track-sharing';
 import { parseTrackShare, verifySharedTrack } from '../shared/track-share';
 import { courseWord } from '../shared/word-seed';
 import type { Track } from '../shared/track';
-import { initializeGame, type GameSceneController } from './game-scene';
+import type { GameSceneController } from './game-scene';
 import {
   generateWordPracticeCourse,
   generatePracticeCourse,
@@ -81,8 +81,6 @@ async function loadCourse(): Promise<LoadedCourse> {
     source.hidden = false;
     source.dataset.state = 'loading';
     source.textContent = 'LOADING THIS POST’S CIRCUIT';
-    title.textContent = 'Preparing daily circuit…';
-    copy.textContent = 'Loading the saved course for this Reddit post.';
     element('status').textContent = 'LOADING DAILY CIRCUIT';
     try {
       const daily = await fetchDailyChallenge();
@@ -271,9 +269,13 @@ function prepareCourse(mode: PlayMode): void {
         : 'Daily';
   element('start-label').textContent = 'Start practice';
   element('retry-label').textContent = mode !== 'daily' ? 'Resume' : 'Retry';
-  title.textContent =
-    mode !== 'daily' ? 'Preparing another track…' : 'Preparing circuit…';
+  title.textContent = '';
   copy.textContent = 'Hold to accelerate. Release to brake.';
+}
+
+async function loadRacePresentation() {
+  const { initializeGame, loadBundledRaceCar } = await import('./race-engine');
+  return { initializeGame, raceCar: await loadBundledRaceCar() };
 }
 
 async function boot(
@@ -316,7 +318,10 @@ async function boot(
       if (shared) await verifySharedTrack(shared, course.track);
       if (version !== courseGeneration) return;
       lastPracticeTrackHash = course.trackHash;
+      const { initializeGame, raceCar } = await loadRacePresentation();
+      if (version !== courseGeneration) return;
       scene = initializeGame(course.track, {
+        raceCar,
         generated: true,
         onReady: dailyJourney.ready,
         continuousPractice: true,
@@ -358,7 +363,15 @@ async function boot(
         (title.textContent ? title : start).focus({ preventScroll: true });
       return;
     }
-    const course = await loadCourse();
+    const [course, { initializeGame, raceCar }] = await Promise.all([
+      loadCourse().then((loaded) => {
+        // The selected route thumbnail needs neither WebGL nor the car.
+        if (version === courseGeneration && loaded.daily)
+          renderCoursePreview(loaded.track);
+        return loaded;
+      }),
+      loadRacePresentation(),
+    ]);
     if (version !== courseGeneration) return;
     const leaderboard = course.daily
       ? createLeaderboardController(
@@ -395,6 +408,7 @@ async function boot(
       : {};
     if (course.daily) trackSharing.setDaily(course.daily.challenge.day);
     scene = initializeGame(course.track, {
+      raceCar,
       generated: course.generated,
       shiftAccelerates: true,
       fullerScenery: true,

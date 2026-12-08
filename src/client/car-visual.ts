@@ -63,7 +63,7 @@ const wheelNames = [
   'wheel-back-right',
 ];
 
-export function createCarVisual(): CarVisual {
+export function createCarVisual(template?: THREE.Group | undefined): CarVisual {
   const object = new THREE.Group();
   object.name = 'race-car';
   object.rotation.order = 'YXZ';
@@ -254,7 +254,31 @@ export function createCarVisual(): CarVisual {
       bodyRestY: body.position.y,
     };
   }
-  const initial = buildRig(fallback());
+  function importedRig(template: THREE.Group): Rig | undefined {
+    const model = template.clone(true);
+    model.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const convert = (source: THREE.Material): THREE.Material => {
+        if (!(source instanceof THREE.MeshStandardMaterial)) return source;
+        let material = importedMaterials.get(source);
+        if (!material) {
+          material = toonMaterial(source);
+          importedMaterials.set(source, material);
+        }
+        return material;
+      };
+      node.material = Array.isArray(node.material)
+        ? node.material.map(convert)
+        : convert(node.material);
+    });
+    return buildRig(model);
+  }
+  const imported = template ? importedRig(template) : undefined;
+  if (imported) {
+    source = template;
+    kind = 'kenney';
+  }
+  const initial = imported ?? buildRig(fallback());
   if (!initial) throw new Error('The fallback car could not be built');
   let rig = initial;
   object.add(rig.object);
@@ -291,23 +315,7 @@ export function createCarVisual(): CarVisual {
     installModel(template) {
       if (disposed) return false;
       if (source === template) return true;
-      const model = template.clone(true);
-      model.traverse((node) => {
-        if (!(node instanceof THREE.Mesh)) return;
-        const convert = (source: THREE.Material): THREE.Material => {
-          if (!(source instanceof THREE.MeshStandardMaterial)) return source;
-          let material = importedMaterials.get(source);
-          if (!material) {
-            material = toonMaterial(source);
-            importedMaterials.set(source, material);
-          }
-          return material;
-        };
-        node.material = Array.isArray(node.material)
-          ? node.material.map(convert)
-          : convert(node.material);
-      });
-      const next = buildRig(model);
+      const next = importedRig(template);
       if (!next) return false;
       object.remove(rig.object);
       rig = next;

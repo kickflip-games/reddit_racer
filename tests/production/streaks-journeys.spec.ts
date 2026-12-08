@@ -351,14 +351,18 @@ test('archived and practice courses never open daily journeys', async ({
 });
 
 for (const archived of [false, true]) {
-  test(`car art outage does not block the ${archived ? 'archived' : 'ranked'} Reddit race`, async ({
+  test(`bundled car does not fetch model assets for the ${archived ? 'archived' : 'ranked'} Reddit race`, async ({
     page,
   }) => {
-    await page.route('**/race.glb', (route) => route.fulfill({ status: 503 }));
+    let modelRequests = 0;
+    await page.route(/(?:race(?:-lite)?\.glb|colormap\.png)$/, (route) => {
+      modelRequests++;
+      return route.fulfill({ status: 503 });
+    });
     const h = await launch(page, { archived });
     await expect(page.locator('#race')).toHaveAttribute(
       'data-car-art',
-      'fallback'
+      'kenney'
     );
     await page.locator('#start-button').click();
     await expect(page.locator('#race')).toHaveAttribute(
@@ -366,5 +370,6 @@ for (const archived of [false, true]) {
       'countdown'
     );
     expect(h.starts()).toBe(archived ? 0 : 1);
+    expect(modelRequests).toBe(0);
   });
 }

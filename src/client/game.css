@@ -1722,3 +1722,21 @@ select:focus-visible {
   letter-spacing: 0;
   color: #247340;
 }
+
+/* The static home is painted before the optional 3D presentation is ready. */
+.course-loading {
+  display: none;
+}
+#race[data-phase='loading'] .course-loading {
+  display: block;
+}
+#race[data-phase='loading'] .start-actions {
+  display: none;
+}
+.course-loading progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 12px 0;
+  accent-color: var(--accent);
+}

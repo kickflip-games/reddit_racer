@@ -7,14 +7,6 @@ const carHash =
 const paletteHash =
   'f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5';
 
-function binaryCar(url: URL): boolean {
-  return (
-    url.pathname.endsWith('/race.glb') &&
-    !url.searchParams.has('import') &&
-    !url.searchParams.has('url')
-  );
-}
-
 async function pausedGame(page: Page): Promise<void> {
   await page.clock.install({ time: new Date('2026-11-12T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-12T00:00:01Z'));
@@ -288,7 +280,7 @@ test('ASSET FIXTURE loads the selected car and palette with grounded wheels and 
   ).toEqual([{ path: expect.any(String), hash: paletteHash }]);
 });
 
-test('twenty real start/abandon cycles retain loaded car and scenery without repeated asset requests', async ({
+test('twenty start/abandon cycles reuse the bundled car without model or texture requests', async ({
   page,
 }) => {
   const requests: string[] = [];
@@ -310,7 +302,10 @@ test('twenty real start/abandon cycles retain loaded car and scenery without rep
   );
   const loaded = [...requests];
   expect(
-    loaded.some((url) => new URL(url).pathname.endsWith('/race.glb'))
+    loaded.some((url) => /(?:race(?:-lite)?\.glb|colormap\.png)/.test(url))
+  ).toBe(false);
+  expect(
+    loaded.some((url) => new URL(url).pathname.endsWith('/treeSmall.glb'))
   ).toBe(true);
   const phases = await page.evaluate(() => {
     const phases: string[] = [];
@@ -334,68 +329,4 @@ test('twenty real start/abandon cycles retain loaded car and scenery without rep
   await expect(page.locator('#status')).toHaveAttribute('data-held', 'false');
   await expect(page.locator('#race')).toHaveAttribute('data-car-art', 'kenney');
   expect(requests).toEqual(loaded);
-});
-
-for (const asset of ['race.glb', 'colormap.png']) {
-  test(`a failed ${asset} request leaves the built-in car playable`, async ({
-    page,
-  }) => {
-    await page.route(
-      (url) =>
-        url.pathname.endsWith('/' + asset) &&
-        !url.searchParams.has('import') &&
-        !url.searchParams.has('url'),
-      (route) => route.fulfill({ status: 503 })
-    );
-    await pausedGame(page);
-    await expect(page.locator('#race')).toHaveAttribute(
-      'data-car-art',
-      'fallback'
-    );
-    await page.locator('#start-button').click();
-    await page.keyboard.down('Space');
-    await page.clock.runFor(3200);
-    await expect(page.locator('#race')).toHaveAttribute('data-phase', 'racing');
-    expect(Number(await page.locator('#speed').textContent())).toBeGreaterThan(
-      0
-    );
-  });
-}
-
-test('delayed car art never blocks Start or swaps the car mid-attempt', async ({
-  page,
-}) => {
-  let releaseAsset: () => void = () => {};
-  const ready = new Promise<void>((resolve) => {
-    releaseAsset = resolve;
-  });
-  await page.route(binaryCar, async (route) => {
-    await ready;
-    await route.continue();
-  });
-  await pausedGame(page);
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-car-art',
-    'fallback'
-  );
-  await page.locator('#start-button').click();
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-phase',
-    'countdown'
-  );
-  const palette = page.waitForResponse((response) =>
-    new URL(response.url()).pathname.endsWith('/colormap.png')
-  );
-  releaseAsset();
-  await palette;
-  await page.clock.runFor(3200);
-  await expect(page.locator('#race')).toHaveAttribute('data-phase', 'racing');
-  await expect(page.locator('#race')).toHaveAttribute(
-    'data-car-art',
-    'fallback'
-  );
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(page.locator('#retry-button')).toBeVisible();
-  await page.clock.runFor(100);
-  await expect(page.locator('#race')).toHaveAttribute('data-car-art', 'kenney');
 });

@@ -91,6 +91,7 @@ export type GameSceneOptions = GameSceneHooks & {
   fullerScenery?: boolean;
   rankedGhost?: {
     course: DailyChallenge;
+    isCurrent: () => boolean;
     loadLeader: () => Promise<GhostLap | null>;
   };
 };
@@ -1121,7 +1122,10 @@ export function initializeGame(
       audio.finish(attemptId);
       const finishTicks = state.finishedTick ?? state.tick;
       options.onLapComplete?.({ attemptId });
-      if (options.rankedGhost && attemptMode === 'ranked') {
+      if (
+        options.rankedGhost &&
+        (attemptMode === 'ranked' || options.rankedGhost.isCurrent())
+      ) {
         ghostChoices.hidden = false;
         ghostStatus.textContent = '';
       }
@@ -1285,9 +1289,11 @@ export function initializeGame(
         attemptMode = decision.kind;
         if (options.rankedGhost) {
           attemptGhost = null;
-          if (decision.kind === 'ranked' && requestedGhostChoice === 'mine')
+          const current =
+            decision.kind === 'ranked' || options.rankedGhost.isCurrent();
+          if (current && requestedGhostChoice === 'mine')
             attemptGhost = ghostLap;
-          if (decision.kind === 'ranked' && requestedGhostChoice === 'leader') {
+          if (current && requestedGhostChoice === 'leader') {
             try {
               attemptGhost = await options.rankedGhost.loadLeader();
             } catch {

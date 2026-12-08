@@ -402,6 +402,7 @@ async function boot(
         ? {
             rankedGhost: {
               course: course.daily.challenge,
+              isCurrent: () => !dailyArchived,
               loadLeader: async () => {
                 if (!course.daily || dailyArchived) return null;
                 const value = await withRequestDeadline(

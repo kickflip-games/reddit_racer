@@ -22,6 +22,13 @@ test('six canonical seed outlines render at desktop and portrait sizes and follo
       deviceScaleFactor: 1,
       baseURL,
     });
+    // The standalone dev server has no Reddit telemetry or signed-in streak endpoint.
+    await page.route('**/api/trpc/dailyStreak*', (route) =>
+      route.fulfill({ json: { result: { data: null } } })
+    );
+    await page.route('**/api/telemetry/journey/**', (route) =>
+      route.fulfill({ json: {} })
+    );
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (e) => {
       if (e.type() === 'error') errors.push(e.text());

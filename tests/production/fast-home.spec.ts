@@ -17,7 +17,7 @@ test('home paints and shows a loading bar before the 3D engine arrives', async (
     route.fulfill({ status: 503, json: {} })
   );
   try {
-    await page.goto('/game.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/game.html', { waitUntil: 'commit' });
     await expect.poll(() => engineRequested).toBe(true);
     await expect(page.locator('.start-wordmark')).toBeVisible();
     await expect(page.locator('.course-loading progress')).toBeVisible();

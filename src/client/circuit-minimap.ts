@@ -154,6 +154,10 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
     progress = element('minimap-progress');
   const narration = element('minimap-narration');
   for (const p of [course, halo, completed]) p.setAttribute('d', geometry.path);
+  // Use viewBox units, not pathLength normalization. Webviews that ignore SVG
+  // pathLength otherwise paint a repeating one-unit dash around the course.
+  const routeUnits = geometry.drawnLength;
+  attribute(completed, 'stroke-dasharray', routeUnits.toFixed(5));
   const bridgeNodes = geometry.bridges.map((bridge) => {
     const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     group.setAttribute('class', 'minimap-bridge');
@@ -169,11 +173,17 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
       group.append(p);
     }
     const highlight = group.lastElementChild!;
-    highlight.setAttribute('pathLength', '1');
-    highlight.setAttribute('stroke-dasharray', '1');
-    highlight.setAttribute('stroke-dashoffset', '1');
     player.parentElement?.insertBefore(group, player);
-    return { group, highlight, lowerS: bridge.lowerS, upperS: bridge.upperS };
+    const units =
+      highlight instanceof SVGPathElement ? highlight.getTotalLength() : 0;
+    highlight.setAttribute('stroke-dasharray', units.toFixed(5));
+    return {
+      group,
+      highlight,
+      units,
+      lowerS: bridge.lowerS,
+      upperS: bridge.upperS,
+    };
   });
   const first = geometry.points[0];
   if (!first) throw new Error('Missing minimap start');
@@ -197,9 +207,15 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
     lastLap = -1,
     lastAnnouncement = '',
     disposed = false;
+  function paintProgress(node: Element, units: number, fraction: number) {
+    attribute(node, 'stroke-dashoffset', (units * (1 - fraction)).toFixed(5));
+    attribute(node, 'stroke-opacity', fraction > 0 && units > 0 ? '1' : '0');
+  }
   function reset() {
     root.hidden = true;
-    attribute(completed, 'stroke-dashoffset', '1');
+    paintProgress(completed, routeUnits, 0);
+    for (const bridge of bridgeNodes)
+      paintProgress(bridge.highlight, bridge.units, 0);
     attribute(player, 'cx', origin.x.toFixed(2));
     attribute(player, 'cy', origin.y.toFixed(2));
     attribute(progress, 'aria-valuenow', '0');
@@ -232,11 +248,7 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
       // immutable; quantised, cached values avoid redundant DOM writes/layout reads.
       attribute(player, 'cx', position.x.toFixed(2));
       attribute(player, 'cy', position.y.toFixed(2));
-      attribute(
-        completed,
-        'stroke-dashoffset',
-        (1 - position.stroke).toFixed(5)
-      );
+      paintProgress(completed, routeUnits, position.stroke);
       const percent = Math.floor(position.completion * 100);
       const lap = frame.completedLaps + 1;
       const s = position.completion * geometry.totalLength;
@@ -263,10 +275,10 @@ export function createCircuitMinimap(root: HTMLElement, track: Track) {
       }
       attribute(player, 'data-deck', deck);
       for (const bridge of bridgeNodes)
-        attribute(
+        paintProgress(
           bridge.highlight,
-          'stroke-dashoffset',
-          String(1 - Math.max(0, Math.min(1, (s - bridge.upperS + 12) / 24)))
+          bridge.units,
+          Math.max(0, Math.min(1, (s - bridge.upperS + 12) / 24))
         );
       if (percent !== lastPercent || lap !== lastLap) {
         attribute(progress, 'aria-valuenow', String(percent));

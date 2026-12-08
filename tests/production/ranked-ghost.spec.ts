@@ -17,7 +17,7 @@ const fixture = createDailyChallengeRecord({
   requestedSeed: 'showcase-3',
   generated,
 });
-async function launch(page: Page, nearMidnight = false) {
+async function launch(page: Page, nearMidnight = false, signedOut = false) {
   const course = await fixture;
   const serverNow = nearMidnight ? course.endsAtMs - 60000 : noon;
   let starts = 0,
@@ -63,7 +63,7 @@ async function launch(page: Page, nearMidnight = false) {
             serverNowMs: serverNow,
             retainedUntilMs: course.endsAtMs + 86400000,
             status: 'available',
-            viewer: 'signed-in',
+            viewer: signedOut ? 'signed-out' : 'signed-in',
             top: [],
             me: null,
             nearby: [],
@@ -87,22 +87,36 @@ async function launch(page: Page, nearMidnight = false) {
     });
   });
   await page.route('**/api/trpc/startRankedRace*', (r) =>
-    r.fulfill({
-      json: {
-        result: {
-          data: {
-            sessionId: `00000000-0000-4000-8000-${String(++starts).padStart(12, '0')}`,
-            challengeId: course.id,
-            challengeHash: course.challengeHash,
-            trackHash: course.trackHash,
-            simulationVersion: course.simulationVersion,
-            handlingVersion: course.handlingVersion,
-            serverNowMs: serverNow,
-            expiresAtMs: Math.min(serverNow + 300000, course.endsAtMs + 180000),
+    signedOut
+      ? r.fulfill({
+          status: 401,
+          json: {
+            error: {
+              code: -32001,
+              message: 'Sign in',
+              data: { code: 'UNAUTHORIZED', httpStatus: 401 },
+            },
           },
-        },
-      },
-    })
+        })
+      : r.fulfill({
+          json: {
+            result: {
+              data: {
+                sessionId: `00000000-0000-4000-8000-${String(++starts).padStart(12, '0')}`,
+                challengeId: course.id,
+                challengeHash: course.challengeHash,
+                trackHash: course.trackHash,
+                simulationVersion: course.simulationVersion,
+                handlingVersion: course.handlingVersion,
+                serverNowMs: serverNow,
+                expiresAtMs: Math.min(
+                  serverNow + 300000,
+                  course.endsAtMs + 180000
+                ),
+              },
+            },
+          },
+        })
   );
   await page.route('**/api/trpc/submitRun*', (r) => {
     submits++;
@@ -332,4 +346,31 @@ test('admitted Leader snapshot survives UTC rollover; Retry on that archived pos
   expect(f.starts()).toBe(2);
   expect(f.submits()).toBe(2);
   expect(f.ghostReads()).toBe(reads);
+});
+
+test('a signed-out daily finisher can opt in to either ghost without a score write', async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const f = await launch(page, false, true);
+  await expect(page.locator('#ranked-ghost-choices')).toBeHidden();
+  await drive(page, false);
+  expect(f.starts()).toBe(0);
+  expect(f.submits()).toBe(0);
+  expect(f.ghostReads()).toBe(0);
+  await page.locator('#ranked-ghost-choice').selectOption('mine');
+  await drive(page, false, '#retry-button', true);
+  await page.locator('#ranked-ghost-choice').selectOption('leader');
+  await page.locator('#retry-button').click();
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-phase',
+    'countdown'
+  );
+  await page.clock.runFor(3200);
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-ghost-visible',
+    'true'
+  );
+  expect(f.starts()).toBe(0);
+  expect(f.submits()).toBe(0);
 });

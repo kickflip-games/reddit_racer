@@ -349,3 +349,27 @@ test('archived and practice courses never open daily journeys', async ({
   expect(h.starts()).toBe(0);
   expect(h.telemetry.filter((e) => e.event === 'start')).toHaveLength(0);
 });
+
+for (const archived of [false, true]) {
+  test(`bundled car does not fetch model assets for the ${archived ? 'archived' : 'ranked'} Reddit race`, async ({
+    page,
+  }) => {
+    let modelRequests = 0;
+    await page.route(/(?:race(?:-lite)?\.glb|colormap\.png)$/, (route) => {
+      modelRequests++;
+      return route.fulfill({ status: 503 });
+    });
+    const h = await launch(page, { archived });
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-car-art',
+      'kenney'
+    );
+    await page.locator('#start-button').click();
+    await expect(page.locator('#race')).toHaveAttribute(
+      'data-phase',
+      'countdown'
+    );
+    expect(h.starts()).toBe(archived ? 0 : 1);
+    expect(modelRequests).toBe(0);
+  });
+}

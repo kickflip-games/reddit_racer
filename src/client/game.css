@@ -836,9 +836,7 @@ select:focus-visible {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* Keep dashes in the SVG coordinate system. Non-scaling-stroke scales the
-     normalized dash length differently from the route at responsive sizes,
-     making the completed highlight run ahead of the player marker. */
+  /* Keep strokes and dashes in the same viewBox coordinate system. */
 }
 .minimap-halo {
   stroke: #292d325c;

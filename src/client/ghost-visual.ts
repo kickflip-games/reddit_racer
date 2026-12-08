@@ -53,6 +53,7 @@ export function createGhostVisual() {
                 source instanceof THREE.MeshBasicMaterial
                   ? source.map
                   : null,
+              vertexColors: source.vertexColors,
               transparent: true,
               opacity: 0.38,
               depthWrite: false,

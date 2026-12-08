@@ -836,9 +836,7 @@ select:focus-visible {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* Keep dashes in the SVG coordinate system. Non-scaling-stroke scales the
-     normalized dash length differently from the route at responsive sizes,
-     making the completed highlight run ahead of the player marker. */
+  /* Keep strokes and dashes in the same viewBox coordinate system. */
 }
 .minimap-halo {
   stroke: #292d325c;
@@ -1014,18 +1012,6 @@ select:focus-visible {
     padding-left: 6px;
   }
 }
-#car-load-status {
-  font-size: 12px;
-  line-height: 1.5;
-  color: #39594a;
-  margin: 0 0 12px;
-}
-#car-load-retry {
-  background: #174d3f;
-  border-radius: 5px;
-  margin-bottom: 12px;
-}
-
 /* Numbers need a stable surface, not a glow over changing road/grass colours. */
 .timing {
   padding: 9px 12px;
@@ -1735,4 +1721,22 @@ select:focus-visible {
   white-space: nowrap;
   letter-spacing: 0;
   color: #247340;
+}
+
+/* The static home is painted before the optional 3D presentation is ready. */
+.course-loading {
+  display: none;
+}
+#race[data-phase='loading'] .course-loading {
+  display: block;
+}
+#race[data-phase='loading'] .start-actions {
+  display: none;
+}
+.course-loading progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 12px 0;
+  accent-color: var(--accent);
 }

@@ -22,6 +22,13 @@ test('six canonical seed outlines render at desktop and portrait sizes and follo
       deviceScaleFactor: 1,
       baseURL,
     });
+    // The standalone dev server has no Reddit telemetry or signed-in streak endpoint.
+    await page.route('**/api/trpc/dailyStreak*', (route) =>
+      route.fulfill({ json: { result: { data: null } } })
+    );
+    await page.route('**/api/telemetry/journey/**', (route) =>
+      route.fulfill({ json: {} })
+    );
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (e) => {
       if (e.type() === 'error') errors.push(e.text());
@@ -70,7 +77,7 @@ test('six canonical seed outlines render at desktop and portrait sizes and follo
           .locator('#minimap-completed')
           .getAttribute('stroke-dashoffset')
       )
-    ).toBeCloseTo(1 - point.stroke, 4);
+    ).toBeCloseTo(geometry.drawnLength * (1 - point.stroke), 4);
     await expect(
       page.getByRole('progressbar', { name: 'Lap progress' })
     ).toHaveAttribute(
@@ -228,9 +235,10 @@ test(
       'abandoned'
     );
     await expect(map).toBeHidden();
-    await expect(page.locator('#minimap-completed')).toHaveAttribute(
-      'stroke-dashoffset',
-      '1'
+    const completed = page.locator('#minimap-completed');
+    await expect(completed).toHaveAttribute('stroke-opacity', '0');
+    expect(Number(await completed.getAttribute('stroke-dashoffset'))).toBe(
+      Number(await completed.getAttribute('stroke-dasharray'))
     );
     await expect(page.locator('#minimap-progress')).toHaveAttribute(
       'aria-valuenow',
@@ -292,6 +300,11 @@ test('painted progress ends at the player at every responsive minimap size', asy
   await waitForSceneAssets(page);
   const map = page.locator('#circuit-minimap');
   // Known geometry tests actual paint independently of the sampling function.
+  const progress = page.locator('#minimap-completed');
+  expect(await progress.getAttribute('pathLength')).toBeNull();
+  expect(
+    Number(await progress.getAttribute('stroke-dasharray'))
+  ).toBeGreaterThan(100);
   await map.evaluate((root) => {
     root.removeAttribute('hidden');
     for (const id of ['minimap-halo', 'minimap-course', 'minimap-completed']) {
@@ -299,6 +312,9 @@ test('painted progress ends at the player at every responsive minimap size', asy
         .querySelector(`#${id}`)
         ?.setAttribute('d', 'M20 20L140 20L140 140L20 140Z');
     }
+    root
+      .querySelector('#minimap-completed')
+      ?.setAttribute('stroke-dasharray', '480');
     root.querySelector('#minimap-start')?.setAttribute('d', '');
     root.querySelector('#minimap-player')?.setAttribute('r', '0');
   });
@@ -311,13 +327,10 @@ test('painted progress ends at the player at every responsive minimap size', asy
       root.style.width = `${width}px`;
     }, width);
     for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
-      await page
-        .locator('#minimap-completed')
-        .evaluate(
-          (node, fraction) =>
-            node.setAttribute('stroke-dashoffset', String(1 - fraction)),
-          fraction
-        );
+      await page.locator('#minimap-completed').evaluate((node, fraction) => {
+        node.setAttribute('stroke-dashoffset', String(480 * (1 - fraction)));
+        node.setAttribute('stroke-opacity', fraction > 0 ? '1' : '0');
+      }, fraction);
       // Screenshot the real SVG; serializing it into an SVG image uses a
       // different rendering path and does not reproduce the dash-scale bug.
       const png = (await map.screenshot()).toString('base64');

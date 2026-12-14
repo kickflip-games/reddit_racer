@@ -298,6 +298,24 @@ test('daily leader by default, synchronized Settings and results, unchanged timi
   expect(f.ghostReads()).toBe(reads);
   expect(f.submits()).toBe(3);
 });
+test('first signed-out daily attempt shows the leader ghost when available', async ({
+  page,
+}) => {
+  const f = await launch(page, false, true);
+  await page.locator('#start-button').click();
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-phase',
+    'countdown'
+  );
+  await page.clock.runFor(3200);
+  await expect(page.locator('#race')).toHaveAttribute(
+    'data-ghost-visible',
+    'true'
+  );
+  expect(f.ghostReads()).toBe(1);
+  expect(f.submits()).toBe(0);
+});
+
 test('daily ghost preference survives reload', async ({ page }) => {
   await launch(page);
   await page.locator('#race-settings > summary').click();

@@ -165,8 +165,8 @@
               id="ranked-ghost-choice"
               aria-describedby="ranked-ghost-status"
             >
-              <option value="off" selected>Off</option>
-              <option value="leader">Leader</option>
+              <option value="off">Off</option>
+              <option value="leader" selected>Leader</option>
               <option value="mine">My best</option>
             </select>
             <p id="ranked-ghost-status" role="status"></p>
@@ -405,6 +405,17 @@
                 Sound on
               </button>
             </div>
+            <label id="daily-ghost-settings" hidden>
+              Ghost
+              <select
+                id="settings-ghost-choice"
+                title="Applies on your next attempt"
+              >
+                <option value="leader">Leader</option>
+                <option value="mine">My best</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
             <button
               id="ghost-toggle"
               type="button"

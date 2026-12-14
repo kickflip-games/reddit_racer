@@ -224,7 +224,7 @@ async function drive(
     (replay.endTick / 120).toFixed(3)
   );
 }
-test('daily entry, finished-only explicit choice, local PB and one leader snapshot on Retry, no timing change', async ({
+test('daily leader by default, synchronized Settings and results, unchanged timing', async ({
   page,
 }, info) => {
   test.setTimeout(360000);
@@ -235,10 +235,16 @@ test('daily entry, finished-only explicit choice, local PB and one leader snapsh
   const f = await launch(page);
   await expect(page.locator('#ranked-ghost-choices')).toBeHidden();
   await expect(page.locator('#ghost-toggle')).toBeHidden();
-  await expect(page.locator('#ranked-ghost-choice')).toHaveValue('off');
-  await drive(page, mobile);
+  await expect(page.locator('#ranked-ghost-choice')).toHaveValue('leader');
+  await page.locator('#race-settings > summary').click();
+  await expect(page.locator('#settings-ghost-choice')).toHaveValue('leader');
+  await expect(page.locator('#settings-ghost-choice')).toBeInViewport({
+    ratio: 1,
+  });
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await drive(page, mobile, '#start-button', true);
   expect(f.submits()).toBe(1);
-  expect(f.ghostReads()).toBe(0);
+  expect(f.ghostReads()).toBe(1);
   await expect(page.locator('#race')).toHaveAttribute(
     'data-ghost-visible',
     'false'
@@ -261,12 +267,15 @@ test('daily entry, finished-only explicit choice, local PB and one leader snapsh
       path: info.outputPath(`ghost-results-${size.width}.png`),
     });
   }
-  await page.locator('#ranked-ghost-choice').selectOption('mine');
+  await page.locator('#race-settings > summary').click();
+  await page.locator('#settings-ghost-choice').selectOption('mine');
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await expect(page.locator('#ranked-ghost-choice')).toHaveValue('mine');
   await expect(page.locator('#race')).toHaveAttribute('data-phase', 'finished');
   expect(f.starts()).toBe(1);
   await drive(page, mobile, '#retry-button', true);
   expect(f.submits()).toBe(2);
-  expect(f.ghostReads()).toBe(0);
+  expect(f.ghostReads()).toBe(1);
   await page.locator('#ranked-ghost-choice').selectOption('leader');
   await expect.poll(f.ghostReads).toBeGreaterThan(0);
   // A leader change/disappearance after admission cannot swap the attempt snapshot.
@@ -289,12 +298,23 @@ test('daily entry, finished-only explicit choice, local PB and one leader snapsh
   expect(f.ghostReads()).toBe(reads);
   expect(f.submits()).toBe(3);
 });
+test('daily ghost preference survives reload', async ({ page }) => {
+  await launch(page);
+  await page.locator('#race-settings > summary').click();
+  await page.locator('#settings-ghost-choice').selectOption('off');
+  await expect(page.locator('#ranked-ghost-choice')).toHaveValue('off');
+  await page.reload();
+  await expect(page.locator('#race')).toHaveAttribute('data-car-load', 'ready');
+  await page.locator('#race-settings > summary').click();
+  await expect(page.locator('#settings-ghost-choice')).toHaveValue('off');
+});
+
 test('leader geometry is validated, missing or stale trace stays off', async ({
   page,
 }) => {
   test.setTimeout(360000);
   const f = await launch(page);
-  await drive(page, false);
+  await drive(page, false, '#start-button', true);
   await page.locator('#ranked-ghost-choice').selectOption('leader');
   await expect.poll(f.ghostReads).toBeGreaterThan(0);
   f.tamper();
@@ -319,7 +339,7 @@ test('admitted Leader snapshot survives UTC rollover; Retry on that archived pos
   test.setTimeout(360000);
   await page.setViewportSize({ width: 393, height: 851 });
   const f = await launch(page, true);
-  await drive(page, true);
+  await drive(page, true, '#start-button', true);
   const reset = (await page.locator('#daily-reset').textContent()) ?? '';
   const clock = reset.match(/(\d{2}):(\d{2}):(\d{2})/);
   if (!clock) throw Error('No daily countdown: ' + reset);
@@ -348,16 +368,16 @@ test('admitted Leader snapshot survives UTC rollover; Retry on that archived pos
   expect(f.ghostReads()).toBe(reads);
 });
 
-test('a signed-out daily finisher can opt in to either ghost without a score write', async ({
+test('a signed-out player gets the leader by default and can switch ghosts without a score write', async ({
   page,
 }) => {
   test.setTimeout(180000);
   const f = await launch(page, false, true);
   await expect(page.locator('#ranked-ghost-choices')).toBeHidden();
-  await drive(page, false);
+  await drive(page, false, '#start-button', true);
   expect(f.starts()).toBe(0);
   expect(f.submits()).toBe(0);
-  expect(f.ghostReads()).toBe(0);
+  expect(f.ghostReads()).toBe(1);
   await page.locator('#ranked-ghost-choice').selectOption('mine');
   await drive(page, false, '#retry-button', true);
   await page.locator('#ranked-ghost-choice').selectOption('leader');

@@ -800,3 +800,17 @@ html[data-edition='reddit']
   margin: 8px 0 0;
   font-weight: 700;
 }
+
+#race #daily-ghost-settings:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid #292d3226;
+  font-size: 13px;
+}
+#race #settings-ghost-choice {
+  min-height: 44px;
+  font: inherit;
+}

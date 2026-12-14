@@ -278,7 +278,7 @@ for (const scenario of [
         'ready'
       );
     if (process.env.RESULTS_BASELINE !== '1') {
-      await expect(page.locator('#ranked-ghost-choice')).toHaveValue('off');
+      await expect(page.locator('#ranked-ghost-choice')).toHaveValue('leader');
       if (mobile) await expect(page.locator('#card-title')).not.toBeFocused();
       if (scenario === 'pb' || scenario === 'non-pb') {
         await expect(page.locator('#result-rank')).toHaveText('#1');

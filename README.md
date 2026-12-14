@@ -17,8 +17,9 @@ account and server acceptance of the recorded driving inputs. Retry to improve
 your personal best and compare today's standings. Practice mode offers other
 courses without ranked results. Sound can be changed in Settings.
 
-After a ranked finish, choose Off (default), Leader or My best for one translucent
-car on the next explicit Retry. A ghost never changes race timing or score; Leader
+Daily races show one translucent Leader ghost by default when a replay exists.
+Choose Leader, My best or Off in Settings or after a finish. Changes apply to the
+next attempt. A ghost never changes race timing or score; Leader
 is unavailable until the current first-place result has eligible recorded data.
 
 ## For moderators and reviewers

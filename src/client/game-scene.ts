@@ -220,40 +220,65 @@ export function initializeGame(
   let ghostPoints: GhostPoint[] = [];
   let ghostOverflow = false;
   let attemptGhost: GhostLap | null = null;
-  let ghostChoice = 'off';
+  type GhostChoice = 'off' | 'leader' | 'mine';
+  const ghostPreferenceKey = 'reddit-racer.daily-ghost';
+  function isGhostChoice(
+    value: string | null | undefined
+  ): value is GhostChoice {
+    return value === 'off' || value === 'leader' || value === 'mine';
+  }
+  let ghostChoice: GhostChoice = options.rankedGhost ? 'leader' : 'off';
+  try {
+    const savedChoice = storage?.getItem(ghostPreferenceKey);
+    if (options.rankedGhost && isGhostChoice(savedChoice))
+      ghostChoice = savedChoice;
+  } catch {
+    /* Default preference. */
+  }
   const ghostChoices = element('ranked-ghost-choices');
   ghostChoices.hidden = true;
   const ghostStatus = element('ranked-ghost-status');
   const ghostSelect = element('ranked-ghost-choice');
-  if (!(ghostSelect instanceof HTMLSelectElement))
+  const settingsGhostSelect = element('settings-ghost-choice');
+  element('daily-ghost-settings').hidden = !options.rankedGhost;
+  if (
+    !(ghostSelect instanceof HTMLSelectElement) ||
+    !(settingsGhostSelect instanceof HTMLSelectElement)
+  )
     throw Error('Missing ghost selector');
-  ghostSelect.value = 'off';
-  ghostSelect.addEventListener(
-    'change',
-    () => {
-      ghostChoice = ghostSelect.value;
-      ghostStatus.textContent =
-        ghostChoice === 'off' ? '' : 'Applies on Retry.';
-      if (ghostChoice === 'mine' && !ghostLap)
-        ghostStatus.textContent = 'My best unavailable on this course.';
-      if (ghostChoice === 'leader' && options.rankedGhost) {
-        const id = attemptId;
-        void options.rankedGhost
-          .loadLeader()
-          .then((lap) => {
-            if (id === attemptId && ghostChoice === 'leader' && !racing)
-              ghostStatus.textContent = lap
-                ? 'Applies on Retry.'
-                : 'Leader unavailable.';
-          })
-          .catch(() => {
-            if (id === attemptId && ghostChoice === 'leader' && !racing)
-              ghostStatus.textContent = 'Leader unavailable.';
-          });
-      }
-    },
-    eventOptions
-  );
+  for (const select of [ghostSelect, settingsGhostSelect]) {
+    select.value = ghostChoice;
+    select.addEventListener(
+      'change',
+      () => {
+        if (!options.rankedGhost || !isGhostChoice(select.value)) return;
+        ghostChoice = select.value;
+        ghostSelect.value = settingsGhostSelect.value = ghostChoice;
+        try {
+          storage?.setItem(ghostPreferenceKey, ghostChoice);
+        } catch {
+          /* Session preference. */
+        }
+        ghostStatus.textContent =
+          ghostChoice === 'off' ? '' : 'Applies on Retry.';
+        if (ghostChoice === 'mine' && !ghostLap)
+          ghostStatus.textContent = 'My best unavailable on this course.';
+        if (ghostChoice === 'leader' && options.rankedGhost.isCurrent()) {
+          const id = attemptId;
+          void options.rankedGhost
+            .loadLeader()
+            .catch(() => null)
+            .then((lap) => {
+              if (id === attemptId && ghostChoice === 'leader' && !racing)
+                ghostStatus.textContent = lap
+                  ? 'Applies on Retry.'
+                  : 'Leader unavailable.';
+            });
+        }
+      },
+      eventOptions
+    );
+  }
   let ghostEnabled = !options.rankedGhost;
   try {
     if (!options.rankedGhost)
@@ -1266,6 +1291,11 @@ export function initializeGame(
     verificationStatus('preparing', 'Preparing your daily race…');
     feedback();
     canvas.focus({ preventScroll: true });
+    // Fetch the optional ghost alongside admission, not as an extra round trip.
+    const leader =
+      requestedGhostChoice === 'leader' && options.rankedGhost?.isCurrent()
+        ? options.rankedGhost.loadLeader().catch(() => null)
+        : null;
     void options
       .beforeStart({ attemptId: id, signal: controller.signal })
       .then(async (decision) => {
@@ -1287,13 +1317,7 @@ export function initializeGame(
             decision.kind === 'ranked' || options.rankedGhost.isCurrent();
           if (current && requestedGhostChoice === 'mine')
             attemptGhost = ghostLap;
-          if (current && requestedGhostChoice === 'leader') {
-            try {
-              attemptGhost = await options.rankedGhost.loadLeader();
-            } catch {
-              /* Optional ghost never blocks a race. */
-            }
-          }
+          if (current && leader) attemptGhost = await leader;
           if (
             id !== attemptId ||
             controller.signal.aborted ||
